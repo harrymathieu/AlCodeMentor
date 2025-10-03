@@ -86,6 +86,19 @@
             <artifactId>jackson-annotations</artifactId>
             <version>2.20</version>
         </dependency>
+        
+        <!-- JPA avec Hibernate -->
+	    <dependency>
+	        <groupId>io.quarkus</groupId>
+	        <artifactId>quarkus-hibernate-orm</artifactId>
+	    </dependency>
+	
+	    <!-- JDBC DuckDB -->
+	    <dependency>
+	        <groupId>org.duckdb</groupId>
+	        <artifactId>duckdb_jdbc</artifactId>
+	        <version>1.4.0.0</version> <!-- ou la dernière version stable -->
+	    </dependency>
 
     </dependencies>
 

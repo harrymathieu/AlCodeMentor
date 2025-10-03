@@ -57,4 +57,21 @@ Java-Avance/
 
 
 
-### 
+### Archi
+```
+rabetranosidi-backend/
+ ├── pom.xml
+ └── src/
+     ├── main/
+     │   ├── java/
+     │   │   └── fr/umlv/m1/rabetranosidi/
+     │   │        ├── model/        → tes classes @Entity (JPA)
+     │   │        ├── repository/   → classes qui accèdent à la DB
+     │   │        ├── service/      → logique métier
+     │   │        └── rest/         → endpoints REST exposés
+     │   └── resources/
+     │       └── application.properties  → config Quarkus (DB, Swagger…)
+     └── test/
+         └── java/fr/umlv/m1/rabetranosidi/
+             └── … tests unitaires
+```

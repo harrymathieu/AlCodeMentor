@@ -1,5 +1,5 @@
 package fr.umlv.m1.rest;
-import fr.umlv.m1.*;
+
 import fr.umlv.m1.model.Etudiant;
 import fr.umlv.m1.services.EtudiantService;
 import jakarta.inject.Inject;
@@ -11,16 +11,23 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class EtudiantResource {
+
     @Inject
     EtudiantService service;
 
     @GET
-    public List<Etudiant> getAll() {
-        return service.lister();
+    public List<Etudiant> list() {
+        return service.listAll();
     }
 
     @POST
-    public void add(Etudiant e) {
-        service.ajouter(e.nom(), e.prenom());
+    public Etudiant add(Etudiant etu) {
+        return service.add(etu.nom, etu.prenom);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public void delete(@PathParam("id") Long id) {
+        service.delete(id);
     }
 }

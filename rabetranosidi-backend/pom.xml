@@ -99,6 +99,17 @@
 	        <artifactId>duckdb_jdbc</artifactId>
 	        <version>1.4.0.0</version> <!-- ou la dernière version stable -->
 	    </dependency>
+	    
+	    <dependency>
+		    <groupId>io.quarkus</groupId>
+		    <artifactId>quarkus-hibernate-orm-panache</artifactId>
+		</dependency>
+		
+		<dependency>
+		    <groupId>org.hibernate.orm</groupId>
+		    <artifactId>hibernate-community-dialects</artifactId>
+		    <version>7.1.2.Final</version>
+		</dependency>
 
     </dependencies>
 
@@ -110,7 +121,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.14.0</version>
                 <configuration>
-                    <release>23</release>
+                    <release>25</release>
                 </configuration>
             </plugin>
 

@@ -75,3 +75,13 @@ rabetranosidi-backend/
          └── java/fr/umlv/m1/rabetranosidi/
              └── … tests unitaires
 ```
+### Connexion DuckDB + Hibernate 
+
+````
+
+Il n’existe pas encore de version officielle de hibernate-community-dialects qui intègre org.hibernate.community.dialect.DuckDBDialect.
+
+Le support grand public pour DuckDB comme dialecte Hibernate n’est pas encore fourni dans Quarkus .
+
+La voie la plus fiable pour toi est de créer un dialecte personnalisé et l’indiquer via quarkus.hibernate-orm.dialect=...
+````

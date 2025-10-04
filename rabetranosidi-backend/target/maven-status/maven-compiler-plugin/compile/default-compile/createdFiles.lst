@@ -1,0 +1,6 @@
+fr\umlv\m1\DialectCheck.class
+fr\umlv\m1\repository\EtudiantRepository.class
+fr\umlv\m1\services\EtudiantService.class
+fr\umlv\m1\rest\EtudiantResource.class
+fr\umlv\m1\HelloRessource.class
+fr\umlv\m1\model\Etudiant.class

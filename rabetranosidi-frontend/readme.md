@@ -15,7 +15,7 @@ Le but est de fournir une interface web légère permettant d’interagir avec l
     ``` 
 2. **Lancer le serveur de développement :**
 ```bash
-  Lancer le serveur de développement :
+  npm run dev
 ```
 3. **Construire la version de production (build)**
 

@@ -85,3 +85,9 @@ Le support grand public pour DuckDB comme dialecte Hibernate n’est pas encore 
 
 La voie la plus fiable pour toi est de créer un dialecte personnalisé et l’indiquer via quarkus.hibernate-orm.dialect=...
 ````
+
+
+
+
+
+curl.exe -X POST "http://localhost:8080/etudiants" -H "Content-Type: application/json" -d "{""nom"":""Dupont"",""prenom"":""Alice""}" 

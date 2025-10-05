@@ -6,5 +6,5 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class EtudiantRepository implements PanacheRepository<Etudiant> {
-    // Hérite déjà de findAll(), persist(), deleteById() etc.
+  // Hérite déjà de findAll(), persist(), deleteById() etc.
 }

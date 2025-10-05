@@ -5,6 +5,6 @@ import jakarta.persistence.Entity;
 
 @Entity
 public class Etudiant extends PanacheEntity {
-    public String nom;
-    public String prenom;
+  public String nom;
+  public String prenom;
 }

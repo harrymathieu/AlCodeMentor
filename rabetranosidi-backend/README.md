@@ -86,7 +86,44 @@ Le support grand public pour DuckDB comme dialecte Hibernate n’est pas encore 
 La voie la plus fiable pour toi est de créer un dialecte personnalisé et l’indiquer via quarkus.hibernate-orm.dialect=...
 ````
 
+### AJOUT DE CONNEXION DE BASE DONNE 
 
+- Exemple de fonctionnement apres le lancement de la base 
+```bash
+mvn quarkus:dev
+````
+
+- On peut acceder à l'application quarkus via l'utl suivant 
+```bash
+http://localhost:8080
+```
+- Pour acceder au methodes POST ET GET qui sont les swagger qui sont present à l'interface graphique
+```bash 
+http://localhost:8080/etudiants
+```
+Là on peut accer à l'ensemble de la liste des etudiants via l'url ci-dessus
+
+- Pour ajouter via curl on fait
+1. Via linux
+```bash
+curl -X 'POST' \
+  'http://localhost:8080/etudiants' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "id": 0,
+  "nom": "SIDI",
+  "prenom": "Mouayad"
+}'
+```
+
+2. Via Windows PowerShell
+```bash
+ Invoke-WebRequest -Uri "http://localhost:8080/etudiants" ` 
+>>   -Method POST `
+>>   -Headers @{ "Accept" = "application/json"; "Content-Type" = "application/json" } `
+>>   -Body '{"id":0,"nom":"Mathieu","prenom":"Rabetrano"}'
+```
 
 
 

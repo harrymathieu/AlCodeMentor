@@ -1,0 +1,32 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+
+# Eclipse / IntelliJ / VSCode
+*.class
+*.project
+*.classpath
+*.settings/
+.idea/
+*.iml
+*.iws
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Quarkus Dev / Hot reload
+.quarkus/
+
+# Temporary files
+*.tmp
+*.swp

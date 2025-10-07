@@ -128,3 +128,39 @@ curl -X 'POST' \
 
 
 curl.exe -X POST "http://localhost:8080/etudiants" -H "Content-Type: application/json" -d "{""nom"":""Dupont"",""prenom"":""Alice""}" 
+
+
+## Résumé des modifications (07/09/2025)
+
+Aujourd'hui, nous avons travaillé sur la connexion entre le **frontend React** et le **backend Quarkus**, avec pour objectif d'afficher une liste d'étudiants.
+
+---
+
+### 1. Ajout du support CORS
+
+Pour permettre au front (localhost:5173) de faire des requêtes HTTP vers le back (localhost:8080), nous avons dû activer CORS.
+
+- Création d'un dossier `config` dans le package `fr.umlv.m1`.
+- Ajout du fichier `CorsFilter.java` dans ce dossier 
+
+-> **Cette classe permet à toutes les origines (front React) d’accéder à notre API sans bloquer les requêtes.**
+
+### 2. Simulation de données pour test
+
+Dans le service `EtudiantService.java` (dossier service), nous avons ajouté une methode: `onStart` pour créer deux étudiants au démarrage (pour tester la connexion front - back)
+
+-> **Cela nous permet de vérifier immédiatement que la connexion front-back fonctionne, sans avoir besoin d'ajouter manuellement des étudiants via l'UI.**
+
+### 3. Endpoints REST
+
+Dans `EtudiantResource.java` (dossier rest), nous avons :
+
+- Une méthode `GET /etudiants` qui renvoie la liste des étudiants.
+
+- Une méthode `POST /etudiants` pour ajouter de nouveaux étudiants (non utilisée pour l'instant).
+
+### 4. Résultat actuel
+
+- Quand on lance le backend (```bash mvn quarkus:dev```) et qu’on accède à `http://localhost:8080/etudiants`, on voit la liste des étudiants créés automatiquement.
+
+- Le frontend peut maintenant récupérer et afficher cette liste sans problème de CORS.

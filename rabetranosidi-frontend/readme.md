@@ -77,3 +77,16 @@ fetch("/api/etudiants")
 - Gérer les erreurs et la validation des formulaires
 
 - Faire le build et tester le déploiement
+
+
+
+## Résumé des modifications (07/09/2025)
+
+Aujourd'hui, nous avons connecté le front React au backend Quarkus pour afficher la liste des étudiants.
+
+### Résultat actuel
+
+- La page principale affiche maintenant la liste des étudiants fournie par le backend.
+
+- On peut tester l’affichage même sans ajouter de nouveaux étudiants depuis le front, grâce aux données créées automatiquement côté backend.
+---

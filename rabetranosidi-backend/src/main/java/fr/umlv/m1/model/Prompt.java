@@ -11,7 +11,7 @@ public class Prompt extends PanacheEntity {
     private Exercice exercice; // l'exo généré via ce prompt
 
     @ManyToOne
-    private Professeur professeur; // prof qui a envoyé le prompt
+    private Professor professor; // prof qui a envoyé le prompt
 
     @Column(length = 5000)
     private String textePrompt;
@@ -23,5 +23,41 @@ public class Prompt extends PanacheEntity {
 
     private LocalDateTime dateGeneration = LocalDateTime.now();
 
-    // getters, setters
+    public void setExercice(Exercice exercice) {
+      this.exercice = exercice;
+    }
+    public Exercice getExercice() {
+      return exercice;
+    }
+    public void setProfessor(Professor professor) {
+      this.professor = professor;
+    }
+    public Professor getProfessor() {
+      return professor;
+    }
+    public void setTextePrompt(String textePrompt) {
+      this.textePrompt = textePrompt;
+    }
+    public String getTextePrompt() {
+      return textePrompt;
+    }
+    public void setReponseLLM(String reponseLLM) {
+      this.reponseLLM = reponseLLM;
+    }
+    public String getReponseLLM() {
+      return reponseLLM;
+    }
+    public void setModeleLLM(String modeleLLM) {
+      this.modeleLLM = modeleLLM;
+    }
+    public String getModeleLLM() {
+      return modeleLLM;
+    }
+    public void setDateGeneration(LocalDateTime dateGeneration) {
+      this.dateGeneration = dateGeneration;
+    }
+    public LocalDateTime getDateGeneration() {
+      return dateGeneration;
+    }
+
 }

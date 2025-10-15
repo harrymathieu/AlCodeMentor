@@ -1,6 +1,17 @@
 
 # Projet Rabetrano Sidi - M1
 
+
+## BUT DU PROJET
+
+```
+Le but du projet est de créer une plateforme où :
+
+Acteur	Peut faire	Explication
+Professeur	Créer un prompt (texte) → générer un exercice	Le LLM transforme la consigne en exercice + squelette de code + tests
+Étudiant	Voir les exercices disponibles, soumettre du code	La soumission est testée automatiquement, renvoie un statut et un score
+LLM local	Génère exercices / indices / corrections	Tourne dans le même serveur (pas d’API externe)
+```
 ##  Étape 1 : Création du projet Quarkus
 
 J’ai initialisé un projet Maven avec Quarkus.  

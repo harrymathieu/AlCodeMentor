@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Entity
 public class Soumission extends PanacheEntity {
     @ManyToOne
-    private Etudiant etudiant;
+    private Student student;
 
     @ManyToOne
     private Exercice exercice;
@@ -17,9 +17,9 @@ public class Soumission extends PanacheEntity {
     private String codeSoumis;
 
     private String statut;  // "ENVOYÉ", "RÉUSSI", "ÉCHEC"
-    private int note;       // 0 à 100
+    private int note;
     @Column(length = 5000)
-    private String retourTests; // résumé (feedback)
+    private String retourTests;
 
     private LocalDateTime dateSoumission = LocalDateTime.now();
 }

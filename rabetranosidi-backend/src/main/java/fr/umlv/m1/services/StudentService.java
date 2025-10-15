@@ -1,8 +1,7 @@
 package fr.umlv.m1.services;
 
-import fr.umlv.m1.model.Etudiant;
-import jakarta.annotation.PostConstruct;
-import fr.umlv.m1.repository.EtudiantRepository;
+import fr.umlv.m1.model.Student;
+import fr.umlv.m1.repository.StudentRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -12,37 +11,41 @@ import jakarta.enterprise.event.Observes;
 import io.quarkus.runtime.StartupEvent;
 
 @ApplicationScoped
-public class EtudiantService {
+public class StudentService {
 
   @Inject
-  EtudiantRepository repository;
+  StudentRepository repository;
 
 
   @Transactional
   void onStart(@Observes StartupEvent ev) {
     if (repository.listAll().isEmpty()) {
-        var e1 = new Etudiant();
-        e1.nom = "RABETRANO";
-        e1.prenom = "Mathieu";
+        var e1 = new Student();
+        e1.lastname = "RABETRANO";
+        e1.firstname = "Mathieu";
 
-        var e2 = new Etudiant();
-        e2.nom = "SIDI";
-        e2.prenom = "Mouayad";
+        var e2 = new Student();
+        e2.lastname = "SIDI";
+        e2.firstname = "Mouayad";
+
+        var e3 = new Student();
+        e3.lastname = "Forax";
+        e3.firstname = "Rémi";
 
         repository.persist(e1);
         repository.persist(e2);
      }
   }
 
-  public List<Etudiant> listAll() {
+  public List<Student> listAll() {
     return repository.listAll();
   }
 
   @Transactional
-  public Etudiant add(String nom, String prenom) {
-    Etudiant e = new Etudiant();
-    e.nom = nom;
-    e.prenom = prenom;
+  public Student add(String nom, String prenom) {
+      Student e = new Student();
+    e.lastname = nom;
+    e.firstname = prenom;
     repository.persist(e);
     return e;
   }

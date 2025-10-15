@@ -4,7 +4,7 @@ import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.Entity;
 
 @Entity
-public class Etudiant extends PanacheEntity {
-  public String nom;
-  public String prenom;
+public class Student extends PanacheEntity {
+  public String lastname;
+  public String firstname;
 }

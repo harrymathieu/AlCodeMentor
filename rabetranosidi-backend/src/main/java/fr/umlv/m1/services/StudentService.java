@@ -20,17 +20,14 @@ public class StudentService {
   @Transactional
   void onStart(@Observes StartupEvent ev) {
     if (repository.listAll().isEmpty()) {
-        var e1 = new Student();
-        e1.lastname = "RABETRANO";
-        e1.firstname = "Mathieu";
+        var e1 = new Student("RABETRANO","Mathieu");
 
-        var e2 = new Student();
-        e2.lastname = "SIDI";
-        e2.firstname = "Mouayad";
 
-        var e3 = new Student();
-        e3.lastname = "Forax";
-        e3.firstname = "Rémi";
+        var e2 = new Student("SIDI", "Mouayad");
+
+
+        var e3 = new Student("Forax","Rémi");
+
 
         repository.persist(e1);
         repository.persist(e2);
@@ -43,11 +40,10 @@ public class StudentService {
 
   @Transactional
   public Student add(String nom, String prenom) {
-      Student e = new Student();
-    e.lastname = nom;
-    e.firstname = prenom;
-    repository.persist(e);
-    return e;
+      Student e = new Student(nom, prenom);
+
+      repository.persist(e);
+      return e;
   }
 
   @Transactional

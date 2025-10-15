@@ -1,6 +1,5 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>fr.umlv.m1</groupId>
@@ -20,6 +19,13 @@
             <dependency>
                 <groupId>io.quarkus.platform</groupId>
                 <artifactId>quarkus-bom</artifactId>
+                <version>3.28.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.quarkus.platform</groupId>
+                <artifactId>quarkus-langchain4j-bom</artifactId>
                 <version>3.28.1</version>
                 <type>pom</type>
                 <scope>import</scope>
@@ -51,6 +57,11 @@
 
         <!-- Tests (exigé par le sujet : JUnit 5.13.4) -->
         <dependency>
+            <groupId>io.quarkiverse.langchain4j</groupId>
+            <artifactId>quarkus-langchain4j-jlama</artifactId>
+            <version>1.3.1</version>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>5.13.4</version>
@@ -62,6 +73,8 @@
             <version>3.28.1</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Jackson 2.20.0 (exigé par le sujet) -->
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
@@ -69,54 +82,52 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Jackson 2.20.0 (exigé par le sujet) -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
             <version>2.20.0</version>
         </dependency>
-
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>2.20.0</version>
         </dependency>
+
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
             <version>2.20</version>
         </dependency>
-
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-rest-jackson</artifactId>
-        </dependency>
         
         <!-- JPA avec Hibernate -->
 	    <dependency>
 	        <groupId>io.quarkus</groupId>
-	        <artifactId>quarkus-hibernate-orm</artifactId>
-            <version>3.28.1</version>
+	        <artifactId>quarkus-rest-jackson</artifactId>
 	    </dependency>
 	
 	    <!-- JDBC DuckDB -->
 	    <dependency>
-	        <groupId>org.duckdb</groupId>
-	        <artifactId>duckdb_jdbc</artifactId>
-	        <version>1.4.0.0</version>
+	        <groupId>io.quarkus</groupId>
+	        <artifactId>quarkus-hibernate-orm</artifactId>
+	        <version>3.28.1</version>
 	    </dependency>
 	    
 	    <dependency>
-		    <groupId>io.quarkus</groupId>
-		    <artifactId>quarkus-hibernate-orm-panache</artifactId>
+		    <groupId>org.duckdb</groupId>
+		    <artifactId>duckdb_jdbc</artifactId>
+            <version>1.4.0.0</version>
 		</dependency>
+
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm-panache</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-community-dialects</artifactId>
             <version>7.1.2.Final</version>
         </dependency>
-
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>

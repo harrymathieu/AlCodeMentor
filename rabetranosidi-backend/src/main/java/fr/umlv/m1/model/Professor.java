@@ -15,7 +15,16 @@ public class Professor extends PanacheEntity {
     @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Exercice> exercices = new ArrayList<>();
 
-    public String getName(){
+    public Professor(String name, String lastname) {
+      this.name = name;
+      this.lastname = lastname;
+
+    }
+
+  public Professor() {}
+
+
+  public String getName(){
       return name;
     }
     public String getLastname(){

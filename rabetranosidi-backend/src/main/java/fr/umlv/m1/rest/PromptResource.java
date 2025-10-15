@@ -1,9 +1,10 @@
 package fr.umlv.m1.rest;
-
+import  fr.umlv.m1.dto.*;
 import fr.umlv.m1.model.Prompt;
 import fr.umlv.m1.services.PromptService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
+import io.quarkiverse.langchain4j.jlama.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.Map;
@@ -22,13 +23,8 @@ public class PromptResource {
   }
 
   @POST
-  public Prompt add(Map<String, Object> json) {
-    var texte = (String) json.get("textePrompt");
-    var reponse = (String) json.get("reponseLLM");
-    var modele = (String) json.get("modeleLLM");
-    var exerciceId = ((Number) json.get("exerciceId")).longValue();
-    var professeurId = ((Number) json.get("professeurId")).longValue();
-    return service.add(texte, reponse, modele, exerciceId, professeurId);
+  public Prompt add(Prompt prompt) {
+    return service.add(prompt.getTextePrompt());
   }
 
   @DELETE

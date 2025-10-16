@@ -5,11 +5,11 @@ export async function getStudents() {
   return res.json();
 }
 
-export async function addStudent(nom: string, prenom: string) {
+export async function addStudent(lastname: string, firstname: string) {
   const res = await fetch(`${API_URL}/students`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nom, prenom })
+    body: JSON.stringify({ lastname, firstname })
   });
   return res.json();
 }

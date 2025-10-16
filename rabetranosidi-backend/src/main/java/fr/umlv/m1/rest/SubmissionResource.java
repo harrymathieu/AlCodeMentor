@@ -1,0 +1,52 @@
+package fr.umlv.m1.rest;
+
+import fr.umlv.m1.dto.SubmissionRequest;
+import fr.umlv.m1.model.Submission;
+import fr.umlv.m1.services.SubmissionService;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import java.util.List;
+import java.util.Map;
+
+
+@Path("/soumissions")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class SubmissionResource {
+    @Inject
+    SubmissionService service;
+
+    @GET public List<Submission> list(){ return service.listAll(); }
+
+    // Recuperer la liste des soumission d'un etudiant
+    @GET
+    @Path("/students/{studentId}")
+    public List<Submission> getByStudent(@PathParam("studentId") Long studentId) {
+        return service.getByStudent(studentId);
+    }
+
+    // recuperer la liste des soumissions sur un exercice
+    @GET
+    @Path("/exercises/{exerciseId}")
+    public List<Submission> getByExercise(@PathParam("exerciseId") Long exerciseId) {
+        return service.getByExercise(exerciseId);
+    }
+
+    //recuperer la soumission d'un étudiant sur un exercice
+    @GET
+    @Path("/by-student-exercise")
+    public Submission getSubmission(
+            @QueryParam("studentId") Long studentId,
+            @QueryParam("exerciseId") Long exerciseId
+    ) {
+        return service.findSubmission(studentId, exerciseId);
+    }
+
+    @POST
+    public Submission add(SubmissionRequest req){
+        return service.add(req.studentId, req.exerciseId, req.codeSubmit);
+    }
+
+
+}

@@ -1,18 +1,12 @@
 package fr.umlv.m1.services;
-import fr.umlv.m1.model.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.umlv.m1.model.Exercice;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
 import fr.umlv.m1.repository.PromptRepository;
 import jakarta.inject.Inject;
-import io.quarkiverse.langchain4j.jlama.*;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.util.List;
-import io.quarkus.logging.Log;
 
 @ApplicationScoped
 public class PromptService {

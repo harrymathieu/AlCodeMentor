@@ -1,23 +1,23 @@
 package fr.umlv.m1.services;
 
-import fr.umlv.m1.model.Exercice;
+import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.model.Professor;
-import fr.umlv.m1.repository.ExerciceRepository;
+import fr.umlv.m1.repository.ExerciseRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
 
 @ApplicationScoped
-public class ExerciceService {
+public class ExerciseService {
     @Inject
-    ExerciceRepository repo;
+    ExerciseRepository repo;
 
-    public List<Exercice> listAll(){ return repo.listAll(); }
+    public List<Exercise> listAll(){ return repo.listAll(); }
 
     @Transactional
-    public Exercice add(String titre, String enonce, String difficulte, Long professorId){
-        var exo = new Exercice(titre, enonce, difficulte);
+    public Exercise add(String titre, String enonce, String difficulte, Long professorId){
+        var exo = new Exercise(titre, enonce, difficulte);
         exo.setProfessor(Professor.findById(professorId));
         repo.persist(exo);
         return exo;

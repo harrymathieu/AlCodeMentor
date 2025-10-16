@@ -15,6 +15,9 @@ public class Professor extends PanacheEntity {
     @Schema(example = "Forax")  private String lastname;
     @Schema(example = "Rémi")   private String firstname;
 
+    @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Exercise> exercises = new ArrayList<>();
+
     public Professor() {}
     public Professor(String lastname, String firstname){
         this.lastname=lastname; this.firstname=firstname;

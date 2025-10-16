@@ -7,76 +7,34 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import java.time.LocalDateTime;
 
 @Entity
+@Schema(description = "Message (prompt) envoyé au LLM")
 public class Prompt extends PanacheEntity {
-  @Schema(hidden = true)
-  @ManyToOne
-  private Exercice exercice; // l'exercice généré via ce prompt
+    @Column(length = 5000, nullable = false)
+    @Schema(example = "Crée un exercice de Java sur les threads niveau M1")
+    private String textePrompt;
 
-  @Schema(hidden = true)
-  @ManyToOne
-  private Professor professor; // professeur qui a envoyé le prompt
+    @Column(length = 10000) @Schema(hidden = true)
+    private String reponseLLM;
 
-  @Schema(description = "Texte du prompt envoyé au modèle", example = "Crée un exercice de Java sur les threads niveau M1")
-  @Column(length = 5000)
-  private String textePrompt;
+    @Schema(hidden = true)  private String modeleLLM = "JLama local";
+    @Schema(hidden = true)  private LocalDateTime dateGeneration = LocalDateTime.now();
 
-  @Schema(hidden = true)
-  @Column(length = 10000)
-  private String reponseLLM; // la réponse générée par le modèle
+    @ManyToOne @Schema(hidden = true) private Exercice exercice;
+    @ManyToOne @Schema(hidden = true) private Professor professor;
 
-  @Schema(hidden = true)
-  private String modeleLLM;
+    public Prompt() {}
+    public Prompt(String textePrompt){ this.textePrompt=textePrompt; }
 
-  @Schema(hidden = true)
-  private LocalDateTime dateGeneration = LocalDateTime.now();
-
-  // --- Getters / Setters ---
-
-  public Exercice getExercice() {
-    return exercice;
-  }
-
-  public void setExercice(Exercice exercice) {
-    this.exercice = exercice;
-  }
-
-  public Professor getProfessor() {
-    return professor;
-  }
-
-  public void setProfessor(Professor professor) {
-    this.professor = professor;
-  }
-
-  public String getTextePrompt() {
-    return textePrompt;
-  }
-
-  public void setTextePrompt(String textePrompt) {
-    this.textePrompt = textePrompt;
-  }
-
-  public String getReponseLLM() {
-    return reponseLLM;
-  }
-
-  public void setReponseLLM(String reponseLLM) {
-    this.reponseLLM = reponseLLM;
-  }
-
-  public String getModeleLLM() {
-    return modeleLLM;
-  }
-
-  public void setModeleLLM(String modeleLLM) {
-    this.modeleLLM = modeleLLM;
-  }
-
-  public LocalDateTime getDateGeneration() {
-    return dateGeneration;
-  }
-
-  public void setDateGeneration(LocalDateTime dateGeneration) {
-    this.dateGeneration = dateGeneration;
-  }
+    public String getTextePrompt(){return textePrompt;}
+    public void setTextePrompt(String v){this.textePrompt=v;}
+    public String getReponseLLM(){return reponseLLM;}
+    public void setReponseLLM(String v){this.reponseLLM=v;}
+    public String getModeleLLM(){return modeleLLM;}
+    public void setModeleLLM(String v){this.modeleLLM=v;}
+    public LocalDateTime getDateGeneration(){return dateGeneration;}
+    public void setDateGeneration(LocalDateTime v){this.dateGeneration=v;}
+    public Exercice getExercice(){return exercice;}
+    public void setExercice(Exercice v){this.exercice=v;}
+    public Professor getProfessor(){return professor;}
+    public void setProfessor(Professor v){this.professor=v;}
 }

@@ -13,23 +13,15 @@ import java.util.Map;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class PromptResource {
+    @Inject PromptService service;
 
-  @Inject
-  PromptService service;
+    @GET public List<Prompt> list(){ return service.listAll(); }
 
-  @GET
-  public List<Prompt> list() {
-    return service.listAll();
-  }
+    @POST
+    public Prompt add(Map<String,Object> json){
+        var texte = (String) json.get("textePrompt");
+        return service.add(texte);
+    }
 
-  @POST
-  public Prompt add(Prompt prompt) {
-    return service.add(prompt.getTextePrompt());
-  }
-
-  @DELETE
-  @Path("/{id}")
-  public void delete(@PathParam("id") Long id) {
-    service.delete(id);
-  }
+    @DELETE @Path("/{id}") public void delete(@PathParam("id") Long id){ service.delete(id); }
 }

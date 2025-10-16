@@ -5,26 +5,18 @@ import jakarta.persistence.Entity;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Entity
+@Schema(description = "Étudiant")
 public class Student extends PanacheEntity {
+    @Schema(example = "Doe")     private String lastname;
+    @Schema(example = "John")    private String firstname;
 
-  @Schema(hidden = true)
-  public Long id;
-
-  @Schema(example = "Doe", description = "Nom de famille de l'étudiant")
-  public String lastname;
-
-  @Schema(example = "John", description = "Prénom de l'étudiant")
-  public String firstname;
-
-  public Student(String lastname, String firstname) {
-    this.lastname = lastname;
-    this.firstname = firstname;
-
-
-  }
-
-
-  public Student() {
-
-  }
+    public Student() {}
+    public Student(String lastname, String firstname) {
+        this.lastname = lastname;
+        this.firstname = firstname;
+    }
+    public String getLastname(){return lastname;}
+    public void setLastname(String v){this.lastname=v;}
+    public String getFirstname(){return firstname;}
+    public void setFirstname(String v){this.firstname=v;}
 }

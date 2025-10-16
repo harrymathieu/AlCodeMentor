@@ -12,43 +12,17 @@ import io.quarkus.runtime.StartupEvent;
 
 @ApplicationScoped
 public class StudentService {
+    @Inject StudentRepository repo;
 
-  @Inject
-  StudentRepository repository;
+    public List<Student> listAll(){ return repo.listAll(); }
 
+    @Transactional
+    public Student add(String lastname, String firstname){
+        var s = new Student(lastname, firstname);
+        repo.persist(s);
+        return s;
+    }
 
-  @Transactional
-  void onStart(@Observes StartupEvent ev) {
-    if (repository.listAll().isEmpty()) {
-        var e1 = new Student("RABETRANO","Mathieu");
-
-
-        var e2 = new Student("SIDI", "Mouayad");
-
-
-        var e3 = new Student("Forax","Rémi");
-
-
-        repository.persist(e1);
-        repository.persist(e2);
-     }
-  }
-
-  public List<Student> listAll() {
-    return repository.listAll();
-  }
-
-  @Transactional
-  public Student add(String nom, String prenom) {
-      Student e = new Student(nom, prenom);
-
-      repository.persist(e);
-      return e;
-  }
-
-  @Transactional
-  public void delete(Long id) {
-    repository.deleteById(id);
-  }
+    @Transactional
+    public void delete(Long id){ repo.deleteById(id); }
 }
-

@@ -12,27 +12,16 @@ import java.util.Map;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ExerciceResource {
+    @Inject ExerciceService service;
 
-  @Inject
-  ExerciceService service;
+    @GET public List<Exercice> list(){ return service.listAll(); }
 
-  @GET
-  public List<Exercice> list() {
-    return service.listAll();
-  }
-
-  @POST
-  public Exercice add(Map<String, Object> json) {
-    var titre = (String) json.get("titre");
-    var enonce = (String) json.get("enonce");
-    var difficulte = (String) json.get("difficulte");
-    var professeurId = ((Number) json.get("professeurId")).longValue();
-    return service.add(titre, enonce, difficulte, professeurId);
-  }
-
-  @DELETE
-  @Path("/{id}")
-  public void delete(@PathParam("id") Long id) {
-    service.delete(id);
-  }
+    @POST
+    public Exercice add(Map<String,Object> json){
+        String titre = (String) json.get("titre");
+        String enonce = (String) json.get("enonce");
+        String diff   = (String) json.get("difficulte");
+        Long profId   = json.get("professorId")==null? null : ((Number)json.get("professorId")).longValue();
+        return service.add(titre, enonce, diff, profId);
+    }
 }

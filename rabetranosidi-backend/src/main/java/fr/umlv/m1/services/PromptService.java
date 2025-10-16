@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.umlv.m1.model.Exercice;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
+import fr.umlv.m1.repository.PromptRepository;
 import jakarta.inject.Inject;
 import io.quarkiverse.langchain4j.jlama.*;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -15,65 +16,21 @@ import io.quarkus.logging.Log;
 
 @ApplicationScoped
 public class PromptService {
+    @Inject
+    PromptRepository repo;
 
-  @Inject
-  LLMService llm; //  The service for call LLm local
+    public List<Prompt> listAll(){ return repo.listAll(); }
 
-  @Inject
-  ObjectMapper objectMapper; //Injected automatically for quarkus
-
-  public List<Prompt> listAll() {
-    return Prompt.listAll();
-  }
-
-  @Transactional
-  public Prompt add(String textePrompt) {
-    var p = new Prompt();
-    p.setTextePrompt(textePrompt);
-
-    //  1. Trouver ou créer un professeur par défaut
-    Professor prof = Professor.findById(1L);
-    if (prof == null) {
-      prof = new Professor();
-      prof.setName("ProfAuto");
-      prof.setLastname("System");
-      prof.persist();
-    }
-    p.setProfessor(prof);
-
-    // 2. Appeler le LLM pour générer la réponse JSON
-    String jsonResponse = llm.generate(textePrompt);
-    p.setReponseLLM(jsonResponse);
-    p.setModeleLLM("JLama local (JSON)");
-
-    try {
-      //  3. Parser la réponse JSON
-      JsonNode node = objectMapper.readTree(jsonResponse);
-
-      //  4. Créer un Exercice automatiquement à partir du JSON
-      var exo = new Exercice();
-      exo.setTitre(node.get("titre").asText());
-      exo.setDifficulte(node.get("difficulte").asText());
-      exo.setEnonce(node.get("enonce").asText());
-      exo.setSqueletteCode(node.get("squeletteCode").asText());
-      exo.setSolutionExemple(node.get("solutionExemple").asText());
-      exo.setProfessor(prof);
-      exo.persist();
-
-      p.setExercice(exo);
-
-    } catch (Exception e) {
-      Log.error(" Erreur de parsing JSON du LLM : " + e.getMessage());
-      // Si parsing échoue, on garde la réponse brute
+    @Transactional
+    public Prompt add(String textePrompt){
+        var p = new Prompt(textePrompt);
+        // professeur auto par défaut (id=1) pour simplifier
+        var prof = Professor.findById(1L);
+        if (prof != null) p.setProfessor((Professor) prof);
+        repo.persist(p);
+        return p;
     }
 
-    //  5. Persister le prompt
-    p.persist();
-    return p;
-  }
-
-  @Transactional
-  public void delete(Long id) {
-    Prompt.deleteById(id);
-  }
+    @Transactional
+    public void delete(Long id){ repo.deleteById(id); }
 }

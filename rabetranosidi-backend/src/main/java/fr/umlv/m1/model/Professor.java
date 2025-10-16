@@ -4,38 +4,23 @@ import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Schema(description = "Professeur")
 public class Professor extends PanacheEntity {
-    private  String name;
-    private  String lastname;
+    @Schema(example = "Forax")  private String lastname;
+    @Schema(example = "Rémi")   private String firstname;
 
-    @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Exercice> exercices = new ArrayList<>();
-
-    public Professor(String name, String lastname) {
-      this.name = name;
-      this.lastname = lastname;
-
+    public Professor() {}
+    public Professor(String lastname, String firstname){
+        this.lastname=lastname; this.firstname=firstname;
     }
-
-  public Professor() {}
-
-
-  public String getName(){
-      return name;
-    }
-    public String getLastname(){
-      return lastname;
-    }
-
-    public void setName(String name) {
-      this.name = name;
-    }
-
-    public void setLastname(String lastname) {
-        this.lastname = lastname;
-    }
+    public String getLastname(){return lastname;}
+    public void setLastname(String v){this.lastname=v;}
+    public String getFirstname(){return firstname;}
+    public void setFirstname(String v){this.firstname=v;}
 }

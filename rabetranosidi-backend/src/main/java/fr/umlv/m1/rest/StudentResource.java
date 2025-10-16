@@ -11,24 +11,14 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class StudentResource {
+    @Inject StudentService service;
 
-  @Inject
-  StudentService service;
+    @GET public List<Student> list(){ return service.listAll(); }
 
-  @GET
-  public List<Student> list() {
-    return service.listAll();
-  }
+    @POST public Student add(Student etu){
+        return service.add(etu.getLastname(), etu.getFirstname());
+    }
 
-  @POST
-  public Student add(Student etu) {
-    return service.add(etu.lastname, etu.firstname);
-  }
-
-  @DELETE
-  @Path("/{id}")
-  public void delete(@PathParam("id") Long id) {
-    service.delete(id);
-  }
+    @DELETE @Path("/{id}") public void delete(@PathParam("id") Long id){ service.delete(id); }
 }
 

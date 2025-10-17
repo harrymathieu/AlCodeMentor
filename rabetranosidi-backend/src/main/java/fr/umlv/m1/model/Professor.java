@@ -8,6 +8,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Schema(description = "Professeur")
@@ -20,7 +21,10 @@ public class Professor extends PanacheEntity {
 
     public Professor() {}
     public Professor(String lastname, String firstname){
-        this.lastname=lastname; this.firstname=firstname;
+      Objects.requireNonNull(firstname);
+      Objects.requireNonNull(lastname);
+      this.lastname=lastname;
+      this.firstname=firstname;
     }
     public String getLastname(){return lastname;}
     public void setLastname(String v){this.lastname=v;}

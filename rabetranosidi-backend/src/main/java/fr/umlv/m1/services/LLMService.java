@@ -10,32 +10,54 @@ import io.quarkus.logging.Log;
 public class LLMService {
 
   @Inject
-  ChatModel jlama;  // LLM fourni automatiquement par Quarkus
+  ChatModel chatModel; // fourni par quarkus-langchain4j-jlama
 
-  /**
-   * Génère un texte à partir du prompt fourni.
-   * Le LLM est exécuté localement via JLama (pas d’Internet).
-   */
-  public String generate(String prompt) {
-    Log.info(" Appel du modèle LLM local...");
+  /** Réponse libre (texte) */
+  public String generate(String userPrompt) {
+    String resp = chatModel.chat(userPrompt);
+    Log.infof("LLM (free): %s", preview(resp));
+    return resp == null ? "" : resp.trim();
+  }
 
+  /** Demande un JSON structuré pour créer un Exercice */
+  public String generateExerciseJSON(String consigne) {
     String instruction = """
-            Tu es un assistant pédagogique pour étudiants en informatique.
-            Génère un exercice de programmation à partir de la consigne suivante :
-            '%s'.
+      Tu es un assistant pédagogique. À partir de la consigne suivante:
+      '%s'
 
-            Retourne UNIQUEMENT un objet JSON valide au format suivant :
-            {
-              "titre": "titre court de l'exercice",
-              "difficulte": "L1" | "L2" | "L3" | "M1" | "M2",
-              "enonce": "énoncé complet de l'exercice",
-              "squeletteCode": "code de départ à donner à l'étudiant",
-              "solutionExemple": "solution correcte du problème"
-            }
-            Ne mets aucun texte avant ni après le JSON.
-            """.formatted(prompt);
-    String response = jlama.chat(instruction);
-    Log.info("Response generate : " + (response.length() > 150 ? response.substring(0, 150) + "..." : response));
-    return response.trim();
+      Retourne UNIQUEMENT un objet JSON VALIDE (pas de texte autour), au format EXACT :
+      {
+        "titre": "titre court",
+        "difficulte": "L1|L2|L3|M1|M2",
+        "enonce": "énoncé détaillé",
+        "squeletteCode": "code squelette",
+        "solutionExemple": "solution correcte"
+      }
+      """.formatted(consigne);
+
+    String resp = chatModel.chat(instruction);
+    Log.infof("LLM (json): %s", preview(resp));
+    return stripCodeFences(resp == null ? "" : resp.trim());
+  }
+
+  private static String preview(String s) {
+    if (s == null) return "null";
+    return s.length() > 160 ? s.substring(0,160)+"..." : s;
+  }
+
+  /** Certains modèles renvoient le JSON entre ``` ou ```json ... */
+  static String stripCodeFences(String s){
+    String t = s.trim();
+    if (t.startsWith("```")) {
+      int firstNL = t.indexOf('\n');
+      if (firstNL > 0) {
+        t = t.substring(firstNL + 1).trim(); // enlève "```" ou "```json"
+      }
+      int lastFence = t.lastIndexOf("```");
+      if (lastFence >= 0) {
+        t = t.substring(0, lastFence).trim();
+      }
+    }
+    return t;
   }
 }

@@ -40,4 +40,5 @@ public class Exercise extends PanacheEntity {
     public void setSolutionExample(String v){this.solutionExample=v;}
     public Professor getProfessor(){return professor;}
     public void setProfessor(Professor v){this.professor=v;}
+
 }

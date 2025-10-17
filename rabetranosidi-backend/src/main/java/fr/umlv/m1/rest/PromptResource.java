@@ -3,11 +3,13 @@ import  fr.umlv.m1.dto.*;
 import fr.umlv.m1.model.Prompt;
 import fr.umlv.m1.services.PromptService;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import io.quarkiverse.langchain4j.jlama.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Path("/prompts")
 @Produces(MediaType.APPLICATION_JSON)
@@ -18,10 +20,13 @@ public class PromptResource {
     @GET public List<Prompt> list(){ return service.listAll(); }
 
     @POST
-    public Prompt add(Map<String,Object> json){
-        var texte = (String) json.get("textePrompt");
-        return service.add(texte);
+    @Transactional
+    public Prompt add(String texte) {
+      Objects.requireNonNull(texte);
+
+      return service.add(texte);
     }
 
-    @DELETE @Path("/{id}") public void delete(@PathParam("id") Long id){ service.delete(id); }
+    @DELETE @Path("/{id}")
+    public void delete(@PathParam("id") Long id){ service.delete(id); }
 }

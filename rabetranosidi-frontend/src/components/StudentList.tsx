@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getStudents } from "../services/studentService";
 
+
 export function StudentList() {
   const [students, setStudents] = useState<any[]>([]);
 

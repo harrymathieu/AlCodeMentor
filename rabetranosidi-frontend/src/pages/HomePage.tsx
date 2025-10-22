@@ -1,18 +1,28 @@
 // src/pages/HomePage.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addStudent } from "../services/studentService";
 import { addProfessor } from "../services/professorService";
 import { type Student } from "../types/student";
 import { type Professor } from "../types/professor";
 import { useNavigate } from "react-router-dom";
+import { Button, SelectField, TextField } from "@react-ui-org/react-ui";
+
+
 
 export function HomePage() {
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
   const [role, setRole] = useState<"student" | "professor">("student");
+  const [noneSelected, setNS] = useState(false);
   const navigate = useNavigate();
 
+  // active noneSelected quand les deux champs sont non vides
+  useEffect(() => {
+    setNS(firstname.trim() !== "" && lastname.trim() !== "");
+  }, [firstname, lastname]);
+
   const handleSubmit = async () => {
+    if (!noneSelected) return;
     if (role === "student") {
       const newStudent: Omit<Student, "id"> = { firstname, lastname };
       await addStudent(newStudent);
@@ -32,26 +42,37 @@ export function HomePage() {
     <div className="p-4">
       <h1>Accueil</h1>
 
-      <label>
-        Rôle :
-        <select value={role} onChange={e => setRole(e.target.value as any)}>
-          <option value="student">Étudiant</option>
-          <option value="professor">Professeur</option>
-        </select>
-      </label>
+      <SelectField
+        label = "Rôle"
+        value = {role}
+        onChange = {e => setRole(e.target.value as any)}
+        options= {[
+          {label: "Étudiant", value: "student"},
+          {label: "Professeur", value: "professor"}
+        ]}
+      />
 
-      <input
+      <TextField
         placeholder="Prénom"
         value={firstname}
-        onChange={e => setFirstname(e.target.value)}
+        onChange={e => setFirstname((e.target as HTMLInputElement).value)}
+        required
       />
-      <input
+      <TextField
         placeholder="Nom"
         value={lastname}
-        onChange={e => setLastname(e.target.value)}
+        onChange={e => setLastname((e.target as HTMLInputElement).value)}
+        required
       />
 
-      <button onClick={handleSubmit}>Ajouter</button>
+      <Button 
+        color = "dark"
+        label = "Ajouter"
+        onClick={handleSubmit}
+        disabled={!noneSelected}>       
+      </Button>
+
+      
     </div>
   );
 }

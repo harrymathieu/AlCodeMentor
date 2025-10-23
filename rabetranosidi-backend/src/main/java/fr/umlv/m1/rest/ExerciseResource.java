@@ -1,5 +1,6 @@
 package fr.umlv.m1.rest;
 
+import fr.umlv.m1.dto.ExerciseRequest;
 import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.services.ExerciseService;
 import jakarta.inject.Inject;
@@ -15,7 +16,9 @@ public class ExerciseResource {
     @Inject
     ExerciseService service;
 
-    @GET public List<Exercise> list(){ return service.listAll(); }
+    @GET public List<Exercise> list(@BeanParam ExerciseRequest request){
+        return service.getExerises(request.professorId, request.difficulty);
+    }
 
     @POST
     public Exercise add(Map<String,Object> json){

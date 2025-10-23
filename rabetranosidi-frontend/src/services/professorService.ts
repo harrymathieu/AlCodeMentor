@@ -1,4 +1,4 @@
-import type { Professor } from "../types/professor";
+import type { Professor } from "../types/Professor";
 
 const API_URL = "http://localhost:8080/professors"; // ton serveur Quarkus
 

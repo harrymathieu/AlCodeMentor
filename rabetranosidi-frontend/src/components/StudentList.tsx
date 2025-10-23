@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { getStudents } from "../services/studentService";
+import type { Student } from "../types/Student";
 
 
 export function StudentList() {
-  const [students, setStudents] = useState<any[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
 
   useEffect(() => {
     getStudents().then(setStudents);

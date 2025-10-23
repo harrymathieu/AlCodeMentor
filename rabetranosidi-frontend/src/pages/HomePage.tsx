@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { addStudent } from "../services/studentService";
 import { addProfessor } from "../services/professorService";
-import { type Student } from "../types/student";
-import { type Professor } from "../types/professor";
+import { type Student } from "../types/Student";
+import { type Professor } from "../types/Professor";
 import { useNavigate } from "react-router-dom";
 import { Button, SelectField, TextField } from "@react-ui-org/react-ui";
 
@@ -31,6 +31,7 @@ export function HomePage() {
     } else {
       const newProf: Omit<Professor, "id"> = { firstname, lastname };
       await addProfessor(newProf);
+      navigate("/professor");
       alert("Professeur ajouté !");
     }
 

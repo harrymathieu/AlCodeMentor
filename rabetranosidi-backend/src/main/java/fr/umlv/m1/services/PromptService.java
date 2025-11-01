@@ -22,6 +22,7 @@ import static fr.umlv.m1.services.LLMService.*;
 
 @ApplicationScoped
 public class PromptService {
+
   @Inject LLMService llm;
   @Inject ObjectMapper objectMapper;
 
@@ -137,7 +138,7 @@ public class PromptService {
     return v != null && !v.isNull() ? v.asText() : "";
   }
 
-  @Transactional
+  //@Transactional
   public void delete(Long id) {
     Prompt.deleteById(id);
   }

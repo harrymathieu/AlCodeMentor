@@ -16,13 +16,13 @@ public class StudentService {
 
     public List<Student> listAll(){ return repo.listAll(); }
 
-    @Transactional
+    //@Transactional
     public Student add(String lastname, String firstname){
         var s = new Student(lastname, firstname);
         repo.persist(s);
         return s;
     }
 
-    @Transactional
+    //@Transactional
     public void delete(Long id){ repo.deleteById(id); }
 }

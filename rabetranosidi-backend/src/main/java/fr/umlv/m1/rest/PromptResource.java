@@ -19,8 +19,9 @@ public class PromptResource {
 
     @GET public List<Prompt> list(){ return service.listAll(); }
 
+
+    //@Transactional
     @POST
-    @Transactional
     public Prompt add(String texte) {
       Objects.requireNonNull(texte);
 

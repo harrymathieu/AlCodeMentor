@@ -14,7 +14,7 @@ public class ProfessorService {
 
     public List<Professor> listAll(){ return repo.listAll(); }
 
-    @Transactional
+    //@Transactional
     public Professor add(String lastname, String firstname){
         var p = new Professor(lastname, firstname);
         repo.persist(p);

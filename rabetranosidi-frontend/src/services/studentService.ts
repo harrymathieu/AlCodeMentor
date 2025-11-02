@@ -19,4 +19,10 @@ export async function addStudent(student: Omit<Student, "id">): Promise<Student>
   return res.json();
 }
 
+export async function getStudent(id: number): Promise<Student> {
+  const res = await fetch(`${API_URL}/${id}`);
+  if (!res.ok) throw new Error("Erreur de chargement de l'étudiant");
+  return res.json();
+}
+
 

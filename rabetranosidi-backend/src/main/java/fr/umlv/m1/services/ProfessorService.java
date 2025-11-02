@@ -6,6 +6,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Objects;
 
 @ApplicationScoped
 public class ProfessorService {
@@ -16,6 +17,13 @@ public class ProfessorService {
 
     @Transactional
     public Professor add(String lastname, String firstname){
+        Objects.requireNonNull(lastname);
+        Objects.requireNonNull(firstname);
+        for( var professor : repo.listAll()){
+            if(professor.getLastname().equals(lastname) && professor.getFirstname().equals(firstname)){
+                return professor;
+            }
+        }
         var p = new Professor(lastname, firstname);
         repo.persist(p);
         return p;

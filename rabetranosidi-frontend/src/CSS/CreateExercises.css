@@ -1,0 +1,10 @@
+.create-exercise-textarea {
+  /* régler hauteur exacte */
+  height: 320px !important;
+  /* largeur pleine dans le conteneur */
+  width: 100%;
+  /* padding / police si besoin */
+  padding: 12px;
+  font-size: 14px;
+  box-sizing: border-box;
+}

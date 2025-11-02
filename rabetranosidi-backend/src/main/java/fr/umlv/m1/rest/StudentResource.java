@@ -15,6 +15,11 @@ public class StudentResource {
 
     @GET public List<Student> list(){ return service.listAll(); }
 
+    @Path("/{id}")
+    @GET public Student getStudentByID( @PathParam("id") long id) {
+        return service.getStudentByID(id);
+    }
+
     @POST public Student add(Student etu){
         return service.add(etu.getLastname(), etu.getFirstname());
     }

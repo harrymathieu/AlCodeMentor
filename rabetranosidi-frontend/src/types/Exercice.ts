@@ -2,6 +2,7 @@ import type { Professor } from "./Professor";
 import type { Submission } from "./Submission";
 
 export interface Exercice {
+    id : number;
     titre : string;
     statement : string;
     difficulty : string;

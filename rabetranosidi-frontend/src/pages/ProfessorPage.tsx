@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Tabs, TabsItem, Button } from "@react-ui-org/react-ui";
 import { StudentList } from "../components/StudentList";
 import { StudentToolbar } from "../components/StudentToolbar";
+import { ExerciceList } from "../components/ExerciceList";
+import { useNavigate } from "react-router-dom";
 
 export function ProfessorPage() {
+  const navigate = useNavigate();
   const [active, setActive] = useState<"dashboard" | "exercises" | "create" | "submissions" | "students" | "analytics" | "settings">("dashboard");
   const [showStudents, setShowStudents] = useState(false);
   const [queryStudents, setQueryStudents] = useState("");
@@ -40,11 +43,12 @@ export function ProfessorPage() {
             {/* remplacer par ton <ExerciseList /> */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2>Mes exercices</h2>
-              <Button color="dark" label="Nouveau" onClick={() => setActive("create")} />
+              <Button color="dark" label="Nouveau" onClick={() => navigate("create")} />
             </div>
             <div style={{ marginTop: 12 }}>
               {/* TODO: ExerciseList component qui affiche actions (voir/éditer/supprimer) */}
               <p>Liste des exercices (placeholder)</p>
+              <ExerciceList filter={{}} />
             </div>
           </div>
         )}

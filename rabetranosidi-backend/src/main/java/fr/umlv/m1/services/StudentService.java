@@ -17,7 +17,7 @@ public class StudentService {
 
     public List<Student> listAll(){ return repo.listAll(); }
 
-    @Transactional
+    //@Transactional
     public Student add(String lastname, String firstname){
         Objects.requireNonNull(lastname);
         Objects.requireNonNull(firstname);
@@ -35,6 +35,6 @@ public class StudentService {
         return repo.findById(id);
     }
 
-    @Transactional
+    //@Transactional
     public void delete(Long id){ repo.deleteById(id); }
 }

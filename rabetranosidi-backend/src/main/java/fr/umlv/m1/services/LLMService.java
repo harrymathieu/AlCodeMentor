@@ -22,17 +22,25 @@ public class LLMService {
   /** Demande un JSON structuré pour créer un Exercice */
   public String generateExerciseJSON(String consigne) {
     String instruction = """
-      Tu es un assistant pédagogique. À partir de la consigne suivante:
-      '%s'
-
-      Retourne UNIQUEMENT un objet JSON VALIDE (pas de texte autour), au format EXACT :
+      Tu es un assistant pédagogique expert en Java.
+  
+      À partir de la consigne suivante :
+      "%s"
+  
+      Génère un exercice complet **au format JSON strictement valide** (sans texte avant ni après).
+  
+      Le JSON doit contenir exactement ces clés :
       {
-        "titre": "titre court",
-        "difficulte": "L1|L2|L3|M1|M2",
-        "enonce": "énoncé détaillé",
-        "squeletteCode": "code squelette",
-        "solutionExemple": "solution correcte"
+        "titre": "Titre court et pertinent en lien avec la consigne",
+        "difficulte": "L1 | L2 | L3 | M1 | M2",
+        "enonce": "Énoncé clair et détaillé expliquant l’objectif de l’exercice",
+        "squeletteCode": "Code de départ minimal, incomplet et à compléter par l’étudiant",
+        "solutionExemple": "Code complet et correct qui résout l’exercice"
       }
+  
+      ⚠️ Le code du squelette doit contenir des commentaires comme // TODO ou des parties manquantes.
+      ⚠️ La solution doit être différente du squelette et entièrement fonctionnelle.
+      ⚠️ Réponds UNIQUEMENT avec le JSON valide, en français.
       """.formatted(consigne);
 
     String resp = chatModel.chat(instruction);

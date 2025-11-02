@@ -49,7 +49,7 @@ public class ExerciseService {
         return res;
     }
 
-    @Transactional
+    //@Transactional
     public Exercise add(String titre, String enonce, String difficulte, Long professorId){
         var exo = new Exercise(titre, enonce, difficulte);
         exo.setProfessor(Professor.findById(professorId));

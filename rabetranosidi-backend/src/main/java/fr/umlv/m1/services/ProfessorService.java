@@ -15,7 +15,7 @@ public class ProfessorService {
 
     public List<Professor> listAll(){ return repo.listAll(); }
 
-    @Transactional
+    //@Transactional
     public Professor add(String lastname, String firstname){
         Objects.requireNonNull(lastname);
         Objects.requireNonNull(firstname);

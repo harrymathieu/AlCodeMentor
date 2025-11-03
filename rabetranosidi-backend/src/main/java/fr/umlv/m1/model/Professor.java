@@ -13,21 +13,37 @@ import java.util.Objects;
 @Entity
 @Schema(description = "Professeur")
 public class Professor extends PanacheEntity {
-    @Schema(example = "Forax")  private String lastname;
-    @Schema(example = "Rémi")   private String firstname;
+    @Schema(example = "Forax")
+    private String lastname;
+    @Schema(example = "Rémi")
+    private String firstname;
 
     @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Exercise> exercises = new ArrayList<>();
 
-    public Professor() {}
-    public Professor(String lastname, String firstname){
-      Objects.requireNonNull(firstname);
-      Objects.requireNonNull(lastname);
-      this.lastname=lastname;
-      this.firstname=firstname;
+    public Professor() {
     }
-    public String getLastname(){return lastname;}
-    public void setLastname(String v){this.lastname=v;}
-    public String getFirstname(){return firstname;}
-    public void setFirstname(String v){this.firstname=v;}
+
+    public Professor(String lastname, String firstname) {
+        Objects.requireNonNull(firstname);
+        Objects.requireNonNull(lastname);
+        this.lastname = lastname;
+        this.firstname = firstname;
+    }
+
+    public String getLastname() {
+        return lastname;
+    }
+
+    public void setLastname(String lastName) {
+        this.lastname = Objects.requireNonNull(lastname);
+    }
+
+    public String getFirstname() {
+        return firstname;
+    }
+
+    public void setFirstname(String v) {
+        this.firstname = v;
+    }
 }

@@ -4,7 +4,6 @@ package fr.umlv.m1.rest;
 
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.services.ProfessorService;
-import fr.umlv.m1.services.ProfessorService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;

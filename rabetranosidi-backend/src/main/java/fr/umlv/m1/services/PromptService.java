@@ -4,7 +4,6 @@ package fr.umlv.m1.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.umlv.m1.model.*;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
 import io.quarkus.logging.Log;
@@ -12,11 +11,9 @@ import jakarta.inject.Inject;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import fr.umlv.m1.model.Exercise;
-import jakarta.ws.rs.POST;
 
 
 import java.util.List;
-import java.util.Objects;
 
 import static fr.umlv.m1.services.LLMService.*;
 
@@ -97,17 +94,17 @@ public class PromptService {
     }
   }
   */
-  public Prompt add(String textePrompt) {
+  public Prompt add(String textPrompt) {
     // 🔸 appel lent, sans transaction
-    String raw = llm.generateExerciseJSON(textePrompt);
+    String raw = llm.generateExerciseJSON(textPrompt);
 
     // 🔹 puis on persiste dans une transaction fraîche
-    return persistPrompt(textePrompt, raw);
+    return persistPrompt(textPrompt, raw);
   }
 
   @Transactional
-  protected Prompt persistPrompt(String textePrompt, String raw) {
-    var prompt = new Prompt(textePrompt);
+  protected Prompt persistPrompt(String textPrompt, String raw) {
+    var prompt = new Prompt(textPrompt);
     Professor prof = Professor.findById(1L);
     prompt.setProfessor(prof);
 
@@ -117,14 +114,17 @@ public class PromptService {
           .writeValueAsString(objectMapper.readTree(json)));
       var n = objectMapper.readTree(json);
       var exo = new Exercise();
-      exo.setTitre(asTextSafe(n,"titre"));
-      exo.setDifficulty(asTextSafe(n,"difficulte"));
-      exo.setStatement(asTextSafe(n,"enonce"));
-      exo.setSqueletteCode(asTextSafe(n,"squeletteCode"));
-      exo.setSolutionExample(asTextSafe(n,"solutionExemple"));
+      exo.setTitle(asTextSafe(n,"title"));
+      exo.setDifficulty(asTextSafe(n,"difficulty"));
+      exo.setStatement(asTextSafe(n,"statement"));
+      exo.setSkeletonCode(asTextSafe(n,"skeletonCode"));
+      exo.setSolutionExample(asTextSafe(n,"solutionExample"));
       exo.setProfessor(prof);
       exo.persist();
 
+      prompt.setTextPrompt(textPrompt);
+      prompt.setModeleLLM(llm.chatModel.toString());
+      //prompt.setDateGeneration();
       prompt.setExercice(exo);
     } catch (Exception e) {
       Log.error("Erreur JSON : " + e.getMessage());
@@ -138,7 +138,7 @@ public class PromptService {
     return v != null && !v.isNull() ? v.asText() : "";
   }
 
-  //@Transactional
+  @Transactional
   public void delete(Long id) {
     Prompt.deleteById(id);
   }

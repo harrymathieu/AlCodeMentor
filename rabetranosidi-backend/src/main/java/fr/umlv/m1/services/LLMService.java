@@ -31,11 +31,11 @@ public class LLMService {
   
       Le JSON doit contenir exactement ces clés :
       {
-        "titre": "Titre court et pertinent en lien avec la consigne",
-        "difficulte": "L1 | L2 | L3 | M1 | M2",
-        "enonce": "Énoncé clair et détaillé expliquant l’objectif de l’exercice",
-        "squeletteCode": "Code de départ minimal, incomplet et à compléter par l’étudiant",
-        "solutionExemple": "Code complet et correct qui résout l’exercice"
+        "title": "Titre court et pertinent en lien avec la consigne",
+        "difficulty": "L1 | L2 | L3 | M1 | M2",
+        "statement": "Énoncé clair et détaillé expliquant l’objectif de l’exercice",
+        "skeletonCode": "Code de départ minimal, incomplet et à compléter par l’étudiant",
+        "solutionExample": "Code complet et correct qui résout l’exercice"
       }
   
       ⚠️ Le code du squelette doit contenir des commentaires comme // TODO ou des parties manquantes.

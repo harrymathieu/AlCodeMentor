@@ -36,7 +36,7 @@ public class SubmissionService {
         return repository.findSubmission(studentId, exerciseId);
     }
 
-    //@Transactional
+    @Transactional
     public Submission add(Long studentId, Long exerciseId, String codeSubmit){
         Student student = studentRepository.findById(studentId);
         Exercise exercise = exerciseRepository.findById(exerciseId);

@@ -11,13 +11,13 @@ import java.util.Objects;
 @Schema(description = "Exercise")
 public class Exercise extends PanacheEntity {
     @Schema(example = "Les threads en Java")
-    private String titre;
+    private String title;
     @Column(length = 5000)
     private String statement;
     @Schema(example = "M1")
     private String difficulty; // L1..M2
     @Column(length = 10000)
-    private String squeletteCode;
+    private String skeletonCode;
     @Column(length = 10000)
     private String solutionExample;
 
@@ -32,17 +32,17 @@ public class Exercise extends PanacheEntity {
     }
 
     public Exercise(String t, String s, String d) {
-        this.titre = t;
+        this.title = t;
         this.statement = s;
         this.difficulty = d;
     }
 
-    public String getTitre() {
-        return titre;
+    public String getTitle() {
+        return title;
     }
 
-    public void setTitre(String v) {
-        this.titre = v;
+    public void setTitle(String v) {
+        this.title = v;
     }
 
     public String getStatement() {
@@ -62,12 +62,12 @@ public class Exercise extends PanacheEntity {
     }
 
     
-    public String getSqueletteCode() {
-        return squeletteCode;
+    public String getSkeletonCode() {
+        return skeletonCode;
     }
 
-    public void setSqueletteCode(String v) {
-        this.squeletteCode = v;
+    public void setSkeletonCode(String v) {
+        this.skeletonCode = v;
     }
 
     public String getSolutionExample() {

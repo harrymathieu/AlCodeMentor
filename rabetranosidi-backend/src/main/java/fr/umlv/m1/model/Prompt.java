@@ -13,9 +13,9 @@ import java.util.Objects;
 public class Prompt extends PanacheEntity {
     @Column(length = 5000, nullable = false)
 
-    @JsonProperty("textePrompt")
+    @JsonProperty("textPrompt")
     @Schema(example = "Crée un exercice de Java sur les threads niveau M1")
-    private String textePrompt;
+    private String textPrompt;
 
     @Column(length = 10000) @Schema(hidden = true)
     private String responseLLM;
@@ -27,15 +27,15 @@ public class Prompt extends PanacheEntity {
     @ManyToOne @Schema(hidden = true) private Professor professor;
 
     public Prompt() {}
-    public Prompt(String textePrompt){
-      Objects.requireNonNull(textePrompt);
-      this.textePrompt=textePrompt;
+    public Prompt(String textPrompt){
+      Objects.requireNonNull(textPrompt);
+      this.textPrompt = textPrompt;
     }
 
-    public String getTextePrompt(){return textePrompt;}
-    public void setTextePrompt(String v){
+    public String getTextPrompt(){return textPrompt;}
+    public void setTextPrompt(String v){
       Objects.requireNonNull(v);
-      this.textePrompt=v;
+      this.textPrompt =v;
     }
     public String getResponseLLM(){return responseLLM;}
     public void setResponseLLM(String v){this.responseLLM =v;}

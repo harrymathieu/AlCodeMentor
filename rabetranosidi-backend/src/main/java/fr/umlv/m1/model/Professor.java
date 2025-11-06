@@ -36,7 +36,7 @@ public class Professor extends PanacheEntity {
     }
 
     public void setLastname(String lastName) {
-        this.lastname = Objects.requireNonNull(lastname);
+        this.lastname = Objects.requireNonNull(lastName);
     }
 
     public String getFirstname() {

@@ -22,10 +22,10 @@ public class PromptResource {
 
     //@Transactional
     @POST
-    public Prompt add(String texte) {
-      Objects.requireNonNull(texte);
+    public Prompt add(String text) {
+      Objects.requireNonNull(text);
 
-      return service.add(texte);
+      return service.add(text);
     }
 
     @DELETE @Path("/{id}")

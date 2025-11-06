@@ -18,7 +18,7 @@ public class ExerciseService {
 
     public List<Exercise> listAll(){ return repo.listAll(); }
 
-    public List<Exercise> getExerises(Long professorId, String difficulty){
+    public List<Exercise> getExercises(Long professorId, String difficulty){
         var res = new ArrayList<Exercise>();
         var list = repo.listAll();
         if(professorId != null && difficulty != null){
@@ -49,10 +49,19 @@ public class ExerciseService {
         return res;
     }
 
-    //@Transactional
-    public Exercise add(String titre, String enonce, String difficulte, Long professorId){
-        var exo = new Exercise(titre, enonce, difficulte);
-        exo.setProfessor(Professor.findById(professorId));
+    @Transactional
+    public Exercise add(String title,
+                        String statement,
+                        String difficulty,
+                        String skeletonCode,
+                        String solutionExample,
+                        Long professorId){
+        var exo = new Exercise(title, statement, difficulty);
+        exo.setSkeletonCode(skeletonCode);
+        exo.setSolutionExample(solutionExample);
+        if(professorId != null){
+            exo.setProfessor(Professor.findById(professorId));
+        }
         repo.persist(exo);
         return exo;
     }

@@ -17,8 +17,8 @@ public class ExerciseResource {
     @Inject
     ExerciseService service;
 
-    @GET public List<Exercise> list(@BeanParam ExerciseRequest request){
-        return service.getExercises(request.professorId(), request.difficulty());
+    @GET public List<Exercise> list(){
+        return service.listAll();
     }
 // String titre, String enonce, String difficulte, Long professorId
     @POST

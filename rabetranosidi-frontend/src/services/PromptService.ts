@@ -1,0 +1,20 @@
+import type { Exercice } from "../types/Exercice";
+import type { Prompt } from "../types/Prompt";
+
+const API_URL = "http://localhost:8080/prompts"; 
+
+export async function addPrompt(text: string) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ textPrompt: text })
+  });
+  if (!res.ok) throw new Error("Erreur LLM");
+  return res.json(); 
+}
+
+export async function getExercisePrompts(promptID: number): Promise<Exercice> {
+    const res = await fetch(`${API_URL}/${promptID}/exercise`);
+    if (!res.ok) throw new Error("Erreur de récupération de l'exercice");
+    return res.json();
+}

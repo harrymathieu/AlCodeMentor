@@ -1,12 +1,15 @@
 import { TextArea, Button, Text } from '@react-ui-org/react-ui';
 import { useState } from 'react';
 import "../CSS/CreateExercises.css";
+import { addPrompt, getExercisePrompts } from '../services/PromptService';
 
 export function CreateExercises() {
   const [prompt, setPrompt] = useState("");
   const [skeleton, setSkeleton] = useState("");
   const skeletonexample = "example() {\n  // code généré basé sur le prompt\n}\n  ";
   const titreexample = "Exemple d'exercice généré";
+  const [exercice, setExercice] = useState("");
+  const [loading, setLoading] = useState(false);
 
   return (
     <>
@@ -25,8 +28,28 @@ export function CreateExercises() {
       />
 
       <div style={{ marginTop: 12 }}>
-        <Button color="dark" label="Générer" onClick={() => {/* TODO */}} />
+        <Button
+          color="dark"
+          label={loading ? "⏳ Génération..." : "Générer"}
+          disabled={loading}
+          onClick={async () => {
+            setLoading(true);
+            try {
+              const p = await addPrompt(prompt);
+              const exo = await getExercisePrompts(p.id);
+              setExercice(exo.skeletonCode);
+            } finally {
+              setLoading(false);
+            }
+          }}
+        />
       </div>
+
+      {loading && (
+        <Text style={{ marginTop: 8, fontWeight: "bold", color: "orange" }}>
+          Patientez, génération en cours...
+        </Text>
+      )}
       
       <div style={{ marginTop: 12 }}>
       <Text style={{ marginTop: 16, fontWeight: 'bold' }}>Titre de l'exercice généré : {titreexample}</Text>
@@ -36,7 +59,7 @@ export function CreateExercises() {
         size="large"
         placeholder="Generated exercise skeleton will appear here"
         label="Exercice généré"
-        value={skeletonexample}
+        value={exercice}
         rows={12}
         style={{ minHeight: 260, width: "100%", marginTop: 16 }}
         className="create-exercise-textarea"

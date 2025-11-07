@@ -1,14 +1,20 @@
 import type { Professor } from "../types/Professor";
 
-const API_URL = "http://localhost:8080/professors"; // ton serveur Quarkus
+const API_URL = "http://localhost:8080/professors";
 
-
-export async function addProfessor(professor :Omit<Professor, "id">) : Promise<Professor>{
-  const res = await fetch(`${API_URL}`, {
+export async function addProfessor(payload: Omit<Professor, "id">): Promise<Professor> {
+  const res = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(professor)
+    // adapte ces clés si le backend attend autre chose (ex: prenom/nom)
+    body: JSON.stringify({ firstname: payload.firstname, lastname: payload.lastname })
   });
-  if(!res) throw new Error("Erreur de chargement des professeurs");
-  return res.json();
+
+  const text = await res.text(); // peut être vide en cas de 400
+  if (!res.ok) {
+    throw new Error(`Erreur création professeur (${res.status}) ${text || ""}`);
+  }
+
+  // si le backend ne renvoie pas de JSON, il faut corriger le backend (voir point 3)
+  return text ? JSON.parse(text) as Professor : (() => { throw new Error("Réponse backend vide (aucun JSON renvoyé)"); })();
 }

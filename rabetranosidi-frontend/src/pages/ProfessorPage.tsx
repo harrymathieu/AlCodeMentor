@@ -48,7 +48,7 @@ export function ProfessorPage() {
             <div style={{ marginTop: 12 }}>
               {/* TODO: ExerciseList component qui affiche actions (voir/éditer/supprimer) */}
               <p>Liste des exercices (placeholder)</p>
-              <ExerciceList filter={{}} />
+              <ExerciceList />
             </div>
           </div>
         )}

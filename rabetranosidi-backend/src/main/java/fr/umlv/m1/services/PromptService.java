@@ -132,7 +132,7 @@ public class PromptService {
       exo.persist();
 
       prompt.setTextPrompt(textPrompt);
-      prompt.setModeleLLM(llm.chatModel.toString());
+      //prompt.setModeleLLM(llm.chatModel.toString());
       //prompt.setDateGeneration();
       prompt.setExercice(exo);
     } catch (Exception e) {

@@ -31,7 +31,7 @@ public class PromptResource {
 
     @Path("{id}/exercise")
     @GET
-    public Exercise getExercise(Long promptId){
+    public Exercise getExercise(@PathParam("id") Long promptId){
         return service.getExercise(promptId);
     }
 

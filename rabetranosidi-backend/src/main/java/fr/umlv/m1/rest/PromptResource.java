@@ -1,5 +1,6 @@
 package fr.umlv.m1.rest;
 import  fr.umlv.m1.dto.*;
+import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.model.Prompt;
 import fr.umlv.m1.services.PromptService;
 import jakarta.inject.Inject;
@@ -26,6 +27,12 @@ public class PromptResource {
       Objects.requireNonNull(text);
 
       return service.add(text);
+    }
+
+    @Path("{id}/exercise")
+    @GET
+    public Exercise getExercise(Long promptId){
+        return service.getExercise(promptId);
     }
 
     @DELETE @Path("/{id}")

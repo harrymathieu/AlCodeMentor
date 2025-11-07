@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
+import fr.umlv.m1.repository.PromptRepository;
 import io.quarkus.logging.Log;
 import jakarta.inject.Inject;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -23,7 +24,15 @@ public class PromptService {
   @Inject LLMService llm;
   @Inject ObjectMapper objectMapper;
 
-  public List<Prompt> listAll() {
+  PromptRepository repo;
+
+    public Exercise getExercise(Long promptId){
+        Prompt p = Prompt.findById(promptId);
+        return p != null ? p.getExercice() : null;
+    }
+
+
+    public List<Prompt> listAll() {
     return Prompt.listAll();
   }
 

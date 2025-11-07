@@ -16,6 +16,8 @@ public class ExerciseService {
     @Inject
     ExerciseRepository repo;
 
+
+
     public List<Exercise> listAll(){ return repo.listAll(); }
 
     public List<Exercise> getExercises(Long professorId, String difficulty){

@@ -1,6 +1,7 @@
 package fr.umlv.m1.services;
 
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import io.quarkiverse.langchain4j.jlama.*;

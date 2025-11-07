@@ -1,11 +1,17 @@
 package fr.umlv.m1.dto;
 
+
 import jakarta.ws.rs.QueryParam;
 
-public class ExerciseRequest {
-    @QueryParam("professorId")
-    public Long professorId;
+import java.util.Objects;
 
-    @QueryParam("difficulty")
-    public String difficulty;
+public record ExerciseRequest(
+        @QueryParam("professorId") Long professorId,
+        @QueryParam("difficulty") String difficulty
+) {
+
+    public ExerciseRequest {
+
+        Objects.requireNonNull(difficulty, "difficulty must not be null");
+    }
 }

@@ -18,13 +18,13 @@ public class ExerciseResource {
     ExerciseService service;
 
     @GET public List<Exercise> list(@BeanParam ExerciseRequest request){
-        return service.getExercises(request.professorId, request.difficulty);
+        return service.getExercises(request.professorId(), request.difficulty());
     }
 // String titre, String enonce, String difficulte, Long professorId
     @POST
     @Transactional
     public Exercise add(CreateExerciseDTO dto){
-        return service.add(dto.title, dto.statement, dto.difficulty, dto.skeletonCode, dto.solutionExample, dto.professorId );
+        return service.add(dto.title(), dto.statement(), dto.difficulty(), dto.skeletonCode(), dto.solutionExample(), dto.professorId() );
     }
 
 }

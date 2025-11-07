@@ -45,7 +45,7 @@ public class SubmissionResource {
 
     @POST
     public Submission add(SubmissionRequest req){
-        return service.add(req.studentId, req.exerciseId, req.codeSubmit);
+        return service.add(req.studentId(), req.exerciseId(), req.codeSubmit());
     }
 
 

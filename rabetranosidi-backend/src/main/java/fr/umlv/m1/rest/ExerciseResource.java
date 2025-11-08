@@ -17,10 +17,17 @@ public class ExerciseResource {
     @Inject
     ExerciseService service;
 
-    @GET public List<Exercise> list(){
+    /*@GET public List<Exercise> list(){
         return service.listAll();
-    }
+    }*/
 // String titre, String enonce, String difficulte, Long professorId
+
+
+    @GET
+    public List<Exercise> getExercise(@BeanParam  ExerciseRequest request){
+        return service.getExercises(request.professorId(), request.difficulty());
+    }
+
     @POST
     @Transactional
     public Exercise add(CreateExerciseDTO dto){

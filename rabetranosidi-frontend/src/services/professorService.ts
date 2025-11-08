@@ -18,3 +18,9 @@ export async function addProfessor(payload: Omit<Professor, "id">): Promise<Prof
   // si le backend ne renvoie pas de JSON, il faut corriger le backend (voir point 3)
   return text ? JSON.parse(text) as Professor : (() => { throw new Error("Réponse backend vide (aucun JSON renvoyé)"); })();
 }
+
+export async function getProfessors(): Promise<Professor[]> {
+  const res = await fetch(API_URL);
+  if (!res.ok) throw new Error("Erreur de chargement des professeurs");
+  return res.json();
+}

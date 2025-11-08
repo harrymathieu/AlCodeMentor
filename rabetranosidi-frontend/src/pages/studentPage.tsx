@@ -6,8 +6,11 @@ import { useEffect, useState } from "react";
 import { StudentToolbar } from "../components/StudentToolbar";
 import type { Student } from "../types/Student";
 import { getStudent } from "../services/studentService";
+import { ExerciseToolbar } from "../components/ExerciseToolbar";
+import { ExerciceList } from "../components/ExerciceList";
+import type { Professor } from "../types/Professor";
+import { StudentExercisesTab } from "../components/StudentExercicesTab";
 
-const page = "/students";
 
 export function StudentPage() {
   const [active, setActive] = useState<string>("Exercices"); // onglet par défaut
@@ -15,6 +18,10 @@ export function StudentPage() {
   const { id } = useParams();
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<string | undefined>(undefined);
+  const [professor, setProfessor] = useState<Professor | undefined>();
+  const [difficulty, setDifficulty] = useState<string | undefined>();
+  
+  
   
   const [me, setMe] = useState<Student | null>(null);
   useEffect(() => {
@@ -54,23 +61,7 @@ export function StudentPage() {
 
       {/* contenu sous les onglets */}
       {active === "Exercices" && (
-        <>
-          {/* toolbar spécifique aux exercices */}
-          <div style={{ marginTop: 12 }}>
-            <StudentToolbar
-              query={query}
-              setQuery={setQuery}
-              level={level}
-              setLevel={setLevel}
-              onAdd={() => navigate("/home")}
-            />
-          </div>
-
-          {/* liste des exercices */}
-          <div style={{ marginTop: 12 }}>
-            {/* <ExerciceList filter={{ difficulty: level, professorId: ... }} /> */}
-          </div>
-        </>
+        <StudentExercisesTab />
       )}
 
       {active === "Professeurs" && (

@@ -8,15 +8,22 @@ export type ExerciseFilter = {
   signal?: AbortSignal;
 };
 
-export async function getExercices(): Promise<Exercice[]> {
-  //const params = new URLSearchParams();
-  // if (filter?.difficulty) params.set("difficulty", filter.difficulty);
-  // if (filter?.professorId !== undefined) params.set("professorId", String(filter.professorId));
-
-  //const url = params.toString() ? `${API_URL}?${params.toString()}` : API_URL;
+export async function getAllExercices(): Promise<Exercice[]> {
   const res = await fetch(API_URL);
   if (!res.ok) throw new Error("Erreur de chargement des exercices");
   return res.json();
+}
+
+export async function getExercices(filter: ExerciseFilter = {}): Promise<Exercice[]> {
+  const params = new URLSearchParams();
+  if (filter.difficulty) params.append("difficulty", filter.difficulty);
+  if (filter.professorId) params.append("professorId", filter.professorId.toString());
+
+  const res = await fetch(`${API_URL}?${params.toString()}`, {
+    signal: filter.signal,
+  });
+  if (!res.ok) throw new Error("Erreur de chargement des exercices avec filtre");
+  return res.json();  
 }
 
 export async function addExercice(exercise: Omit<Exercice, "id">): Promise<Exercice> {

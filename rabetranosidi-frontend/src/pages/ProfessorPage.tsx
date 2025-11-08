@@ -4,6 +4,8 @@ import { StudentList } from "../components/StudentList";
 import { StudentToolbar } from "../components/StudentToolbar";
 import { ExerciceList } from "../components/ExerciceList";
 import { useNavigate } from "react-router-dom";
+import type { Professor } from "../types/Professor";
+import { ExerciseToolbar } from "../components/ExerciseToolbar";
 
 export function ProfessorPage() {
   const navigate = useNavigate();
@@ -11,6 +13,9 @@ export function ProfessorPage() {
   const [showStudents, setShowStudents] = useState(false);
   const [queryStudents, setQueryStudents] = useState("");
   const [levelStudents, setLevelStudents] = useState<string | undefined>(undefined);
+
+  const [professor, setProfessor] = useState<Professor | undefined>();
+  const [difficulty, setDifficulty] = useState<string | undefined>();
 
   return (
     <div className="p-4">
@@ -48,7 +53,20 @@ export function ProfessorPage() {
             <div style={{ marginTop: 12 }}>
               {/* TODO: ExerciseList component qui affiche actions (voir/éditer/supprimer) */}
               <p>Liste des exercices (placeholder)</p>
-              <ExerciceList />
+              <div style={{ padding: 20 }}>
+              <ExerciseToolbar 
+                professor={professor} 
+                setProfessor={setProfessor}
+                level={difficulty}
+                setLevel={setDifficulty}
+              />
+
+              {/* ici on passe seulement les valeurs nécessaires */}
+              <ExerciceList 
+                professorId={professor?.id} 
+                difficulty={difficulty} 
+              />
+            </div>
             </div>
           </div>
         )}

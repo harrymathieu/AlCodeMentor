@@ -19,12 +19,17 @@ export async function getExercices(filter: ExerciseFilter = {}): Promise<Exercic
   if (filter.difficulty) params.append("difficulty", filter.difficulty);
   if (filter.professorId) params.append("professorId", filter.professorId.toString());
 
-  const res = await fetch(`${API_URL}?${params.toString()}`, {
+  const url = params.toString()
+    ? `${API_URL}?${params.toString()}`
+    : API_URL; 
+  const res = await fetch(url, {
     signal: filter.signal,
   });
+
   if (!res.ok) throw new Error("Erreur de chargement des exercices avec filtre");
-  return res.json();  
+  return res.json();
 }
+
 
 export async function addExercice(exercise: Omit<Exercice, "id">): Promise<Exercice> {
   const res = await fetch(API_URL, {
@@ -33,5 +38,13 @@ export async function addExercice(exercise: Omit<Exercice, "id">): Promise<Exerc
     body: JSON.stringify(exercise),
   });
   if (!res.ok) throw new Error("Erreur lors de la création de l'exercice");
+  return res.json();
+}
+
+export async function getExerciceById(id: number): Promise<Exercice> {
+    console.log("Fetching exercices with URL:", `${API_URL}/${id}`);
+
+  const res = await fetch(`${API_URL}/${id}`);
+  if (!res.ok) throw new Error("Erreur de chargement de l'exercice par ID");
   return res.json();
 }

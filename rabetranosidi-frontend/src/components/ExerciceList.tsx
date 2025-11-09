@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { getExercices } from "../services/ExerciseService";
 import type { Exercice } from "../types/Exercice";
-import { Table } from "@react-ui-org/react-ui";
+import { Table, Button } from "@react-ui-org/react-ui";
+import { useNavigate, useParams } from "react-router-dom";
+import type { Professor } from "../types/Professor";
 
 export function ExerciceList({
   professorId,
@@ -10,16 +12,24 @@ export function ExerciceList({
   professorId?: number;
   difficulty?: string;
 }) {
+  const navigate = useNavigate();
+  const { id: studentId } = useParams();
+
+
 
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+  async function fetchEx() {
     setLoading(true);
-    getExercices({ professorId, difficulty })
-      .then((data) => setExercices(data))
-      .finally(() => setLoading(false));
-  }, [professorId, difficulty]); // <--- refetch à chaque changement
+    const data = await getExercices({ professorId, difficulty });
+    setExercices(data);
+    setLoading(false);
+  }
+
+  fetchEx();
+}, [professorId, difficulty]);
 
   if (loading) return <div>Chargement...</div>;
   if (exercices.length === 0) return <div>Aucun exercice trouvé</div>;
@@ -33,8 +43,18 @@ export function ExerciceList({
         {
           label: "Professeur",
           name: "professor",
-          format: (p) => p ? `${p.firstname} ${p.lastname}` : "-",
+          format: (p : Professor | undefined) => p ? `${p.firstname} ${p.lastname}` : "-",
         },
+        {
+          label: "Actions",
+          name: "id",
+          format: (id : number) => (
+            <Button
+              label="Ouvrir"
+              onClick={() => navigate(`/students/${studentId}/exercise/${id}`)}
+            />
+          )
+        }
       ]}
       rows={exercices}
     />

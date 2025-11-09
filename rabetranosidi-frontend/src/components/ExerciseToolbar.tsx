@@ -1,6 +1,5 @@
 import {SelectField, Button } from "@react-ui-org/react-ui";
 import { getProfessors } from "../services/professorService";
-import { getExercices } from "../services/ExerciseService";
 import type { Professor } from "../types/Professor";
 import { useEffect, useState } from "react";
 
@@ -58,13 +57,7 @@ export function ExerciseToolbar({
 
         
 
-        <Button 
-            color="dark"
-            label="Filtrer"
-            onClick={() => {
-                
-            }} 
-        />
+        
     </div>
   );
 }

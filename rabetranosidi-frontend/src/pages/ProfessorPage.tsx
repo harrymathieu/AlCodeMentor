@@ -51,9 +51,7 @@ export function ProfessorPage() {
               <Button color="dark" label="Nouveau" onClick={() => navigate("create")} />
             </div>
             <div style={{ marginTop: 12 }}>
-              {/* TODO: ExerciseList component qui affiche actions (voir/éditer/supprimer) */}
-              <p>Liste des exercices (placeholder)</p>
-              <div style={{ padding: 20 }}>
+              
               <ExerciseToolbar 
                 professor={professor} 
                 setProfessor={setProfessor}
@@ -66,7 +64,7 @@ export function ProfessorPage() {
                 professorId={professor?.id} 
                 difficulty={difficulty} 
               />
-            </div>
+              
             </div>
           </div>
         )}

@@ -8,10 +8,4 @@ import java.util.Objects;
 public record ExerciseRequest(
         @QueryParam("professorId") Long professorId,
         @QueryParam("difficulty") String difficulty
-) {
-
-    public ExerciseRequest {
-
-        Objects.requireNonNull(difficulty, "difficulty must not be null");
-    }
-}
+) {}

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 
-@Path("/soumissions")
+@Path("/submissions")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class SubmissionResource {
@@ -42,6 +42,7 @@ public class SubmissionResource {
     ) {
         return service.findSubmission(studentId, exerciseId);
     }
+
 
     @POST
     public Submission add(SubmissionRequest req){

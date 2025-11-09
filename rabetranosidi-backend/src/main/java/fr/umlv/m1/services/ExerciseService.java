@@ -51,6 +51,10 @@ public class ExerciseService {
         return res;
     }
 
+    public Exercise getByID(Long id){
+        return repo.findById(id);
+    }
+
     @Transactional
     public Exercise add(String title,
                         String statement,

@@ -28,6 +28,12 @@ public class ExerciseResource {
         return service.getExercises(request.professorId(), request.difficulty());
     }
 
+    @Path("/{id}")
+    @GET
+    public Exercise getExerciseById(@PathParam("id") Long id){
+        return service.getByID(id);
+    }
+
     @POST
     @Transactional
     public Exercise add(CreateExerciseDTO dto){

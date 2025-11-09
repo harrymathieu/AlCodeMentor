@@ -24,24 +24,28 @@ public class LLMService {
   public String generateExerciseJSON(String consigne) {
     String instruction = """
       Tu es un assistant pédagogique expert en Java.
-  
+      
       À partir de la consigne suivante :
       "%s"
-  
-      Génère un exercice complet **au format JSON strictement valide** (sans texte avant ni après).
-  
+      
+      Génère un exercice complet **au format JSON strictement valide**.
+      
+      🚫 Aucune explication, aucun texte, aucun code Markdown (pas de ```java```).
+      ✅ Réponds UNIQUEMENT avec le JSON, commençant par '{' et finissant par '}'.
+      
       Le JSON doit contenir exactement ces clés :
       {
         "title": "Titre court et pertinent en lien avec la consigne",
         "difficulty": "L1 | L2 | L3 | M1 | M2",
-        "statement": "Énoncé clair et détaillé expliquant l’objectif de l’exercice",
+        "statement": "Énoncé clair expliquant l’objectif de l’exercice",
         "skeletonCode": "Code de départ minimal, incomplet et à compléter par l’étudiant",
         "solutionExample": "Code complet et correct qui résout l’exercice"
       }
-  
-      ⚠️ Le code du squelette doit contenir des commentaires comme // TODO ou des parties manquantes.
-      ⚠️ La solution doit être différente du squelette et entièrement fonctionnelle.
-      ⚠️ Réponds UNIQUEMENT avec le JSON valide, en français.
+      
+      ⚠️ Le code doit être encadré entre guillemets ("...") et les retours à la ligne remplacés par \\n.
+      ⚠️ Tous les guillemets internes doivent être échappés : \\\".
+      
+      Réponds uniquement avec un JSON valide.
       """.formatted(consigne);
 
     String resp = chatModel.chat(instruction);

@@ -17,10 +17,7 @@ public class ExerciseResource {
     @Inject
     ExerciseService service;
 
-    /*@GET public List<Exercise> list(){
-        return service.listAll();
-    }*/
-// String titre, String enonce, String difficulte, Long professorId
+
 
 
     @GET

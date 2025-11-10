@@ -49,60 +49,7 @@ public class PromptService {
     return t; // au pire on renvoie tel quel
   }
 
-  /*
-  @POST
-  @Transactional
-  public Prompt add(String textPrompt) {
-    Objects.requireNonNull(textPrompt);
-    var prompt = new Prompt(textPrompt);
-    Professor prof = Professor.findById(1L);
-    if (prof == null) prof = Professor.findAll().firstResult();
-    if (prof != null) prompt.setProfessor(prof);
 
-    String raw = null;
-    try {
-      raw = llm.generateExerciseJSON(textPrompt);
-      String json = extractJsonObject(raw);
-      prompt.setResponseLLM(objectMapper.writerWithDefaultPrettyPrinter()
-          .writeValueAsString(objectMapper.readTree(json)));
-      prompt.setModeleLLM("JLama local");
-
-      // ⚠️ Ne persiste pas l'exercice dans la même transaction
-      createExerciseFromJson(json, prof, prompt);
-
-    } catch (Exception llmErr) {
-      Log.error("Appel LLM échoué: " + llmErr.getMessage(), llmErr);
-    }
-
-    Log.info(">> Persisting prompt");
-    prompt.persist();
-    return prompt;
-  }
-
-  @Transactional
-  void createExerciseFromJson(String json, Professor prof, Prompt prompt) {
-    try {
-      JsonNode n = objectMapper.readTree(json);
-      var exo = new Exercise();
-      exo.setTitre(asTextSafe(n, "titre"));
-      exo.setDifficulty(asTextSafe(n, "difficulte"));
-      exo.setStatement(asTextSafe(n, "enonce"));
-      exo.setSqueletteCode(asTextSafe(n, "squeletteCode"));
-      exo.setSolutionExample(asTextSafe(n, "solutionExemple"));
-      if (prof != null) exo.setProfessor(prof);
-      Log.infof("Persisting exercise for prof=%s", prof);
-      try {
-
-        exo.persist();
-      } catch (Exception e) {
-        Log.error("Échec persist exercice: " + e.getClass().getSimpleName() + " - " + e.getMessage());
-      }
-      prompt.setExercice(exo);
-    } catch (Exception e) {
-      Log.error("Erreur JSON ou persistance Exo : " + e.getMessage());
-    }
-  }
-  */
   public Prompt add(String textPrompt) {
     // 🔸 appel lent, sans transaction
     String raw = llm.generateExerciseJSON(textPrompt);
@@ -111,37 +58,43 @@ public class PromptService {
     return persistPrompt(textPrompt, raw);
   }
 
-  @Transactional
-  protected Prompt persistPrompt(String textPrompt, String raw) {
-    var prompt = new Prompt(textPrompt);
-    Professor prof = Professor.findById(1L);
-    prompt.setProfessor(prof);
+    @Transactional
+    protected Prompt persistPrompt(String textPrompt, String raw) {
+        var prompt = new Prompt(textPrompt);
+        Professor prof = Professor.findById(1L);
+        prompt.setProfessor(prof);
+        prompt.setTextPrompt(textPrompt);
 
-    try {
-      String json = extractJsonObject(raw);
-      prompt.setResponseLLM(objectMapper.writerWithDefaultPrettyPrinter()
-          .writeValueAsString(objectMapper.readTree(json)));
-      var n = objectMapper.readTree(json);
-      var exo = new Exercise();
-      exo.setTitle(asTextSafe(n,"title"));
-      exo.setDifficulty(asTextSafe(n,"difficulty"));
-      exo.setStatement(asTextSafe(n,"statement"));
-      exo.setSkeletonCode(asTextSafe(n,"skeletonCode"));
-      exo.setSolutionExample(asTextSafe(n,"solutionExample"));
-      exo.setProfessor(prof);
-      exo.persist();
+        // ✅ On garde la réponse brute quoi qu’il arrive
+        prompt.setResponseLLM(raw);
 
-      prompt.setTextPrompt(textPrompt);
-      //prompt.setModeleLLM(llm.chatModel.toString());
-      //prompt.setDateGeneration();
-      prompt.setExercice(exo);
-    } catch (Exception e) {
-      Log.error("Erreur JSON : " + e.getMessage());
+        try {
+            String json = extractJsonObject(raw);
+            JsonNode n = objectMapper.readTree(json); // tentative de parsing
+
+            // Si c’est du JSON valide : on reformate joliment
+            prompt.setResponseLLM(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(n));
+
+            // Crée un Exercise uniquement si le JSON est parsé correctement
+            var exo = new Exercise();
+            exo.setTitle(asTextSafe(n, "title"));
+            exo.setDifficulty(asTextSafe(n, "difficulty"));
+            exo.setStatement(asTextSafe(n, "statement"));
+            exo.setSkeletonCode(asTextSafe(n, "skeletonCode"));
+            exo.setSolutionExample(asTextSafe(n, "solutionExample"));
+            exo.setProfessor(prof);
+            exo.persist();
+            prompt.setExercice(exo);
+
+        } catch (Exception e) {
+            // En cas d’erreur JSON, on log et on ne bloque pas
+            Log.error("Erreur JSON : " + e.getMessage());
+            Log.warn("Le prompt est sauvegardé avec la réponse brute non JSON.");
+        }
+
+        prompt.persist();
+        return prompt;
     }
-
-    prompt.persist();
-    return prompt;
-  }
   private static String asTextSafe(JsonNode n, String field){
     JsonNode v = (n == null) ? null : n.get(field);
     return v != null && !v.isNull() ? v.asText() : "";

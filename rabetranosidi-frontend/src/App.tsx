@@ -4,6 +4,7 @@ import { StudentPage } from "./pages/studentPage";
 import { StudentList } from "./components/StudentList";
 import { ProfessorPage } from "./pages/ProfessorPage";
 import { SubmitPage } from "./pages/SubmitPage";
+import { CreateExercises } from "./pages/CreateExercises";
 
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="/students/:id" element={<StudentPage />} />
         <Route path="/students" element={<StudentList />} />
         <Route path="/professors/:id" element={<ProfessorPage />} />
+        <Route path="/professors/:id/create" element={<CreateExercises />} />
         <Route path="/students/:studentId/exercise/:id" element={<SubmitPage />} />
 
       </Routes>

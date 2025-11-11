@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, TabsItem, Button } from "@react-ui-org/react-ui";
 import { StudentList } from "../components/StudentList";
 import { StudentToolbar } from "../components/StudentToolbar";
 import { ExerciceList } from "../components/ExerciceList";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { Professor } from "../types/Professor";
 import { ExerciseToolbar } from "../components/ExerciseToolbar";
+import { getProfessor } from "../services/professorService";
 
 export function ProfessorPage() {
   const navigate = useNavigate();
@@ -16,6 +17,18 @@ export function ProfessorPage() {
 
   const [professor, setProfessor] = useState<Professor | undefined>();
   const [difficulty, setDifficulty] = useState<string | undefined>();
+
+  const { id: profId } = useParams();
+
+  useEffect(() => {
+    if (profId) {
+      setActive("exercises");
+      (async () => {
+        const loadedProfessor = await getProfessor(Number(profId));
+        setProfessor(loadedProfessor);
+      })();
+    }
+  }, [profId]);
 
   return (
     <div className="p-4">
@@ -52,18 +65,23 @@ export function ProfessorPage() {
             </div>
             <div style={{ marginTop: 12 }}>
               
-              <ExerciseToolbar 
-                professor={professor} 
-                setProfessor={setProfessor}
-                level={difficulty}
-                setLevel={setDifficulty}
-              />
-
-              {/* ici on passe seulement les valeurs nécessaires */}
-              <ExerciceList 
-                professorId={professor?.id} 
-                difficulty={difficulty} 
-              />
+              {professor && (
+                <>
+                  <ExerciseToolbar
+                    professor={professor}
+                    setProfessor={setProfessor}
+                    level={difficulty}
+                    setLevel={setDifficulty}
+                  />
+                  {/* Liste filtrée */}
+                  <ExerciceList
+                    professorId={professor?.id}
+                    difficulty={difficulty}
+                    mode="professor"
+                  />
+                </>
+              )}
+              
               
             </div>
           </div>

@@ -2,24 +2,22 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { StudentList } from "../components/StudentList";
 import { Tabs, TabsItem } from "@react-ui-org/react-ui";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 
 import { StudentExercisesTab } from "../components/StudentExercicesTab";
 import { ProfileTab } from "../components/StudentProfile";
+import { getSubmission, getSubmissions } from "../services/Submission";
 
 
 export function StudentPage() {
-  const [active, setActive] = useState<"Exercices" | "Professeurs" | "Niveaux" | "Accueil" | "Étudiants" | "Mon profil">("Mon profil"); // onglet par défaut
+  const [active, setActive] = useState<"Exercices" | "Professeurs" | "Niveaux" | "Accueil" | "Étudiants" | "Mon profil" | "Submissions">("Exercices"); // onglet par défaut
   const navigate = useNavigate();
   const { id } = useParams();
+  const [submissions, setSubmissions] = useState<any[]>([]);
 
-  
-  
-
-  
   useEffect(() => {
-    if (id) setActive("Mon profil");
-  }, [id]);
+    getSubmissions().then(setSubmissions);
+  }, []); 
 
   return (
     <div className="p-4">
@@ -32,6 +30,7 @@ export function StudentPage() {
         <TabsItem label="Accueil" onClick={() => navigate("/")} />
         <TabsItem label="Étudiants" onClick={() => setActive("Étudiants")} />
         <TabsItem label="Mon profil" onClick={() => setActive("Mon profil")} />
+        <TabsItem label="Submissions" onClick={() => setActive("Submissions")} />
       </Tabs>
 
       {/* contenu sous les onglets */}
@@ -52,6 +51,19 @@ export function StudentPage() {
       )}
 
       {active === "Mon profil" && <ProfileTab paramId={id} />}
+
+      {active === "Submissions" && (
+        <div style={{ marginTop: 12 }}>
+          <ul>
+            {submissions.map((s) => (
+              <li key={s.id}>
+                Submission ID: {s.id}, Student ID: {s.studentId}, Exercise ID: {s.exerciseId}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
+    
   );
 }

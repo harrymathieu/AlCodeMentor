@@ -24,3 +24,9 @@ export async function getProfessors(): Promise<Professor[]> {
   if (!res.ok) throw new Error("Erreur de chargement des professeurs");
   return res.json();
 }
+
+export async function getProfessor(id: number): Promise<Professor> {
+  const res = await fetch(`${API_URL}/${id}`);
+  if (!res.ok) throw new Error(`Erreur de chargement du professeur ${id}`);
+  return res.json();
+}

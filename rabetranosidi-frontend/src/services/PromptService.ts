@@ -18,3 +18,4 @@ export async function getExercisePrompts(promptID: number): Promise<Exercice> {
     if (!res.ok) throw new Error("Erreur de récupération de l'exercice");
     return res.json();
 }
+

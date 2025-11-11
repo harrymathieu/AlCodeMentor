@@ -7,29 +7,29 @@ import type { Professor } from "../types/Professor";
 
 export function ExerciceList({
   professorId,
-  difficulty
+  difficulty,
+  mode = "student" // 👈 par défaut
 }: {
   professorId?: number;
   difficulty?: string;
+  mode?: "student" | "professor";
 }) {
   const navigate = useNavigate();
   const { id: studentId } = useParams();
-
-
 
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-  async function fetchEx() {
-    setLoading(true);
-    const data = await getExercices({ professorId, difficulty });
-    setExercices(data);
-    setLoading(false);
-  }
+    async function fetchEx() {
+      setLoading(true);
+      const data = await getExercices({ professorId, difficulty });
+      setExercices(data);
+      setLoading(false);
+    }
 
-  fetchEx();
-}, [professorId, difficulty]);
+    fetchEx();
+  }, [professorId, difficulty]);
 
   if (loading) return <div>Chargement...</div>;
   if (exercices.length === 0) return <div>Aucun exercice trouvé</div>;
@@ -43,17 +43,32 @@ export function ExerciceList({
         {
           label: "Professeur",
           name: "professor",
-          format: (p : Professor | undefined) => p ? `${p.firstname} ${p.lastname}` : "-",
+          format: (p: Professor | undefined) => p ? `${p.firstname} ${p.lastname}` : "-",
         },
         {
           label: "Actions",
           name: "id",
-          format: (id : number) => (
-            <Button
-              label="Ouvrir"
-              onClick={() => navigate(`/students/${studentId}/exercise/${id}`)}
-            />
-          )
+          format: (id: number) => {
+            if (mode === "student") {
+              return (
+                
+                <Button
+                  label="Ouvrir"
+                  onClick={() => navigate(`/students/${studentId}/exercise/${id}`)}
+                />
+              );
+            } else if (mode === "professor") {
+              return (
+                <div style={{ display: "flex", gap: 8 }}>
+                  <Button
+                    label="Voir"
+                    onClick={() => navigate(`/professors/${professorId}/exercise/${id}`)}
+                  />
+                  
+                </div>
+              );
+            }
+          }
         }
       ]}
       rows={exercices}

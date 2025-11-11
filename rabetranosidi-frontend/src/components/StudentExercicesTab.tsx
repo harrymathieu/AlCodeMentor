@@ -17,7 +17,7 @@ export function StudentExercisesTab() {
       />
       
 
-      <ExerciceList professorId={professor?.id} difficulty={difficulty} />
+      <ExerciceList professorId={professor?.id} difficulty={difficulty} mode="student" />
     </div>
   );
 }

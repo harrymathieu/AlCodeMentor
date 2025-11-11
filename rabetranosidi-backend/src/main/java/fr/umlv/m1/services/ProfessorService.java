@@ -28,4 +28,8 @@ public class ProfessorService {
         repo.persist(p);
         return p;
     }
+
+    public Professor getProfessorByID(Long id){
+        return repo.findById(id);
+    }
 }

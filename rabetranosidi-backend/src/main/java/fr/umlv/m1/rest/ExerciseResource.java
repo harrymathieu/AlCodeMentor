@@ -18,20 +18,24 @@ public class ExerciseResource {
     ExerciseService service;
 
 
-
-
     @GET
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     public List<Exercise> getExercise(@BeanParam  ExerciseRequest request){
         return service.getExercises(request.professorId(), request.difficulty());
     }
 
+
     @Path("/{id}")
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     public Exercise getExerciseById(@PathParam("id") Long id){
         return service.getByID(id);
     }
 
     @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     public Exercise add(CreateExerciseDTO dto){
         return service.add(dto.title(), dto.statement(), dto.difficulty(), dto.skeletonCode(), dto.solutionExample(), dto.professorId() );

@@ -9,6 +9,5 @@ public record SubmissionRequest(
 ) {
     public SubmissionRequest {
 
-        Objects.requireNonNull(codeSubmit, "codeSubmit must not be null");
     }
 }

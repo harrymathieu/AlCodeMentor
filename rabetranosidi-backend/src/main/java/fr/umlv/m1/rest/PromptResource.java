@@ -23,10 +23,11 @@ public class PromptResource {
 
     //@Transactional
     @POST
-    public Prompt add(String text) {
-      Objects.requireNonNull(text);
-
-      return service.add(text);
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Prompt add(PromptRequest prompt) {
+      Objects.requireNonNull(prompt);
+      return service.add(prompt.textPrompt());
     }
 
     @Path("{id}/exercise")

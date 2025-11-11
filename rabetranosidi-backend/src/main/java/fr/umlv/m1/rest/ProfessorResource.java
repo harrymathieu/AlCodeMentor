@@ -17,9 +17,22 @@ public class ProfessorResource {
     @Inject
     ProfessorService service;
 
-    @GET public List<Professor> list(){ return service.listAll(); }
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<Professor> list(){ return service.listAll(); }
 
-    @POST public Professor add(Professor p){
+    @Path("/{id}")
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Professor getProfessorByID(@PathParam("id") Long id){
+        return service.getProfessorByID(id);
+    }
+
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Professor add(Professor p){
         return service.add(p.getLastname(), p.getFirstname());
     }
 }

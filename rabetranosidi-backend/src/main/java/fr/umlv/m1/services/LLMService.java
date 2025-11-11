@@ -44,6 +44,7 @@ public class LLMService {
                - At least one line containing **// TODO**, where the student must write code,
                - A minimal runnable structure (e.g., a `class` with a `main` method),
                - ⚠️ All `// TODO` comments must appear **only** inside "skeletonCode".
+               - Any solution should not appear there.
             5. "solutionExample" — must contain the **complete and correct Java 23 code**:
                - It must **not contain any `// TODO` comment**,
                - It must replace every TODO section with the correct code.

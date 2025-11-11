@@ -6,7 +6,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
+import fr.umlv.m1.model.Student;
+import fr.umlv.m1.repository.ExerciseRepository;
 import fr.umlv.m1.repository.PromptRepository;
+import fr.umlv.m1.repository.StudentRepository;
 import io.quarkus.logging.Log;
 import jakarta.inject.Inject;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -26,15 +29,17 @@ public class PromptService {
 
   PromptRepository repo;
 
+
+
     public Exercise getExercise(Long promptId){
         Prompt p = Prompt.findById(promptId);
-        return p != null ? p.getExercice() : null;
+        return p != null ? p.getExercise() : null;
     }
 
 
     public List<Prompt> listAll() {
     return Prompt.listAll();
-  }
+    }
 
   private static String extractJsonObject(String s) {
     if (s == null) return "";
@@ -50,18 +55,18 @@ public class PromptService {
   }
 
 
-  public Prompt add(String textPrompt) {
+  public Prompt add(String textPrompt, Long professorId) {
     // 🔸 appel lent, sans transaction
     String raw = llm.generateExerciseJSON(textPrompt);
 
     // 🔹 puis on persiste dans une transaction fraîche
-    return persistPrompt(textPrompt, raw);
+    return persistPrompt(textPrompt, raw, professorId);
   }
 
     @Transactional
-    protected Prompt persistPrompt(String textPrompt, String raw) {
+    protected Prompt persistPrompt(String textPrompt, String raw, Long professorId) {
         var prompt = new Prompt(textPrompt);
-        Professor prof = Professor.findById(1L);
+        Professor prof = Professor.findById(professorId);
         prompt.setProfessor(prof);
         prompt.setTextPrompt(textPrompt);
 
@@ -84,7 +89,7 @@ public class PromptService {
             exo.setSolutionExample(asTextSafe(n, "solutionExample"));
             exo.setProfessor(prof);
             exo.persist();
-            prompt.setExercice(exo);
+            prompt.setExercise(exo);
 
         } catch (Exception e) {
             // En cas d’erreur JSON, on log et on ne bloque pas
@@ -99,6 +104,7 @@ public class PromptService {
     JsonNode v = (n == null) ? null : n.get(field);
     return v != null && !v.isNull() ? v.asText() : "";
   }
+
 
   @Transactional
   public void delete(Long id) {

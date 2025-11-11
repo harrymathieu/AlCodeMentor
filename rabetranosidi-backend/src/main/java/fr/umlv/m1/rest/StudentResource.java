@@ -13,17 +13,26 @@ import java.util.List;
 public class StudentResource {
     @Inject StudentService service;
 
-    @GET public List<Student> list(){ return service.listAll(); }
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<Student> list(){ return service.listAll(); }
 
     @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
     @GET public Student getStudentByID( @PathParam("id") long id) {
         return service.getStudentByID(id);
     }
 
-    @POST public Student add(Student etu){
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Student add(Student etu){
         return service.add(etu.getLastname(), etu.getFirstname());
     }
 
-    @DELETE @Path("/{id}") public void delete(@PathParam("id") Long id){ service.delete(id); }
+    @DELETE
+    @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public void delete(@PathParam("id") Long id){ service.delete(id); }
 }
 

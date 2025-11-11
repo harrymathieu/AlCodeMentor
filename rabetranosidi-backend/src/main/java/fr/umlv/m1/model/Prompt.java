@@ -49,8 +49,8 @@ public class Prompt extends PanacheEntity {
       Objects.requireNonNull(v);
       this.dateGeneration=v;
     }
-    public Exercise getExercice(){return exercise;}
-    public void setExercice(Exercise v){
+    public Exercise getExercise(){return exercise;}
+    public void setExercise(Exercise v){
       Objects.requireNonNull(v);
       this.exercise =v;
     }

@@ -15,6 +15,7 @@ import jakarta.inject.Inject;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import fr.umlv.m1.model.Exercise;
+import jakarta.ws.rs.WebApplicationException;
 
 
 import java.util.List;
@@ -67,6 +68,9 @@ public class PromptService {
     protected Prompt persistPrompt(String textPrompt, String raw, long professorId) {
         var prompt = new Prompt(textPrompt);
         Professor prof = Professor.findById(professorId);
+        if (prof == null) {
+            throw new WebApplicationException("Professor not found with id " + professorId, 404);
+        }
         prompt.setProfessor(prof);
         prompt.setTextPrompt(textPrompt);
 

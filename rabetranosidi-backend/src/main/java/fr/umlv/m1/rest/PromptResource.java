@@ -27,7 +27,7 @@ public class PromptResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Prompt add(PromptRequest prompt) {
       Objects.requireNonNull(prompt);
-      return service.add(prompt.textPrompt());
+      return service.add(prompt.textPrompt(),prompt.professorId());
     }
 
     @Path("{id}/exercise")

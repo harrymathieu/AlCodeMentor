@@ -31,7 +31,7 @@ public class PromptService {
 
 
 
-    public Exercise getExercise(Long promptId){
+    public Exercise getExercise(long promptId){
         Prompt p = Prompt.findById(promptId);
         return p != null ? p.getExercise() : null;
     }
@@ -55,7 +55,7 @@ public class PromptService {
   }
 
 
-  public Prompt add(String textPrompt, Long professorId) {
+  public Prompt add(String textPrompt, long professorId) {
     // 🔸 appel lent, sans transaction
     String raw = llm.generateExerciseJSON(textPrompt);
 
@@ -64,7 +64,7 @@ public class PromptService {
   }
 
     @Transactional
-    protected Prompt persistPrompt(String textPrompt, String raw, Long professorId) {
+    protected Prompt persistPrompt(String textPrompt, String raw, long professorId) {
         var prompt = new Prompt(textPrompt);
         Professor prof = Professor.findById(professorId);
         prompt.setProfessor(prof);

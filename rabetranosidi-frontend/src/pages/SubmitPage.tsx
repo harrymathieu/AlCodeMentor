@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getExerciceById } from "../services/ExerciseService";
 import Editor from "@monaco-editor/react";
 import { Button } from "@react-ui-org/react-ui";
-import { checkIfAlreadySubmitted, submitCode } from "../services/Submission";
+import { checkIfAlreadySubmitted, submitCode } from "../services/SubmissionService";
 
 
 

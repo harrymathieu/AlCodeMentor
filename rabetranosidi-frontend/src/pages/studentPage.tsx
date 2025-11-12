@@ -6,7 +6,7 @@ import { use, useEffect, useState } from "react";
 
 import { StudentExercisesTab } from "../components/StudentExercicesTab";
 import { ProfileTab } from "../components/StudentProfile";
-import { getSubmission, getSubmissions } from "../services/Submission";
+import { getSubmission, getSubmissions } from "../services/SubmissionService";
 
 
 export function StudentPage() {
@@ -14,10 +14,13 @@ export function StudentPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [submissions, setSubmissions] = useState<any[]>([]);
+  const studentId = localStorage.getItem("studentId");
 
   useEffect(() => {
-    getSubmissions().then(setSubmissions);
-  }, []); 
+    if (studentId) {
+      getSubmissions().then(setSubmissions);
+    }
+  }, [studentId]);
 
   return (
     <div className="p-4">

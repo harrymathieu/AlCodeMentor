@@ -27,6 +27,7 @@ export function ExerciceList({
       setExercices(data);
       setLoading(false);
     }
+    
 
     fetchEx();
   }, [professorId, difficulty]);
@@ -64,7 +65,8 @@ export function ExerciceList({
                     label="Voir"
                     onClick={() => navigate(`/professors/${professorId}/exercise/${id}`)}
                   />
-                  
+
+        
                 </div>
               );
             }

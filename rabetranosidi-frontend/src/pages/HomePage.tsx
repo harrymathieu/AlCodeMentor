@@ -26,12 +26,12 @@ export function HomePage() {
     if (role === "student") {
       const newStudent: Omit<Student, "id"> = { firstname, lastname };
       const created = await addStudent(newStudent); // doit renvoyer l'objet créé avec id
-      alert("Étudiant ajouté !");
+      localStorage.setItem("studentId", created.id.toString());
       navigate(`/students/${created.id}`);
     } else {
       const newProf: Omit<Professor, "id"> = { firstname, lastname };
       const created = await addProfessor(newProf); // doit renvoyer l'objet créé avec id
-      alert("Professeur ajouté !");
+      localStorage.setItem("professorId", created.id.toString());
       navigate(`/professors/${created.id}`);
     }
 
@@ -46,7 +46,7 @@ export function HomePage() {
       <SelectField
         label = "Rôle"
         value = {role}
-        onChange = {e => setRole(e.target.value as "student" | "professor")}
+        onChange = {(e) => setRole(e.target.value as "student" | "professor")}
         options= {[
           {label: "Étudiant", value: "student"},
           {label: "Professeur", value: "professor"}

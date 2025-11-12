@@ -20,8 +20,10 @@ export function ProfessorPage() {
 
   const { id: profId } = useParams();
 
+  const professorId = localStorage.getItem("professorId");
+
   useEffect(() => {
-    if (profId) {
+    if (professorId) {
       setActive("exercises");
       (async () => {
         const loadedProfessor = await getProfessor(Number(profId));

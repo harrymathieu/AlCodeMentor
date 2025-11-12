@@ -2,7 +2,9 @@ package fr.umlv.m1.services;
 
 import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.model.Professor;
+import fr.umlv.m1.model.Submission;
 import fr.umlv.m1.repository.ExerciseRepository;
+import fr.umlv.m1.repository.SubmissionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -15,8 +17,13 @@ import java.util.Objects;
 public class ExerciseService {
     @Inject
     ExerciseRepository repo;
+    SubmissionRepository submissionRepository;
 
 
+    public Exercise getExerciceBySubmission(Long submissionId){
+        Submission sub = submissionRepository.findById(submissionId);
+        return sub.getExercise();
+    }
 
     public List<Exercise> listAll(){ return repo.listAll(); }
 

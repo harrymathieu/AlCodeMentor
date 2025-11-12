@@ -32,6 +32,7 @@ public class PromptResource {
 
     @Path("{id}/exercise")
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     public Exercise getExercise(@PathParam("id") Long promptId){
         return service.getExercise(promptId);
     }

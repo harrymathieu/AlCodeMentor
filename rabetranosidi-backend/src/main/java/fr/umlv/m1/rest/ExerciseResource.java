@@ -17,6 +17,13 @@ public class ExerciseResource {
     @Inject
     ExerciseService service;
 
+    @GET
+    @Path("/submissions/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Exercise getBySubmission(@PathParam("id") long id){
+        return service.getExerciceBySubmission(id);
+    }
+
 
     @GET
     @Consumes(MediaType.APPLICATION_JSON)

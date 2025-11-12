@@ -3,11 +3,11 @@ import type { Prompt } from "../types/Prompt";
 
 const API_URL = "http://localhost:8080/prompts"; 
 
-export async function addPrompt(text: string) {
+export async function addPrompt(text: string, professorid?: number): Promise<Prompt> {
   const res = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ textPrompt: text })
+    body: JSON.stringify({ textPrompt: text, professorId: professorid })
   });
   if (!res.ok) throw new Error("Erreur LLM");
   return res.json(); 

@@ -2,6 +2,7 @@ import { TextArea, Button, Text } from '@react-ui-org/react-ui';
 import { useState } from 'react';
 import "../CSS/CreateExercises.css";
 import { addPrompt, getExercisePrompts } from '../services/PromptService';
+import { useParams } from 'react-router-dom';
 
 export function CreateExercises() {
   const [prompt, setPrompt] = useState("");
@@ -10,6 +11,7 @@ export function CreateExercises() {
   const titreexample = "Exemple d'exercice généré";
   const [exercice, setExercice] = useState("");
   const [loading, setLoading] = useState(false);
+  const {id} = useParams();
 
   return (
     <>
@@ -35,7 +37,7 @@ export function CreateExercises() {
           onClick={async () => {
             setLoading(true);
             try {
-              const p = await addPrompt(prompt);
+              const p = await addPrompt(prompt, id ? parseInt(id) : undefined);
               const exo = await getExercisePrompts(p.id);
               setExercice(exo.skeletonCode);
             } finally {

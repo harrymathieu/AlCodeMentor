@@ -20,14 +20,10 @@ import java.util.Random;
 @ApplicationScoped
 public class DataSeeder {
 
-    @Inject
-    StudentRepository studentRepo;
-    @Inject
-    ProfessorRepository professorRepo;
-    @Inject
-    ExerciseRepository exerciseRepository;
-    @Inject
-    SubmissionRepository submissionRepository;
+    @Inject StudentRepository studentRepo;
+    @Inject ProfessorRepository professorRepo;
+    @Inject ExerciseRepository exerciseRepository;
+    @Inject SubmissionRepository submissionRepository;
 
     private final Random random = new Random();
 
@@ -51,66 +47,72 @@ public class DataSeeder {
         var prof = professorRepo.find("lastname", "Rémi").firstResult();
         if (prof == null) prof = professorRepo.findById(1L);
 
-        addExo("Affichage console",
-                "Affichez 'Hello world' sur la console",
-                "public class Example {\n" +
-                        "  public static void main(String[] args) {\n" +
-                        "    // TODO afficher Hello World\n" +
-                        "  }\n" +
-                        "}",
-                "L1",
-                "public class Example {\n" +
-                        "  public static void main(String[] args) {\n" +
-                        "    System.out.println(\"Hello World\");\n" +
-                        "  }\n" +
-                        "}",
-                prof);
+        if(exerciseRepository.count() == 0){
+            addExo("Affichage console",
+                    "Affichez 'Hello world' sur la console",
+                    "public class Example {\n" +
+                            "  public static void main(String[] args) {\n" +
+                            "    // TODO afficher Hello World\n" +
+                            "  }\n" +
+                            "}",
+                    "L1",
+                    "public class Example {\n" +
+                            "  public static void main(String[] args) {\n" +
+                            "    System.out.println(\"Hello World\");\n" +
+                            "  }\n" +
+                            "}",
+                    prof);
 
-        addExo("Somme tableau",
-                "Écrire une fonction qui renvoie la somme d'un tableau d'entiers.",
-                "public int sum(int[] arr) {\n" +
-                        "  // TODO\n" +
-                        "}",
-                "L2",
-                "public int sum(int[] arr) {\n" +
-                        "  int s = 0;\n" +
-                        "  for(int v: arr) s+=v;\n" +
-                        "  return s;\n" +
-                        "}",
-                prof);
+            addExo("Somme tableau",
+                    "Écrire une fonction qui renvoie la somme d'un tableau d'entiers.",
+                    "public int sum(int[] arr) {\n" +
+                            "  // TODO\n" +
+                            "}",
+                    "L2",
+                    "public int sum(int[] arr) {\n" +
+                            "  int s = 0;\n" +
+                            "  for(int v: arr) s+=v;\n" +
+                            "  return s;\n" +
+                            "}",
+                    prof);
 
-        addExo("Deuxième maximum",
-                "Écrire une fonction qui renvoie le deuxième plus grand nombre d'un tableau.",
-                "public int secondMax(int[] arr) {\n" +
-                        "  // TODO\n" +
-                        "}",
-                "L3",
-                "public int secondMax(int[] arr) {\n" +
-                        "  int m1=Integer.MIN_VALUE, m2=Integer.MIN_VALUE;\n" +
-                        "  for(int v:arr){if(v>m1){m2=m1; m1=v;} else if(v>m2 && v<m1){m2=v;}}\n" +
-                        "  return m2;\n" +
-                        "}",
-                prof);
+            addExo("Deuxième maximum",
+                    "Écrire une fonction qui renvoie le deuxième plus grand nombre d'un tableau.",
+                    "public int secondMax(int[] arr) {\n" +
+                            "  // TODO\n" +
+                            "}",
+                    "L3",
+                    "public int secondMax(int[] arr) {\n" +
+                            "  int m1=Integer.MIN_VALUE, m2=Integer.MIN_VALUE;\n" +
+                            "  for(int v:arr){if(v>m1){m2=m1; m1=v;} else if(v>m2 && v<m1){m2=v;}}\n" +
+                            "  return m2;\n" +
+                            "}",
+                    prof);
 
-        addExo("Threads concurrent",
-                "Créer un programme utilisant deux threads qui affichent chacun 100 fois un mot différent.",
-                "class Main {\n" +
-                        "  public static void main(String[] args){\n" +
-                        "    // TODO créer et démarrer 2 threads\n" +
-                        "  }\n" +
-                        "}",
-                "M1",
-                "class Main {\n" +
-                        "  public static void main(String[] args){\n" +
-                        "    Thread t1 = new Thread(() -> { for(int i=0;i<100;i++) System.out.println(\"A\");});\n" +
-                        "    Thread t2 = new Thread(() -> { for(int i=0;i<100;i++) System.out.println(\"B\");});\n" +
-                        "    t1.start(); t2.start();\n" +
-                        "  }\n" +
-                        "}",
-                prof);
+            addExo("Threads concurrent",
+                    "Créer un programme utilisant deux threads qui affichent chacun 100 fois un mot différent.",
+                    "class Main {\n" +
+                            "  public static void main(String[] args){\n" +
+                            "    // TODO créer et démarrer 2 threads\n" +
+                            "  }\n" +
+                            "}",
+                    "M1",
+                    "class Main {\n" +
+                            "  public static void main(String[] args){\n" +
+                            "    Thread t1 = new Thread(() -> { for(int i=0;i<100;i++) System.out.println(\"A\");});\n" +
+                            "    Thread t2 = new Thread(() -> { for(int i=0;i<100;i++) System.out.println(\"B\");});\n" +
+                            "    t1.start(); t2.start();\n" +
+                            "  }\n" +
+                            "}",
+                    prof);
+        }
 
-        // ====== Simulation de soumissions ======
-        simulateSubmissionsForStudent(1L);
+
+        if(exerciseRepository.count() == 0){
+            // ====== Simulation de soumissions ======
+            simulateSubmissionsForStudent(1L);
+        }
+
     }
 
     private void addExo(String title, String statement, String skeletonCode, String difficulty, String solutionExample, Professor prof) {

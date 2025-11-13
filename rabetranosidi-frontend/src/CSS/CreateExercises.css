@@ -1,10 +1,224 @@
-.create-exercise-textarea {
-  /* régler hauteur exacte */
-  height: 320px !important;
-  /* largeur pleine dans le conteneur */
+/* Conteneur global de la page */
+.ce-page {
   width: 100%;
-  /* padding / police si besoin */
-  padding: 12px;
-  font-size: 14px;
+  min-height: 100vh;
   box-sizing: border-box;
+  padding: 24px 32px 40px;
+  background: radial-gradient(circle at top left, #eef2ff 0, #f9fafb 45%, #ffffff 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Bandeau en haut */
+.ce-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  max-width: 1200px;
+  margin: 0 auto;
+  gap: 16px;
+}
+
+.ce-title {
+  margin: 0 0 8px;
+  font-size: 2.1rem;
+  font-weight: 700;
+}
+
+.ce-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #4b5563;
+  max-width: 620px;
+}
+
+.ce-prof-tag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Layout 2 colonnes */
+.ce-layout {
+  max-width: 1200px;
+  margin:  auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+  gap: 20px;
+}
+
+/* Panneaux */
+.ce-panel {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px 20px 20px;
+  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* En-tête de panneau */
+.ce-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.ce-panel-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.ce-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.ce-chip--secondary {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Ligne de statut sous le prompt */
+.ce-status-row {
+  min-height: 20px;
+}
+
+.ce-status {
+  font-size: 0.85rem;
+}
+
+.ce-status--loading {
+  color: #92400e;
+  /* petit effet pulse */
+  animation: ce-pulse 1.4s ease-in-out infinite;
+}
+
+.ce-status--error {
+  color: #b91c1c;
+}
+
+.ce-status--ok {
+  color: #15803d;
+}
+
+@keyframes ce-pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* Boutons sous le prompt */
+.ce-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* État vide à droite */
+.ce-empty-state {
+  border-radius: 12px;
+  border: 1px dashed #d1d5db;
+  padding: 18px;
+  text-align: left;
+  background: #f9fafb;
+}
+
+.ce-empty-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.ce-empty-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+/* Bloc résultat */
+.ce-result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Champs (titre / énoncé) */
+.ce-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ce-label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+/* Grille pour le code */
+.ce-code-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ce-code-block {
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  padding: 10px 10px 0;
+}
+
+.ce-code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+/* Ligne du bouton Enregistrer */
+.ce-save-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .ce-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ce-page {
+    padding: 16px 16px 24px;
+  }
+
+  .ce-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .ce-title {
+    font-size: 1.6rem;
+  }
+
+  .ce-panel {
+    padding: 14px 14px 16px;
+  }
 }

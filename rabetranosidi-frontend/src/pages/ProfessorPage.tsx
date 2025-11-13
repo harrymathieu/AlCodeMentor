@@ -63,7 +63,7 @@ export function ProfessorPage() {
             {/* remplacer par ton <ExerciseList /> */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2>Mes exercices</h2>
-              <Button color="dark" label="Nouveau" onClick={() => navigate("create")} />
+              
             </div>
             <div style={{ marginTop: 12 }}>
               
@@ -92,8 +92,7 @@ export function ProfessorPage() {
         {active === "create" && (
           <div>
             <h2>Créer un exercice</h2>
-            {/* TODO: PersonForm / ExerciseForm + option génération LLM */}
-            <p>Formulaire de création (titre, consigne, tests). Option : "Générer avec LLM".</p>
+            <Button color="dark" label="Nouveau" onClick={() => navigate("create")} />
           </div>
         )}
 

@@ -61,6 +61,17 @@
             <artifactId>quarkus-langchain4j-jlama</artifactId>
             <version>1.4.0.CR1</version>
         </dependency>
+
+        <dependency>
+            <groupId>com.github.tjake</groupId>
+            <artifactId>jlama-core</artifactId>
+            <version>0.8.4</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.tjake</groupId>
+            <artifactId>jlama-native</artifactId>
+            <version>0.8.4</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -162,8 +173,14 @@
                 <extensions>true</extensions>
                 <configuration>
                     <enforceBuildGoal>false</enforceBuildGoal>
+                    <jvmArgs>--enable-preview --enable-native-access=ALL-UNNAMED</jvmArgs>
+                    <modules>
+                        <module>jdk.incubator.vector</module>
+                    </modules>
                 </configuration>
             </plugin>
+
+
 
 
 

@@ -4,7 +4,7 @@ import { Table, Button } from "@react-ui-org/react-ui";
 
 
 export function SubmissionList(
-    mode: "student" | "professor",  
+     {mode}: {mode: "student" | "professor"}
 ) {
   const [submissions, setSubmissions] = useState<any[]>([]);
   useEffect(() => {
@@ -17,8 +17,7 @@ export function SubmissionList(
       } else if (mode === "professor") {
         const professorId = localStorage.getItem("professorId");
         if (!professorId) return;
-        // Implémenter la récupération des soumissions pour le professeur si nécessaire
-        console.log("Professor mode - implement fetching submissions if needed");
+        
       }
     };
     submissionStudent();
@@ -35,7 +34,7 @@ export function SubmissionList(
               { label: "Date de Soumission", name: "submittedAt" },
               {label: "Statut", name: "status" },
             ]}
-            data={submissions}
+            rows={submissions}
           />
         </div>
       )}
@@ -44,7 +43,16 @@ export function SubmissionList(
 
 
       {mode === "professor" && (
-        <div>Affichage des soumissions pour le professeur</div>
+        <Table
+          columns={[
+            { label: "ID Soumission", name: "id" },
+            { label: "ID Exercice", name: "exerciseId" },
+            { label: "Date de Soumission", name: "dateSubmission" },
+            { label: "Statut", name: "status" },
+          ]}
+          rows={submissions}
+        />
+
       )}
     </>
   );

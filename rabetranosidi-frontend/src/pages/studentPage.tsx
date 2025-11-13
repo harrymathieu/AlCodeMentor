@@ -2,11 +2,12 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { StudentList } from "../components/StudentList";
 import { Tabs, TabsItem } from "@react-ui-org/react-ui";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState, type JSX } from "react";
 
 import { StudentExercisesTab } from "../components/StudentExercicesTab";
 import { ProfileTab } from "../components/StudentProfile";
-import { getSubmission, getSubmissions } from "../services/SubmissionService";
+import { getSubmissions } from "../services/SubmissionService";
+import { SubmissionList } from "../components/SubmissionList";
 
 
 export function StudentPage() {
@@ -57,13 +58,8 @@ export function StudentPage() {
 
       {active === "Submissions" && (
         <div style={{ marginTop: 12 }}>
-          <ul>
-            {submissions.map((s) => (
-              <li key={s.id}>
-                Submission ID: {s.id}, Student ID: {s.studentId}, Exercise ID: {s.exerciseId}
-              </li>
-            ))}
-          </ul>
+          <h2>Mes Soumissions</h2>
+          <SubmissionList mode="student" />
         </div>
       )}
     </div>

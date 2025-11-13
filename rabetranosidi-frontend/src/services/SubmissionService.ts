@@ -1,3 +1,5 @@
+import type { Submission } from "../types/Submission";
+
 const API_URL = "http://localhost:8080/submissions";
 
 
@@ -33,7 +35,7 @@ export async function getSubmission(studentId: number, exerciseId: number): Prom
   if (!res.ok) throw new Error("Erreur de récupération de la soumission");
   return res.json();
 }
-export async function getSubmissionsByStudent(studentId: number): Promise<any[]> {
+export async function getSubmissionsByStudent(studentId: number): Promise<Submission[]> {
   const res = await fetch(`${API_URL}/students/${studentId}`);
   if (!res.ok) throw new Error("Erreur de récupération des soumissions de l'étudiant");
   return res.json();

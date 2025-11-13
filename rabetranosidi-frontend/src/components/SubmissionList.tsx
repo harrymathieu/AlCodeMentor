@@ -1,12 +1,14 @@
 import { use, useEffect, useState } from "react";
 import { getSubmissionsByStudent } from "../services/SubmissionService";
 import { Table, Button } from "@react-ui-org/react-ui";
+import { useNavigate } from "react-router-dom";
 
 
 export function SubmissionList(
      {mode}: {mode: "student" | "professor"}
 ) {
   const [submissions, setSubmissions] = useState<any[]>([]);
+  const navigator = useNavigate();
   useEffect(() => {
     const submissionStudent = async () => {
       if (mode === "student") {
@@ -29,11 +31,22 @@ export function SubmissionList(
         <div>
         <Table
             columns={[
-              { label: "ID Soumission", name: "id" },
-              { label: "ID Exercice", name: "exerciseId" },
-              { label: "Date de Soumission", name: "submittedAt" },
-              {label: "Statut", name: "status" },
-            ]}
+              { label: "ID", name: "id" },
+            { label: "Titre de l'exercice", name: "exercise", format: (ex: any) => ex?.title ?? "-" },
+            { label: "Statut", name: "status" },
+            { label: "Note", name: "grade" },
+            { label: "Soumis le", name: "dateSubmission", format: (d: string) => new Date(d).toLocaleString() },
+            {
+            label: "Actions",
+            name: "id",
+            format: (id: number) => (
+              <Button
+                label="Voir le code"
+                onClick={() => navigator(`/students/${localStorage.getItem("studentId")}/submission/${id}`)}
+              />
+              )
+            }
+          ]}
             rows={submissions}
           />
         </div>
@@ -45,13 +58,26 @@ export function SubmissionList(
       {mode === "professor" && (
         <Table
           columns={[
-            { label: "ID Soumission", name: "id" },
-            { label: "ID Exercice", name: "exerciseId" },
-            { label: "Date de Soumission", name: "dateSubmission" },
+            { label: "ID", name: "id" },
+            { label: "Titre de l'exercice", name: "exercise", format: (ex: any) => ex?.title ?? "-" },
             { label: "Statut", name: "status" },
+            { label: "Note", name: "grade" },
+            { label: "Soumis le", name: "dateSubmission", format: (d: string) => new Date(d).toLocaleString() },
+            {
+            label: "Actions",
+            name: "id",
+            format: (id: number) => (
+              <Button
+                label="Voir le code"
+                onClick={() => navigator(`/students/${localStorage.getItem("studentId")}/submission/${id}`)}
+              />
+              )
+            }
+
           ]}
           rows={submissions}
         />
+
 
       )}
     </>

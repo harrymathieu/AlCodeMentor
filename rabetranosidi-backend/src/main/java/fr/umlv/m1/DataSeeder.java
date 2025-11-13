@@ -108,7 +108,7 @@ public class DataSeeder {
         }
 
 
-        if(exerciseRepository.count() == 0){
+        if(submissionRepository.count() == 0){
             // ====== Simulation de soumissions ======
             simulateSubmissionsForStudent(1L);
         }

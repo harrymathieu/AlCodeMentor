@@ -1,27 +1,27 @@
 import { Editor } from "@monaco-editor/react";
 import { getExerciceById, getExerciseBySubmissionId } from "../services/ExerciseService";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { Exercice } from "../types/Exercice";
 import { Tabs, TabsItem } from "@react-ui-org/react-ui";
 import type { Submission } from "../types/Submission";
-import { getSubmission } from "../services/SubmissionService";
+import { getSubmission, getSubmissionsByExerciseId } from "../services/SubmissionService";
+import { Table, Button } from "@react-ui-org/react-ui";
+import type { Student } from "../types/Student";
+
 
 export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
-  const { id, submissionId, studentId: studentIdParam } = useParams();
+  const { id, submissionId, studentId } = useParams();
   const [exercice, setExercice] = useState<Exercice | null>(null);
   const [submissionResult, setSubmissionResult] = useState<Submission | null>(null);
   const [activeTab, setActiveTab] = useState<"details" | "submissions">("details");
-  const [studentId, setStudentId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const navigator = useNavigate();
 
   
-  useEffect(() => {
-    if (mode !== "student") return;
-    const sid = studentIdParam ?? localStorage.getItem("studentId");
-    setStudentId(sid ?? null);
-  }, [mode, studentIdParam]);
+
 
   useEffect(() => {
     let mounted = true;
@@ -34,18 +34,19 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
           if (!id) throw new Error("Exercise ID manquant");
           const data = await getExerciceById(Number(id));
           if (mounted) setExercice(data);
+          const sub = await getSubmissionsByExerciseId(data.id);
+          if (mounted) setSubmissions(sub);
         } else {
-          const sid = studentIdParam ?? localStorage.getItem("studentId");
+          const sid = studentId ?? localStorage.getItem("studentId");
           if (!sid) throw new Error("Student ID manquant");
           if (!submissionId) throw new Error("Submission ID manquant");
 
           const exo = await getExerciseBySubmissionId(Number(submissionId));
           if (mounted) setExercice(exo);
 
-          if (id) {
-            const sub = await getSubmission(Number(sid), Number(id));
-            if (mounted) setSubmissionResult(sub);
-          }
+          const sub = await getSubmission(Number(sid), Number(exo.id));
+          if (mounted) setSubmissionResult(sub);
+
         }
       } catch (e: any) {
         if (mounted) setErr(e?.message ?? "Erreur inattendue");
@@ -58,7 +59,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
     return () => {
       mounted = false;
     };
-  }, [mode, id, submissionId, studentIdParam]);
+  }, [mode, id, submissionId, studentId]);
 
   return (
     <div style={{ padding: 20 }}>
@@ -110,7 +111,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                   <Editor
                     height="200px"
                     defaultLanguage="java"
-                    value={submissionResult ? submissionResult.codeSubmit : "Aucune soumission trouvée."}
+                    value={submissionResult?.codeSubmit ?? "Aucune soumission trouvée."}
                     options={{ readOnly: true, minimap: { enabled: false } }}
                   />
                 </div>
@@ -118,7 +119,31 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
               {mode === "professor" && (
                 <div>
                   <h2>Soumissions des Étudiants</h2>
-                  <p>Liste des soumissions des étudiants pour cet exercice.</p>
+                  <Table
+                    columns={[
+                      { label: "ID", name: "id" },
+                      { label: "Student",
+                        name: "student",
+                        format: (s : Student | undefined) => s ? `${s.firstname} ${s.lastname}` : "-", 
+                      },
+                      { label: "Titre de l'exercice", name: "exercise", format: (ex: any) => ex?.title ?? "-" },
+                      { label: "Statut", name: "status" },
+                      { label: "Note", name: "grade" },
+                      { label: "Soumis le", name: "dateSubmission", format: (d: string) => new Date(d).toLocaleString() },
+                      {
+                      label: "Actions",
+                      name: "id",
+                      format: (subId: number) => (
+                        <Button
+                          label="Voir le code"
+                          onClick={() => navigator(`/professor/${localStorage.getItem("professorId")}/exercise/${id}/submissions/${subId}`)}
+                        />
+                        )
+                      }
+
+                    ]}
+                    rows={submissions}
+                  />
                 </div>
               )}
             </div>
@@ -128,3 +153,4 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
     </div>
   );
 }
+

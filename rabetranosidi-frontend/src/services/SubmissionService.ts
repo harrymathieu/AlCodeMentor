@@ -29,6 +29,17 @@ export async function getSubmissions(): Promise<Submission[]> {
   return res.json();
 }
 
+export async function getSubmissionById(submissionId: number): Promise<Submission> {
+  const res = await fetch(`${API_URL}/${submissionId}`);
+  if (!res.ok) throw new Error("Erreur de récupération de la soumission");
+  return res.json();
+}
+
+export async function getSubmissionsByExerciseId(exerciseId: number): Promise<Submission[]> {
+  const res = await fetch(`${API_URL}/exercises/${exerciseId}`);
+  if (!res.ok) throw new Error("Erreur de récupération des soumissions de l'exercice");
+  return res.json();
+}
 
 export async function getSubmission(studentId: number, exerciseId: number): Promise<Submission> {
   const param = new URLSearchParams();

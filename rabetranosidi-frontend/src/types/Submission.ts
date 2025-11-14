@@ -5,9 +5,7 @@ export type SubmissionStatus = "ENVOYE" | "REUSSI" | "ECHEC";
 
 export interface Submission {
   id?: number;
-  studentId?: number;
   student?: Student;
-  exerciseId?: number;
   exercise?: Exercice;
   codeSubmit?: string;
   status?: SubmissionStatus;

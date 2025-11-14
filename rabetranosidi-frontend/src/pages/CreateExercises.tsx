@@ -141,12 +141,6 @@ export function CreateExercises() {
                 <TextArea
                   value={exercice.title ?? ""}
                   rows={2}
-                  onChange={(e) =>
-                    setExercice({
-                      ...exercice,
-                      title: (e.target as HTMLTextAreaElement).value,
-                    })
-                  }
                 />
               </div>
 
@@ -156,12 +150,6 @@ export function CreateExercises() {
                 <TextArea
                   value={exercice.statement ?? ""}
                   rows={8}
-                  onChange={(e) =>
-                    setExercice({
-                      ...exercice,
-                      statement: (e.target as HTMLTextAreaElement).value,
-                    })
-                  }
                 />
               </div>
 
@@ -175,12 +163,6 @@ export function CreateExercises() {
                     height="220px"
                     defaultLanguage="java"
                     value={exercice.skeletonCode ?? ""}
-                    onChange={(v) =>
-                      setExercice({
-                        ...exercice,
-                        skeletonCode: v ?? "",
-                      })
-                    }
                     options={{
                       minimap: { enabled: false },
                       fontSize: 13,
@@ -196,12 +178,6 @@ export function CreateExercises() {
                     height="220px"
                     defaultLanguage="java"
                     value={exercice.solutionExample ?? ""}
-                    onChange={(v) =>
-                      setExercice({
-                        ...exercice,
-                        solutionExample: v ?? "",
-                      })
-                    }
                     options={{
                       minimap: { enabled: false },
                       fontSize: 13,

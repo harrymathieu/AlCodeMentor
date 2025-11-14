@@ -69,7 +69,7 @@ export function SubmissionList(
             format: (id: number) => (
               <Button
                 label="Voir le code"
-                onClick={() => navigator(`/students/${localStorage.getItem("studentId")}/submission/${id}`)}
+                onClick={() => navigator(`/professor/${localStorage.getItem("professorId")}/submission/${id}`)}
               />
               )
             }

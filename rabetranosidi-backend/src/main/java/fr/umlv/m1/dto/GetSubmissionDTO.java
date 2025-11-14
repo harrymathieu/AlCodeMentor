@@ -2,6 +2,6 @@ package fr.umlv.m1.dto;
 
 import jakarta.ws.rs.QueryParam;
 
-public record GetSubmissionDTO (@QueryParam("professorId") Long studentId, @QueryParam("professorId") Long exerciseId){
+public record GetSubmissionDTO (@QueryParam("studentId") Long studentId, @QueryParam("exerciseId") Long exerciseId){
 
 }

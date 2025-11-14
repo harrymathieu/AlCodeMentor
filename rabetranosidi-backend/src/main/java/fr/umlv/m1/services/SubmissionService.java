@@ -9,6 +9,9 @@ import fr.umlv.m1.repository.SubmissionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @ApplicationScoped
@@ -29,11 +32,33 @@ public class SubmissionService {
     }
 
     public List<Submission> getByExercise(Long exerciseId) {
-        return repository.findByExerciseId(exerciseId);
+        var res =new ArrayList<Submission>();
+        var exo = exerciseRepository.findById(exerciseId);
+        if(exo != null){
+            for(var elem : repository.listAll()){
+                if(elem.getExercise().equals(exo)){
+                    res.add(elem);
+                }
+            }
+            return Collections.unmodifiableList(res);
+        }
+        return null;
     }
 
     public Submission findSubmission(Long studentId, Long exerciseId) {
-        return repository.findSubmission(studentId, exerciseId);
+        var exo = exerciseRepository.findById(exerciseId);
+        if(exo == null) return null;
+        var list = this.getByStudent(studentId);
+        for (var elem : list){
+            if(elem.getExercise().equals(exo)){
+                return elem;
+            }
+        }
+        return null;
+    }
+
+    public Submission getById(Long id){
+        return repository.findById(id);
     }
 
 

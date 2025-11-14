@@ -20,6 +20,13 @@ public class SubmissionResource {
 
     @GET public List<Submission> list(){ return service.listAll(); }
 
+    @GET
+    @Path("{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Submission getById(@PathParam("id") Long id){
+        return service.getById(id);
+    }
+
     // Recuperer la liste des soumission d'un etudiant
     @GET
     @Path("/students/{studentId}")
@@ -29,6 +36,7 @@ public class SubmissionResource {
 
     // recuperer la liste des soumissions sur un exercice
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("/exercises/{exerciseId}")
     public List<Submission> getByExercise(@PathParam("exerciseId") Long exerciseId) {
         return service.getByExercise(exerciseId);

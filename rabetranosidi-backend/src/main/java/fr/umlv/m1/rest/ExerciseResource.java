@@ -18,10 +18,10 @@ public class ExerciseResource {
     ExerciseService service;
 
     @GET
-    @Path("/submissions/{id}")
+    @Path("/submissions/{submissionId}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Exercise getBySubmission(@PathParam("id") long id){
-        return service.getExerciceBySubmission(id);
+    public Exercise getBySubmission(@PathParam("submissionId") long submissionId){
+        return service.getExerciseBySubmission(submissionId);
     }
 
 

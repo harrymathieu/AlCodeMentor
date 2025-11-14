@@ -1,5 +1,6 @@
 package fr.umlv.m1.rest;
 
+import fr.umlv.m1.dto.GetSubmissionDTO;
 import fr.umlv.m1.dto.SubmissionRequest;
 import fr.umlv.m1.model.Submission;
 import fr.umlv.m1.services.SubmissionService;
@@ -35,12 +36,11 @@ public class SubmissionResource {
 
     //recuperer la soumission d'un étudiant sur un exercice
     @GET
-    @Path("/by-student-exercise")
-    public Submission getSubmission(
-            @QueryParam("studentId") Long studentId,
-            @QueryParam("exerciseId") Long exerciseId
-    ) {
-        return service.findSubmission(studentId, exerciseId);
+    @Path("by-student-exercise")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Submission getSubmission( @BeanParam GetSubmissionDTO sub) {
+        return service.findSubmission(sub.studentId(), sub.exerciseId());
     }
 
     

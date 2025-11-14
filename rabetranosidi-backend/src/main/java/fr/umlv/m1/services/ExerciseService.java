@@ -15,14 +15,16 @@ import java.util.Objects;
 
 @ApplicationScoped
 public class ExerciseService {
-    @Inject
-    ExerciseRepository repo;
-    SubmissionRepository submissionRepository;
+    @Inject ExerciseRepository repo;
+    @Inject SubmissionRepository submissionRepository;
 
 
-    public Exercise getExerciceBySubmission(Long submissionId){
-        Submission sub = submissionRepository.findById(submissionId);
-        return sub.getExercise();
+    public Exercise getExerciseBySubmission(Long submissionId){
+        if(submissionRepository != null){
+            Submission sub = submissionRepository.findById(submissionId);
+            return sub.getExercise();
+        }
+        return null;
     }
 
     public List<Exercise> listAll(){ return repo.listAll(); }

@@ -48,3 +48,9 @@ export async function getExerciceById(id: number): Promise<Exercice> {
   if (!res.ok) throw new Error("Erreur de chargement de l'exercice par ID");
   return res.json();
 }
+
+export async function getExerciseBySubmissionId(submissionId: number): Promise<Exercice> {
+  const res = await fetch(`${API_URL}/submissions/${submissionId}`);
+  if (!res.ok) throw new Error("Erreur de chargement de l'exercice par ID de soumission");
+  return res.json();
+}

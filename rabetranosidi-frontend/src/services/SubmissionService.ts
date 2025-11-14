@@ -23,18 +23,22 @@ export async function submitCode(studentId: number, exerciseId: number, code: st
   return response.json();
 }
 
-export async function getSubmissions(): Promise<any[]> {
+export async function getSubmissions(): Promise<Submission[]> {
   const res = await fetch(API_URL);
   if (!res.ok) throw new Error("Erreur de récupération des soumissions");
   return res.json();
 }
 
 
-export async function getSubmission(studentId: number, exerciseId: number): Promise<any> {
-  const res = await fetch(`${API_URL}/by-student-exercise`);
+export async function getSubmission(studentId: number, exerciseId: number): Promise<Submission> {
+  const param = new URLSearchParams();
+  param.append("studentId", studentId.toString());
+  param.append("exerciseId", exerciseId.toString());
+  const res = await fetch(`${API_URL}/by-student-exercise?${param.toString()}`);
   if (!res.ok) throw new Error("Erreur de récupération de la soumission");
   return res.json();
 }
+
 export async function getSubmissionsByStudent(studentId: number): Promise<Submission[]> {
   const res = await fetch(`${API_URL}/students/${studentId}`);
   if (!res.ok) throw new Error("Erreur de récupération des soumissions de l'étudiant");
@@ -43,5 +47,5 @@ export async function getSubmissionsByStudent(studentId: number): Promise<Submis
 
 export async function checkIfAlreadySubmitted(studentId: number, exerciseId: number): Promise<boolean> {
   const sub = await getSubmission(studentId, exerciseId);
-  return sub && sub.length > 0;
+  return sub !== null && sub !== undefined;
 }

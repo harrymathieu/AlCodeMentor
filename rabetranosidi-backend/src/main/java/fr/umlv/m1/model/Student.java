@@ -3,7 +3,6 @@ package fr.umlv.m1.model;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.Entity;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
-
 import java.util.Objects;
 
 @Entity

@@ -137,58 +137,65 @@
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-community-dialects</artifactId>
+        </dependency>
+
+
+        <!--
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-community-dialects</artifactId>
             <version>7.1.2.Final</version>
         </dependency>
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
             <version>7.1.2.Final</version>
-        </dependency>
+        </dependency>-->
 
 
-    </dependencies>
+</dependencies>
 
-    <build>
+<build>
 
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.14.0</version>
-                <configuration>
-                    <release>25</release>
-                </configuration>
-            </plugin>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.14.0</version>
+            <configuration>
+                <release>25</release>
+            </configuration>
+        </plugin>
 
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.3</version>
-            </plugin>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <version>3.5.3</version>
+        </plugin>
 
-            <plugin>
-                <groupId>io.quarkus</groupId>
-                <artifactId>quarkus-maven-plugin</artifactId>
-                <version>3.28.1</version>
-                <extensions>true</extensions>
-                <configuration>
-                    <enforceBuildGoal>false</enforceBuildGoal>
-                    <jvmArgs>--enable-preview --enable-native-access=ALL-UNNAMED</jvmArgs>
-                    <modules>
-                        <module>jdk.incubator.vector</module>
-                    </modules>
-                </configuration>
-            </plugin>
-
-
+        <plugin>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-maven-plugin</artifactId>
+            <version>3.28.1</version>
+            <extensions>true</extensions>
+            <configuration>
+                <enforceBuildGoal>false</enforceBuildGoal>
+                <jvmArgs>--enable-preview --enable-native-access=ALL-UNNAMED</jvmArgs>
+                <modules>
+                    <module>jdk.incubator.vector</module>
+                </modules>
+            </configuration>
+        </plugin>
 
 
 
-        </plugins>
 
-    </build>
 
-    <!-- Filet de sécurité si ton settings.xml casse les miroirs (optionnel mais utile) -->
+    </plugins>
+
+</build>
+
+<!-- Filet de sécurité si ton settings.xml casse les miroirs (optionnel mais utile) -->
     <repositories>
         <repository>
             <id>central</id>

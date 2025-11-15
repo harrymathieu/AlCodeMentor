@@ -139,19 +139,18 @@
             <artifactId>hibernate-community-dialects</artifactId>
         </dependency>
 
-
-        <!--
-        <dependency>
-            <groupId>org.hibernate.orm</groupId>
-            <artifactId>hibernate-community-dialects</artifactId>
-            <version>7.1.2.Final</version>
-        </dependency>
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
             <version>7.1.2.Final</version>
-        </dependency>-->
 
+        </dependency>
+
+        <dependency>
+            <groupId>de.kherud </groupId>
+            <artifactId>llama</artifactId>
+            <version>4.2.0</version>
+        </dependency>
 
 </dependencies>
 
@@ -167,11 +166,7 @@
             </configuration>
         </plugin>
 
-        <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
-        </plugin>
+
 
         <plugin>
             <groupId>io.quarkus</groupId>
@@ -185,6 +180,48 @@
                     <module>jdk.incubator.vector</module>
                 </modules>
             </configuration>
+        </plugin>
+
+
+
+
+
+
+        <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.6.1</version>
+
+            <executions>
+
+
+
+
+                <!--  Télécharger modèle -->
+                <execution>
+                    <id>download-model</id>
+                    <phase>generate-resources</phase>
+                    <goals><goal>exec</goal></goals>
+                    <configuration>
+                        <executable>bash</executable>
+                        <arguments>
+                            <argument>-c</argument>
+                            <argument><![CDATA[
+                                mkdir -p ${project.basedir}/llama-runtime/models &&
+                                if [ ! -f ${project.basedir}/llama-runtime/models/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf ]; then
+                                    echo "⬇ Téléchargement du modèle...";
+                                    curl -L \
+                                      "https://huggingface.co/gaianet/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf" \
+                                      -o ${project.basedir}/llama-runtime/models/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf;
+                                else
+                                    echo " Modèle déjà présent.";
+                                fi
+                            ]]></argument>
+                        </arguments>
+                    </configuration>
+                </execution>
+
+            </executions>
         </plugin>
 
 

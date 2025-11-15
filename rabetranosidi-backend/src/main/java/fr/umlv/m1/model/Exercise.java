@@ -19,7 +19,7 @@ public class Exercise extends PanacheEntity {
     private String skeletonCode;
     @Column(length = 10000)
     private String solutionExample;
-
+    private String testUnitary;
     @ManyToOne
     private Professor professor;
 
@@ -84,5 +84,6 @@ public class Exercise extends PanacheEntity {
     public void setProfessor(Professor v) {
         this.professor = v;
     }
+    public void settestUnitary(String t) {this.testUnitary=t;}
 
 }

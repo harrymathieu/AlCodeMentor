@@ -70,10 +70,12 @@ public class ExerciseService {
                         String difficulty,
                         String skeletonCode,
                         String solutionExample,
+                        String testUnitary,
                         Long professorId){
         var exo = new Exercise(title, statement, difficulty);
         exo.setSkeletonCode(skeletonCode);
         exo.setSolutionExample(solutionExample);
+        exo.settestUnitary(testUnitary);
         if(professorId != null){
             exo.setProfessor(Professor.findById(professorId));
         }

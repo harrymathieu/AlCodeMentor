@@ -1,0 +1,95 @@
+package fr.umlv.m1.services;
+
+import dev.langchain4j.model.chat.ChatModel;
+import de.kherud.llama.*;
+
+public class MyLocalLLama implements ChatModel {
+
+    private final LlamaModel model;
+
+    public MyLocalLLama() {
+        LlamaModel.setLogger(null, (level, message) -> {});
+        ModelParameters params = new ModelParameters()
+                .setModel("llama-runtime/models/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf")
+                .setGpuLayers(0);
+
+        this.model = new LlamaModel(params);
+    }
+
+    @Override
+    public String chat(String userPrompt) {
+
+        String systemPrompt = """
+            Tu es un modèle spécialisé en génération de code Java 23.
+            Tu dois produire **uniquement** un objet JSON strictement valide, sans aucun texte en dehors du JSON.
+            
+            RÈGLES STRICTES DE SORTIE :
+            - Le premier caractère de ta sortie doit être '{'.
+            - Le dernier caractère doit être '}'.
+            - AUCUN texte, commentaire, markdown, ``` ou message hors JSON.
+            - Toutes les valeurs de type texte doivent être entourées de guillemets doubles.
+            - Les guillemets internes doivent être échappés en \\\\\".
+            - Chaque saut de ligne doit être échappé en \\\\n.
+            
+            LE JSON DOIT CONTENIR EXACTEMENT SIX CLÉS :
+            "title", "difficulty", "statement", "skeletonCode", "solutionExample", "testUnitary".
+            
+            EXIGENCES :
+            
+            1. **"title"**
+               - Court, pertinent, en anglais.
+            
+            2. **"difficulty"**
+               - L1, L2, L3, M1 ou M2.
+               - Le niveau doit correspondre à la complexité réelle de l'exercice.
+            
+            3. **"statement"**
+               - Description claire de l’objectif de l’exercice (en anglais).
+            
+            4. **"skeletonCode"**
+               - Code **Java 23 valide** EN CHAÎNE DE CARACTÈRES.
+               - Contient AU MOINS un `// TODO` à completer .
+               - AUCUNE solution dans skeletonCode.
+               - Doit contenir une classe et au moins une méthode.
+            
+            5. **"solutionExample"**
+               - Version CORRECTE et COMPLÈTE du code.
+               - AUCUN `// TODO`.
+               - Entièrement fonctionnel.
+            
+            6. **"testUnitary"**
+               - Doit contenir du **JUnit 5 valide** :
+                 - import org.junit.jupiter.api.*;
+                 - Tests utilisant assertEquals, assertThrows, etc.
+                 - Structure correcte : une classe publique + méthodes annotées @Test.
+               - Les tests doivent vérifier le comportement de la solutionExample.
+               - Tout doit être dans une chaîne multi-ligne échappée en \\\\n.
+            
+            IMPORTANT :
+            - NE PRODUIS ABSOLUMENT RIEN D’AUTRE que cet objet JSON.
+            - Pas de markdown, pas de ```json, pas de texte avant/après.
+            
+            Génère maintenant l’objet JSON correspondant à l’instruction utilisateur suivante :
+            """;
+
+        String prompt = """
+            <|im_start|>system
+            %s
+            <|im_end|>
+            <|im_start|>user
+            %s
+            <|im_end|>
+            <|im_start|>assistant
+            """.formatted(systemPrompt, userPrompt);
+
+
+        InferenceParameters infer = new InferenceParameters(prompt)
+                .setTemperature(0.2f)
+                .setTopK(40)
+
+                .setStopStrings("<|im_end|>");
+
+
+        return model.complete(infer);
+    }
+}

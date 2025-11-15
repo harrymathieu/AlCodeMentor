@@ -19,7 +19,7 @@ public class Prompt extends PanacheEntity {
     @Column(length = 10000) @Schema(hidden = true)
     private String responseLLM;
 
-    @Schema(hidden = true)  private String modeleLLM = "JLama local";
+    @Schema(hidden = true)  private String modeleLLM = "local";
     @Schema(hidden = true)  private LocalDateTime dateGeneration = LocalDateTime.now();
 
     @ManyToOne @Schema(hidden = true) private Exercise exercise;

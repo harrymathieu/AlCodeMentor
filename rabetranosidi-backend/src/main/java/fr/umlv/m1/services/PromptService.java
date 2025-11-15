@@ -92,6 +92,7 @@ public class PromptService {
             exo.setSkeletonCode(asTextSafe(n, "skeletonCode"));
             exo.setSolutionExample(asTextSafe(n, "solutionExample"));
             exo.setProfessor(prof);
+            exo.settestUnitary(asTextSafe(n,"testUnitary"));
             exo.persist();
             prompt.setExercise(exo);
 

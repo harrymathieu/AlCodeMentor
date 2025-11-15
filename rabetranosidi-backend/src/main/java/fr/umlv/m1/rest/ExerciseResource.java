@@ -45,7 +45,7 @@ public class ExerciseResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     public Exercise add(CreateExerciseDTO dto){
-        return service.add(dto.title(), dto.statement(), dto.difficulty(), dto.skeletonCode(), dto.solutionExample(), dto.professorId() );
+        return service.add(dto.title(), dto.statement(), dto.difficulty(), dto.skeletonCode(), dto.solutionExample(), dto.testUnitary(),dto.professorId() );
     }
 
 }

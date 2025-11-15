@@ -1,1 +1,6 @@
 .idea/
+
+# Llama runtime + modèles locaux (NE PAS COMMIT)
+llama-runtime/
+llama-runtime/models/
+llama-runtime/bin/

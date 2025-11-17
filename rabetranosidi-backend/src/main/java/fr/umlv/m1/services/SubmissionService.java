@@ -9,6 +9,7 @@ import fr.umlv.m1.repository.SubmissionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -83,6 +84,15 @@ public class SubmissionService {
         repository.persist(s);
         return s;
     }
+
+    @Transactional
+    public Submission addFeedback(Long id, String feedback) {
+        Submission sub = Submission.findById(id);
+        if (sub == null) throw new WebApplicationException("Submission not found", 404);
+        sub.setFeedback(feedback);
+        return sub;
+    }
+
 
     //@Transactional
     public void delete(Long id) {

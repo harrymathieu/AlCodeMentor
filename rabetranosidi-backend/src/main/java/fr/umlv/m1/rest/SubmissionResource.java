@@ -9,7 +9,6 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
-import java.util.Map;
 
 
 @Path("/submissions")
@@ -28,7 +27,6 @@ public class SubmissionResource {
         return service.getById(id);
     }
 
-    // Recuperer la liste des soumission d'un etudiant
     @GET
     @Path("/students/{studentId}")
     public List<Submission> getByStudent(@PathParam("studentId") Long studentId) {
@@ -52,10 +50,14 @@ public class SubmissionResource {
         return service.findSubmission(sub.studentId(), sub.exerciseId());
     }
 
-   //@POST
-   //public boolean addFeedBack(SubmissionSetFeedbackDTO f){
-   //     return service.addFeedBack(f.submissionId(), f.feedback());
-   //}
+    @PATCH
+    @Path("/{id}/feedback")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Submission updateFeedback(@PathParam("id") Long id, SubmissionSetFeedbackDTO dto) {
+        return service.addFeedback(id, dto.feedback());
+    }
+
 
     @POST
     public Submission add(SubmissionRequest req){

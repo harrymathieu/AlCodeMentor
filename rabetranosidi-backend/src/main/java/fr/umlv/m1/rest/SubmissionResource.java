@@ -52,10 +52,10 @@ public class SubmissionResource {
         return service.findSubmission(sub.studentId(), sub.exerciseId());
     }
 
-   @POST
-   public boolean addFeedBack(SubmissionSetFeedbackDTO f){
-        return service.addFeedBack(f.submissionId(), f.feedback());
-   }
+   //@POST
+   //public boolean addFeedBack(SubmissionSetFeedbackDTO f){
+   //     return service.addFeedBack(f.submissionId(), f.feedback());
+   //}
 
     @POST
     public Submission add(SubmissionRequest req){

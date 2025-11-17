@@ -2,6 +2,7 @@ package fr.umlv.m1.rest;
 
 import fr.umlv.m1.dto.GetSubmissionDTO;
 import fr.umlv.m1.dto.SubmissionRequest;
+import fr.umlv.m1.dto.SubmissionSetFeedbackDTO;
 import fr.umlv.m1.model.Submission;
 import fr.umlv.m1.services.SubmissionService;
 import jakarta.inject.Inject;
@@ -51,7 +52,10 @@ public class SubmissionResource {
         return service.findSubmission(sub.studentId(), sub.exerciseId());
     }
 
-    
+   @POST
+   public boolean addFeedBack(SubmissionSetFeedbackDTO f){
+        return service.addFeedBack(f.submissionId(), f.feedback());
+   }
 
     @POST
     public Submission add(SubmissionRequest req){

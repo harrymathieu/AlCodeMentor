@@ -61,7 +61,14 @@ public class SubmissionService {
         return repository.findById(id);
     }
 
-
+    public boolean addFeedBack(Long subId, String feedback){
+        Submission sub = repository.findById(subId);
+        if(sub != null){
+            sub.setFeedback(feedback);
+            return true;
+        }
+        return false;
+    }
 
 
     @Transactional

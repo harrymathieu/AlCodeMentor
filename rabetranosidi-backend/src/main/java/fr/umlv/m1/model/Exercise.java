@@ -52,6 +52,8 @@ public class Exercise extends PanacheEntity {
         return difficulty;
     }
 
+    public String getTestUnitary() {return testUnitary;}
+
     public void setDifficulty(String difficulty) {
         this.difficulty = Objects.requireNonNull(difficulty);
     }

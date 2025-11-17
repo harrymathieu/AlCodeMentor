@@ -1,3 +1,4 @@
+import type { Professor } from "./Professor";
 import type { Submission } from "./Submission";
 
 export interface Exercice {
@@ -7,6 +8,7 @@ export interface Exercice {
     difficulty : string;
     skeletonCode : string;
     solutionExample : string;
-    professorId?: number;
+    testUnitary : string
+    professor : Professor
     submission?: Submission[];
 }

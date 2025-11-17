@@ -54,3 +54,10 @@ export async function getExerciseBySubmissionId(submissionId: number): Promise<E
   if (!res.ok) throw new Error("Erreur de chargement de l'exercice par ID de soumission");
   return res.json();
 }
+
+export async function deteleExerciseById(id: number): Promise<void> {
+  const res = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("Erreur lors de la suppression de l'exercice");
+}

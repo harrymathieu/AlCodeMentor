@@ -75,6 +75,9 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
               onClick={() => setActiveTab("submissions")}
             />
             <TabsItem label="Retour" onClick={() => window.history.back()} />
+            <TabsItem label="Supprimer" onClick={() => {
+              console.log("Supprimer l'exercice");
+            }} />
           </Tabs>
 
           {activeTab === "details" && (
@@ -96,6 +99,13 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                     height="200px"
                     defaultLanguage="java"
                     value={exercice.solutionExample}
+                    options={{ readOnly: true, minimap: { enabled: false } }}
+                  />
+                  <h3>Tests Unitaires :</h3>
+                  <Editor
+                    height="200px"
+                    defaultLanguage="java"
+                    value={exercice.testUnitary}
                     options={{ readOnly: true, minimap: { enabled: false } }}
                   />
                 </>
@@ -121,7 +131,6 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                   <h2>Soumissions des Étudiants</h2>
                   <Table
                     columns={[
-                      { label: "ID", name: "id" },
                       { label: "Student",
                         name: "student",
                         format: (s : Student | undefined) => s ? `${s.firstname} ${s.lastname}` : "-", 
@@ -131,14 +140,23 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                       { label: "Note", name: "grade" },
                       { label: "Soumis le", name: "dateSubmission", format: (d: string) => new Date(d).toLocaleString() },
                       {
-                      label: "Actions",
-                      name: "id",
-                      format: (subId: number) => (
-                        <Button
-                          label="Voir le code"
-                          onClick={() => navigator(`/professor/${localStorage.getItem("professorId")}/exercise/${id}/submissions/${subId}`)}
-                        />
-                        )
+                        label: "Actions",
+                        name: "id",
+                        format: (subId: number) => {
+                          const row = submissions.find(s => s.id === subId);
+                          return (
+                            <Button
+                              label="Voir le code"
+                              onClick={() => {
+                                if (!row) return;
+                                navigator(
+                                  `/professors/${localStorage.getItem("professorId")}/exercise/${id}/submissions/${row.id}`,
+                                  { state: { exercice, submission: row } }
+                                );
+                              }}
+                            />
+                          );
+                        }
                       }
 
                     ]}

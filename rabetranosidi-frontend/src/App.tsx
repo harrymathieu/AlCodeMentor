@@ -6,6 +6,7 @@ import { ProfessorPage } from "./pages/ProfessorPage";
 import { SubmitPage } from "./pages/SubmitPage";
 import { CreateExercises } from "./pages/CreateExercises";
 import { CheckExercise } from "./pages/CheckExercise";
+import { ProfessorCheckSubmission } from "./pages/ProfessorCheckSubmission";
 
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/students/:studentId/exercise/:id" element={<SubmitPage />} />
         <Route path="/professors/:professorId/exercise/:id" element={<CheckExercise mode={"professor"} />} />
         <Route path="/students/:studentId/submission/:submissionId" element={<CheckExercise mode={"student"} />} />
+        <Route path="/professors/:professorId/exercise/:id/submissions/:submissionId" element={<ProfessorCheckSubmission />} />
 
       </Routes>
     </BrowserRouter>

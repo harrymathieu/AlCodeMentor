@@ -1,4 +1,3 @@
-/* Conteneur global de la page */
 .ce-page {
   width: 100%;
   min-height: 100vh;
@@ -10,7 +9,6 @@
   gap: 24px;
 }
 
-/* Bandeau en haut */
 .ce-hero {
   display: flex;
   justify-content: space-between;

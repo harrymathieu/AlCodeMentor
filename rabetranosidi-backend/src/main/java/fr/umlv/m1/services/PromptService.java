@@ -15,6 +15,7 @@ import jakarta.inject.Inject;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import fr.umlv.m1.model.Exercise;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 
 
@@ -74,7 +75,6 @@ public class PromptService {
         prompt.setProfessor(prof);
         prompt.setTextPrompt(textPrompt);
 
-        // ✅ On garde la réponse brute quoi qu’il arrive
         prompt.setResponseLLM(raw);
 
         try {
@@ -93,6 +93,7 @@ public class PromptService {
             exo.setSolutionExample(asTextSafe(n, "solutionExample"));
             exo.setProfessor(prof);
             exo.settestUnitary(asTextSafe(n,"testUnitary"));
+            exo.setvalidated(false);
             exo.persist();
             prompt.setExercise(exo);
 
@@ -111,10 +112,57 @@ public class PromptService {
   }
 
 
+
+
   @Transactional
   public void delete(Long id) {
     Prompt.deleteById(id);
   }
+
+    public Prompt regenerate(long promptId, String newTextPrompt) {
+        // appel lent LLM hors transaction
+        String raw = llm.generateExerciseJSON(newTextPrompt);
+        return updatePromptAndExercise(promptId, newTextPrompt, raw);
+    }
+
+    @Transactional
+    protected Prompt updatePromptAndExercise(long promptId, String textPrompt, String raw) {
+        Prompt prompt = Prompt.findById(promptId);
+        if (prompt == null) {
+            throw new NotFoundException("Prompt not found");
+        }
+
+        Professor prof = prompt.getProfessor(); // déjà lié
+        prompt.setTextPrompt(textPrompt);
+        prompt.setResponseLLM(raw);
+
+        try {
+            String json = extractJsonObject(raw);
+            JsonNode n = objectMapper.readTree(json);
+
+            Exercise exo = prompt.getExercise();
+            if (exo == null) {
+                exo = new Exercise();
+                exo.setProfessor(prof);
+                prompt.setExercise(exo);
+            }
+
+            exo.setTitle(asTextSafe(n, "title"));
+            exo.setDifficulty(asTextSafe(n, "difficulty"));
+            exo.setStatement(asTextSafe(n, "statement"));
+            exo.setSkeletonCode(asTextSafe(n, "skeletonCode"));
+            exo.setSolutionExample(asTextSafe(n, "solutionExample"));
+            exo.settestUnitary(asTextSafe(n,"testUnitary"));
+            exo.setvalidated(false); // on repasse en brouillon
+            exo.persist();
+
+        } catch (Exception e) {
+            Log.error("Erreur JSON : " + e.getMessage());
+        }
+
+        prompt.persist();
+        return prompt;
+    }
 
 
 }

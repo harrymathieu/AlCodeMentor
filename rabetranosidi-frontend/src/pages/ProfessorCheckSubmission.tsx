@@ -1,7 +1,8 @@
 import { Editor } from "@monaco-editor/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Button, TextField } from "@react-ui-org/react-ui";
+import { addFeedbackToSubmission } from "../services/SubmissionService";
 
 
 
@@ -12,6 +13,14 @@ export function ProfessorCheckSubmission() {
   const submission = state?.submission;
   const [activeFeedback, setActiveFeedback] = useState(false);
   const [feedback, setFeedback] = useState(submission?.feedback || "");
+  const [feedbackAdded, setFeedbackAdded] = useState(false);
+
+  useEffect(() => {
+      if (submission?.feedback) {
+        setFeedbackAdded(true);
+      }
+    }, [submission]);
+
   return (
     <div>
       <h1>Professor Check Submission Page</h1>
@@ -45,9 +54,14 @@ export function ProfessorCheckSubmission() {
             />
             <Button 
               onClick={() => {
-                console.log("Feedback envoyé :", feedback);
+                addFeedbackToSubmission(submission.id, feedback).then(() => {
+                  alert("Feedback ajouté avec succès !");
+                  setFeedbackAdded(true);
+                }).catch((error) => {
+                  alert("Erreur lors de l'ajout du feedback : " + error.message);
+                });
               }}
-              label={"Envoyer"}
+              label={feedbackAdded ? "Modifier" : "Soumettre Feedback"}
             >
             </Button>
           </div>

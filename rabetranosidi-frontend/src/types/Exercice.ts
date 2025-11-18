@@ -11,4 +11,5 @@ export interface Exercice {
     testUnitary : string
     professor : Professor
     submission?: Submission[];
+    validated?: boolean;
 }

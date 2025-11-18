@@ -19,3 +19,12 @@ export async function getExercisePrompts(promptID: number): Promise<Exercice> {
     return res.json();
 }
 
+export async function regenerate(promptId: number, newTextPrompt: string): Promise<Prompt> {
+  const res = await fetch(`${API_URL}/${promptId}/regenerate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ textPrompt: newTextPrompt })
+  });
+  if (!res.ok) throw new Error("Erreur lors de la régénération du prompt");
+  return res.json();
+}

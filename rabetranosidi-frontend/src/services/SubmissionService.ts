@@ -62,7 +62,7 @@ export async function checkIfAlreadySubmitted(studentId: number, exerciseId: num
 
 export async function addFeedbackToSubmission(submissionId: number, feedback: string): Promise<Submission> {
   const res = await fetch(`${API_URL}/${submissionId}/feedback`, {
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json"
     },
@@ -71,3 +71,4 @@ export async function addFeedbackToSubmission(submissionId: number, feedback: st
   if (!res.ok) throw new Error("Erreur lors de l'ajout du feedback à la soumission");
   return res.json();
 }
+

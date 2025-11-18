@@ -62,3 +62,11 @@ export async function deleteExerciseById(id: number): Promise<void> {
   });
   if (!res.ok) throw new Error("Erreur lors de la suppression de l'exercice");
 }
+
+export async function validate(id: number): Promise<Exercice> {
+  const res = await fetch(`${API_URL}/${id}/validate`, {
+    method: "PATCH",
+  });
+  if (!res.ok) throw new Error("Erreur lors de la validation de l'exercice");
+  return res.json();
+}

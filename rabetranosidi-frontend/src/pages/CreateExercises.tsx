@@ -1,31 +1,59 @@
 import { TextArea, Button, Text } from "@react-ui-org/react-ui";
 import { useState } from "react";
-import { addPrompt, getExercisePrompts } from "../services/PromptService";
-import { useParams } from "react-router-dom";
+import { addPrompt, getExercisePrompts, regenerate } from "../services/PromptService";
+import { useNavigate, useParams } from "react-router-dom";
 import { Editor } from "@monaco-editor/react";
 import type { Exercice } from "../types/Exercice";
 import "../CSS/CreateExercises.css";
+import type { Prompt } from "../types/Prompt";
+import { validate } from "../services/ExerciseService";
 
 export function CreateExercises() {
   const [prompt, setPrompt] = useState("");
   const [exercice, setExercice] = useState<Exercice | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [generated, setGenerated] = useState(false);
+  const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
+  const navigator = useNavigate();
 
-  const { id } = useParams(); // id du prof dans l’URL (si tu l’as mis comme ça)
+  const { id } = useParams(); // id du prof dans l’URL 
 
   async function handleGenerate() {
     if (!prompt.trim()) return;
     setLoading(true);
     setError(null);
+    setGenerated(false);
 
     try {
       const p = await addPrompt(prompt, id ? parseInt(id) : undefined);
+      setInitialPrompt(p);
+      const exo = await getExercisePrompts(p.id);
+      setExercice(exo);
+      if(exercice) {
+        setGenerated(true);
+      }
+    } catch (e) {
+      console.error(e);
+      setError("Erreur pendant la génération de l'exercice 😥");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function regenerateExercise() {
+    if (!prompt.trim() || !exercice) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const p = await regenerate(initialPrompt?.id ?? 0, prompt);
+      setInitialPrompt(p);
       const exo = await getExercisePrompts(p.id);
       setExercice(exo);
     } catch (e) {
       console.error(e);
-      setError("Erreur pendant la génération de l'exercice 😥");
+      setError("Erreur pendant la régénération de l'exercice 😥");
     } finally {
       setLoading(false);
     }
@@ -93,14 +121,14 @@ export function CreateExercises() {
             <Button
               color="dark"
               label={loading ? "Génération en cours..." : "Générer l'exercice"}
-              disabled={loading || !prompt.trim()}
+              disabled={loading || !prompt.trim() || generated}
               onClick={handleGenerate}
             />
             {hasExercise && !loading && (
               <Button
                 color="light"
                 label="🔄 Régénérer avec ce prompt"
-                onClick={handleGenerate}
+                onClick={regenerateExercise}
               />
             )}
             {prompt && (
@@ -116,7 +144,7 @@ export function CreateExercises() {
           </div>
         </section>
 
-        {/* Colonne droite : résultat */}
+        
         <section className="ce-panel ce-panel--result">
           <div className="ce-panel-header">
             <h2>Exercice généré</h2>
@@ -135,7 +163,6 @@ export function CreateExercises() {
 
           {hasExercise && exercice && (
             <div className="ce-result">
-              {/* Titre */}
               <div className="ce-field-block">
                 <label className="ce-label">Titre de l’exercice</label>
                 <TextArea
@@ -144,7 +171,6 @@ export function CreateExercises() {
                 />
               </div>
 
-              {/* Enoncé */}
               <div className="ce-field-block">
                 <label className="ce-label">Énoncé</label>
                 <TextArea
@@ -153,7 +179,6 @@ export function CreateExercises() {
                 />
               </div>
 
-              {/* Code : squelette + solution côte à côte */}
               <div className="ce-code-grid">
                 <div className="ce-code-block">
                   <div className="ce-code-header">
@@ -186,13 +211,27 @@ export function CreateExercises() {
                 </div>
               </div>
 
-              {/* Bouton d’enregistrement */}
+              <div className="ce-field-block">
+                <label className="ce-label">Tests unitaires</label>
+                <Editor
+                  height="200px"
+                  defaultLanguage="java"
+                  value={exercice.testUnitary ?? ""}
+                  options={{
+                    minimap: { enabled: false },
+                    fontSize: 13,
+                  }}
+                />
+              </div>
+
+             
               <div className="ce-save-row">
                 <Button
                   color="primary"
                   label="💾 Enregistrer cet exercice"
                   onClick={() => {
-                    // TODO: appel backend pour sauvegarder l’exercice
+                    validate(exercice.id).then(() => {alert("Exercice enregistré avec succès !");});
+                    navigator(-1);
                   }}
                 />
               </div>

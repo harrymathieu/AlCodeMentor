@@ -75,10 +75,16 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
               onClick={() => setActiveTab("submissions")}
             />
             <TabsItem label="Retour" onClick={() => window.history.back()} />
-            <TabsItem label="Supprimer" onClick={() => {
-              if (!exercice) return;
-              deleteExerciseById(exercice.id).then(() => {navigator(-1);});
-            }} />
+              {mode === "professor"&&
+                <TabsItem label="Supprimer" onClick={() => {
+                if (!exercice) return;
+                alert("L'exercice va être supprimé.");
+                deleteExerciseById(exercice.id).then(() => {navigator(-1);});
+              }} />
+              }
+              
+              
+            
           </Tabs>
 
           {activeTab === "details" && (
@@ -125,6 +131,12 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                     value={submissionResult?.codeSubmit ?? "Aucune soumission trouvée."}
                     options={{ readOnly: true, minimap: { enabled: false } }}
                   />
+                  <div>
+                    <h3>Résultat :</h3>
+                    <p>Statut : {submissionResult ? submissionResult.status : "N/A"}</p>
+                    <p>Note : {submissionResult ? submissionResult.grade ?? "N/A" : "N/A"}</p>
+                    <p>Feedback : {submissionResult ? submissionResult.feedback ?? "N/A" : "N/A"}</p>
+                  </div>
                 </div>
               )}
               {mode === "professor" && (

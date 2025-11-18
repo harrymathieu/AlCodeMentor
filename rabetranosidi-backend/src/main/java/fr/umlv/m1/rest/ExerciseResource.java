@@ -18,6 +18,12 @@ public class ExerciseResource {
     ExerciseService service;
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<Exercise> getValidatedExercises(){
+        return service.listExerciseValidated();
+    }
+
+    @GET
     @Path("/submissions/{submissionId}")
     @Produces(MediaType.APPLICATION_JSON)
     public Exercise getBySubmission(@PathParam("submissionId") long submissionId){
@@ -52,6 +58,18 @@ public class ExerciseResource {
     @DELETE
     public void deleteExerciseById(@PathParam("id") Long id) {
         service.deleteById(id);
+    }
+
+    @PATCH
+    @Path("/{id}/validate")
+    @Transactional
+    public Exercise validate(@PathParam("id") Long id) {
+        Exercise exo = Exercise.findById(id);
+        if (exo == null) {
+            throw new NotFoundException("Exercise not found");
+        }
+        exo.setvalidated(true);
+        return exo;
     }
 
 

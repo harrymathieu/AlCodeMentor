@@ -8,8 +8,10 @@ import fr.umlv.m1.repository.SubmissionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -29,9 +31,24 @@ public class ExerciseService {
 
     public List<Exercise> listAll(){ return repo.listAll(); }
 
+    public List<Exercise> listExerciseValidated() {
+        //return repo.list("validated", true);
+        var res = new ArrayList<Exercise>();
+        var exercises = repo.listAll();
+        if(exercises != null){
+            for(var exo: exercises){
+                if(exo.getValidated()){
+                    res.add(exo);
+                }
+            }
+            return Collections.unmodifiableList(res);
+        }
+        throw new WebApplicationException("No exercises found", 404);
+    }
+
     public List<Exercise> getExercises(Long professorId, String difficulty){
         var res = new ArrayList<Exercise>();
-        var list = repo.listAll();
+        var list = this.listExerciseValidated();
         if(professorId != null && difficulty != null){
             for(var exo : list){
                 if((Objects.equals(exo.getProfessor().id, professorId)) && exo.getDifficulty().equals(difficulty)){
@@ -76,6 +93,7 @@ public class ExerciseService {
         exo.setSkeletonCode(skeletonCode);
         exo.setSolutionExample(solutionExample);
         exo.settestUnitary(testUnitary);
+        exo.setvalidated(true);
         if(professorId != null){
             exo.setProfessor(Professor.findById(professorId));
         }

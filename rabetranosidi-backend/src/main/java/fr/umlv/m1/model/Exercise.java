@@ -26,6 +26,8 @@ public class Exercise extends PanacheEntity {
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL)
     private List<Submission> submission;
 
+    @Column(nullable = false)
+    private boolean validated = false;
 
     public Exercise() {
     }
@@ -53,6 +55,8 @@ public class Exercise extends PanacheEntity {
     }
 
     public String getTestUnitary() {return testUnitary;}
+
+    public boolean getValidated() {return validated; };
 
     public void setDifficulty(String difficulty) {
         this.difficulty = Objects.requireNonNull(difficulty);
@@ -88,4 +92,5 @@ public class Exercise extends PanacheEntity {
     }
     public void settestUnitary(String t) {this.testUnitary=t;}
 
+    public void setvalidated(boolean validated) {this.validated = validated;}
 }

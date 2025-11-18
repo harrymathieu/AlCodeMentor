@@ -94,7 +94,21 @@ public class SubmissionService {
     }
 
 
-    //@Transactional
+    @Transactional
+    public void deleteSubmissionsByExercise(Long exerciseId){
+        var submissions = repository.listAll();
+        var exercise = exerciseRepository.findById(exerciseId);
+        if(submissions != null){
+            for(var sub : submissions){
+                if(sub.getExercise().equals(exercise)){
+                    this.delete(sub.id);
+                }
+            }
+        }
+    }
+
+
+    @Transactional
     public void delete(Long id) {
         repository.deleteById(id);
     }

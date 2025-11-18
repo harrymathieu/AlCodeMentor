@@ -82,4 +82,9 @@ public class ExerciseService {
         repo.persist(exo);
         return exo;
     }
+
+    @Transactional
+    public void deleteById(Long exerciseID){
+        repo.deleteById(exerciseID);
+    }
 }

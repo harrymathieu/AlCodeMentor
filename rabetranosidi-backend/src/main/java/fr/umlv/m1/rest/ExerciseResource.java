@@ -48,4 +48,10 @@ public class ExerciseResource {
         return service.add(dto.title(), dto.statement(), dto.difficulty(), dto.skeletonCode(), dto.solutionExample(), dto.testUnitary(),dto.professorId() );
     }
 
+    @Path("id")
+    @DELETE
+    public void deleteExerciseById(@PathParam("id") Long id){
+        service.deleteById(id);
+    }
+
 }

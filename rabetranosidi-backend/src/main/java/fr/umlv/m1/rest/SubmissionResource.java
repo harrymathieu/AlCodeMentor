@@ -64,5 +64,10 @@ public class SubmissionResource {
         return service.add(req.studentId(), req.exerciseId(), req.codeSubmit());
     }
 
+    @DELETE
+    @Path("exercise/{id}")
+    public void deleteSubmissionsByExercise(Long id){
+        service.deleteSubmissionsByExercise(id);
+    }
 
 }

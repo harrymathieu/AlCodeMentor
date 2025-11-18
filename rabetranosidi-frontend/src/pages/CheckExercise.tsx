@@ -1,5 +1,5 @@
 import { Editor } from "@monaco-editor/react";
-import { getExerciceById, getExerciseBySubmissionId } from "../services/ExerciseService";
+import { deleteExerciseById, getExerciceById, getExerciseBySubmissionId } from "../services/ExerciseService";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { Exercice } from "../types/Exercice";
@@ -76,7 +76,8 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
             />
             <TabsItem label="Retour" onClick={() => window.history.back()} />
             <TabsItem label="Supprimer" onClick={() => {
-              console.log("Supprimer l'exercice");
+              if (!exercice) return;
+              deleteExerciseById(exercice.id).then(() => {navigator(-1);});
             }} />
           </Tabs>
 

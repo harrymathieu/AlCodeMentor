@@ -1,7 +1,7 @@
 import type { Student } from "../types/Student";
 
 
-const API_URL = "http://localhost:8080/students"; // ton serveur Quarkus
+export const API_URL = `${import.meta.env.VITE_API_URL}/students`;
 
 export async function getStudents(): Promise<Student[]> {
   const res = await fetch(`${API_URL}`);

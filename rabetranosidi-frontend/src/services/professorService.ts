@@ -1,6 +1,6 @@
 import type { Professor } from "../types/Professor";
 
-const API_URL = "http://localhost:8080/professors";
+export const API_URL = `${import.meta.env.VITE_API_URL}/professors`;
 
 export async function addProfessor(payload: Omit<Professor, "id">): Promise<Professor> {
   const res = await fetch(API_URL, {

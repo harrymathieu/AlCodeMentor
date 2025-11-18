@@ -1,7 +1,6 @@
 import type { Submission } from "../types/Submission";
 
-const API_URL = "http://localhost:8080/submissions";
-
+export const API_URL = `${import.meta.env.VITE_API_URL}/submissions`;
 
 export async function submitCode(studentId: number, exerciseId: number, code: string) {
   const response = await fetch(API_URL, {
@@ -59,4 +58,16 @@ export async function getSubmissionsByStudent(studentId: number): Promise<Submis
 export async function checkIfAlreadySubmitted(studentId: number, exerciseId: number): Promise<boolean> {
   const sub = await getSubmission(studentId, exerciseId);
   return sub !== null && sub !== undefined;
+}
+
+export async function addFeedbackToSubmission(submissionId: number, feedback: string): Promise<Submission> {
+  const res = await fetch(`${API_URL}/${submissionId}/feedback`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ feedback })
+  });
+  if (!res.ok) throw new Error("Erreur lors de l'ajout du feedback à la soumission");
+  return res.json();
 }

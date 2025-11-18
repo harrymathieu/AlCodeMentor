@@ -1,6 +1,7 @@
 import type { Exercice } from "../types/Exercice";
 
-const API_URL = "http://localhost:8080/exercises";
+export const API_URL = `${import.meta.env.VITE_API_URL}/exercises`;
+
 
 export type ExerciseFilter = {
   difficulty?: string;     // <-- nom aligné avec le back
@@ -55,7 +56,7 @@ export async function getExerciseBySubmissionId(submissionId: number): Promise<E
   return res.json();
 }
 
-export async function deteleExerciseById(id: number): Promise<void> {
+export async function deleteExerciseById(id: number): Promise<void> {
   const res = await fetch(`${API_URL}/${id}`, {
     method: "DELETE",
   });

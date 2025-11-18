@@ -38,7 +38,6 @@ export function ExerciceList({
   return (
     <Table
       columns={[
-        { label: "ID", name: "id" },
         { label: "Titre", name: "title" },
         { label: "Difficulté", name: "difficulty" },
         {

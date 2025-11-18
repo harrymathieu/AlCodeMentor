@@ -17,11 +17,6 @@ public class ExerciseResource {
     @Inject
     ExerciseService service;
 
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public List<Exercise> getValidatedExercises(){
-        return service.listExerciseValidated();
-    }
 
     @GET
     @Path("/submissions/{submissionId}")

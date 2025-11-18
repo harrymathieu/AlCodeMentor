@@ -120,6 +120,7 @@ public class DataSeeder {
         exo.setSkeletonCode(skeletonCode);
         exo.setSolutionExample(solutionExample);
         exo.setProfessor(prof);
+        exo.setvalidated(true);
         exerciseRepository.persist(exo);
     }
 

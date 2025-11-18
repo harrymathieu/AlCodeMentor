@@ -8,7 +8,6 @@ import fr.umlv.m1.repository.SubmissionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.WebApplicationException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,7 +42,7 @@ public class ExerciseService {
             }
             return Collections.unmodifiableList(res);
         }
-        throw new WebApplicationException("No exercises found", 404);
+        return null;
     }
 
     public List<Exercise> getExercises(Long professorId, String difficulty){

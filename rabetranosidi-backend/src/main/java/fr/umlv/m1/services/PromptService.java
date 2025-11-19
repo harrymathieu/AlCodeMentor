@@ -44,24 +44,22 @@ public class PromptService {
     }
 
     private static String extractJsonObject(String s) {
-    if (s == null) return "";
-    String t = s.trim();
-    // enlève d'éventuels ``` ou ```json
-    t = stripCodeFences(t);
-    int start = t.indexOf('{');
-    int end   = t.lastIndexOf('}');
-    if (start >= 0 && end > start) {
-      return t.substring(start, end + 1).trim();
-    }
-    return t; // au pire on renvoie tel quel
+        if (s == null) return "";
+        String t = s.trim();
+
+        t = stripCodeFences(t);
+        int start = t.indexOf('{');
+        int end   = t.lastIndexOf('}');
+        if (start >= 0 && end > start) {
+          return t.substring(start, end + 1).trim();
+        }
+        return t;
     }
 
 
   public Prompt add(String textPrompt, long professorId) {
-    // 🔸 appel lent, sans transaction
     String raw = llm.generateExerciseJSON(textPrompt);
 
-    // 🔹 puis on persiste dans une transaction fraîche
     return persistPrompt(textPrompt, raw, professorId);
   }
 
@@ -77,7 +75,7 @@ public class PromptService {
         prompt.setProfessor(prof);
 
         try {
-            // Essai d’extraction JSON
+
             String json = extractJsonObject(raw);
             JsonNode n = objectMapper.readTree(json);
 
@@ -86,7 +84,7 @@ public class PromptService {
                     objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(n)
             );
 
-            // Création de l'exercice
+
             var exo = new Exercise();
             exo.setTitle(asTextSafe(n, "title"));
             exo.setDifficulty(asTextSafe(n, "difficulty"));

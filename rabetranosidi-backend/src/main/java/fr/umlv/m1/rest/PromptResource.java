@@ -40,11 +40,11 @@ public class PromptResource {
     @DELETE @Path("/{id}")
     public void delete(@PathParam("id") Long id){ service.delete(id); }
 
-    @POST
+    @PATCH
     @Path("/{id}/regenerate")
-    @Consumes(MediaType.TEXT_PLAIN)
+    @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Prompt regenerate(@PathParam("id") long promptId, String newTextPrompt) {
-        return service.regenerate(promptId, newTextPrompt);
+    public Prompt regenerate(@PathParam("id") long id, PromptRegenerateRequest newPrompt) {
+        return service.regenerate(id, newPrompt.textPrompt());
     }
 }

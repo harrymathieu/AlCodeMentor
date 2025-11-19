@@ -26,10 +26,10 @@ import static fr.umlv.m1.services.LLMService.*;
 @ApplicationScoped
 public class PromptService {
 
-  @Inject LLMService llm;
-  @Inject ObjectMapper objectMapper;
+    @Inject LLMService llm;
+    @Inject ObjectMapper objectMapper;
 
-  PromptRepository repo;
+    PromptRepository repo;
 
 
 
@@ -43,7 +43,7 @@ public class PromptService {
     return Prompt.listAll();
     }
 
-  private static String extractJsonObject(String s) {
+    private static String extractJsonObject(String s) {
     if (s == null) return "";
     String t = s.trim();
     // enlève d'éventuels ``` ou ```json
@@ -54,7 +54,7 @@ public class PromptService {
       return t.substring(start, end + 1).trim();
     }
     return t; // au pire on renvoie tel quel
-  }
+    }
 
 
   public Prompt add(String textPrompt, long professorId) {
@@ -67,24 +67,26 @@ public class PromptService {
 
     @Transactional
     protected Prompt persistPrompt(String textPrompt, String raw, long professorId) {
-        var prompt = new Prompt(textPrompt);
+
         Professor prof = Professor.findById(professorId);
         if (prof == null) {
             throw new WebApplicationException("Professor not found with id " + professorId, 404);
         }
-        prompt.setProfessor(prof);
-        prompt.setTextPrompt(textPrompt);
 
-        prompt.setResponseLLM(raw);
+        var prompt = new Prompt(textPrompt);
+        prompt.setProfessor(prof);
 
         try {
+            // Essai d’extraction JSON
             String json = extractJsonObject(raw);
-            JsonNode n = objectMapper.readTree(json); // tentative de parsing
+            JsonNode n = objectMapper.readTree(json);
 
-            // Si c’est du JSON valide : on reformate joliment
-            prompt.setResponseLLM(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(n));
+            // formate
+            prompt.setResponseLLM(
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(n)
+            );
 
-            // Crée un Exercise uniquement si le JSON est parsé correctement
+            // Création de l'exercice
             var exo = new Exercise();
             exo.setTitle(asTextSafe(n, "title"));
             exo.setDifficulty(asTextSafe(n, "difficulty"));
@@ -92,21 +94,27 @@ public class PromptService {
             exo.setSkeletonCode(asTextSafe(n, "skeletonCode"));
             exo.setSolutionExample(asTextSafe(n, "solutionExample"));
             exo.setProfessor(prof);
-            exo.settestUnitary(asTextSafe(n,"testUnitary"));
+            exo.settestUnitary(asTextSafe(n, "testUnitary"));
             exo.setvalidated(false);
+
             exo.persist();
+
             prompt.setExercise(exo);
 
         } catch (Exception e) {
-            // En cas d’erreur JSON, on log et on ne bloque pas
             Log.error("Erreur JSON : " + e.getMessage());
-            Log.warn("Le prompt est sauvegardé avec la réponse brute non JSON.");
+            Log.warn("Le modèle n’a pas produit un JSON valide. Le prompt n'est PAS enregistré.");
+
+            return null;
         }
 
         prompt.persist();
         return prompt;
     }
-  private static String asTextSafe(JsonNode n, String field){
+
+
+
+    private static String asTextSafe(JsonNode n, String field){
     JsonNode v = (n == null) ? null : n.get(field);
     return v != null && !v.isNull() ? v.asText() : "";
   }
@@ -114,10 +122,10 @@ public class PromptService {
 
 
 
-  @Transactional
-  public void delete(Long id) {
+    @Transactional
+    public void delete(Long id) {
     Prompt.deleteById(id);
-  }
+    }
 
     public Prompt regenerate(long promptId, String newTextPrompt) {
         // appel lent LLM hors transaction
@@ -132,7 +140,7 @@ public class PromptService {
             throw new NotFoundException("Prompt not found");
         }
 
-        Professor prof = prompt.getProfessor(); // déjà lié
+        Professor prof = prompt.getProfessor();
         prompt.setTextPrompt(textPrompt);
         prompt.setResponseLLM(raw);
 

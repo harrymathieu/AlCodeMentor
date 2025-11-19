@@ -27,12 +27,13 @@ export function CreateExercises() {
 
     try {
       const p = await addPrompt(prompt, id ? parseInt(id) : undefined);
-      setInitialPrompt(p);
-      const exo = await getExercisePrompts(p.id);
-      setExercice(exo);
-      if(exercice) {
-        setGenerated(true);
-      }
+      if (!p.exercise) {
+      throw new Error("Le modèle a répondu sans générer d'exercice.");
+    }
+
+    setInitialPrompt(p);
+    setExercice(p.exercise);
+    setGenerated(true);
     } catch (e) {
       console.error(e);
       setError("Erreur pendant la génération de l'exercice 😥");
@@ -42,28 +43,31 @@ export function CreateExercises() {
   }
 
   async function regenerateExercise() {
-    if (!prompt.trim() || !exercice) return;
-    setLoading(true);
-    setError(null);
+  if (!prompt.trim() || !initialPrompt) return;
+  setLoading(true);
+  setError(null);
 
-    try {
-      const p = await regenerate(initialPrompt?.id ?? 0, prompt);
-      setInitialPrompt(p);
-      const exo = await getExercisePrompts(p.id);
-      setExercice(exo);
-    } catch (e) {
-      console.error(e);
-      setError("Erreur pendant la régénération de l'exercice 😥");
-    } finally {
-      setLoading(false);
+  try {
+    const p = await regenerate(initialPrompt.id, prompt);
+
+    if (!p.exercise) {
+      throw new Error("Erreur : le LLM n'a pas fourni d'exercice.");
     }
+
+    setInitialPrompt(p);
+    setExercice(p.exercise);
+  } catch (e) {
+    console.error(e);
+    setError("Erreur pendant la régénération de l'exercice 😥");
+  } finally {
+    setLoading(false);
   }
+}
 
   const hasExercise = !!exercice;
 
   return (
     <div className="ce-page">
-      {/* Bandeau titre */}
       <header className="ce-hero">
         <div>
           <h1 className="ce-title">Studio d’exercices LLM</h1>
@@ -79,9 +83,7 @@ export function CreateExercises() {
         )}
       </header>
 
-      {/* Layout 2 colonnes */}
       <main className="ce-layout">
-        {/* Colonne gauche : prompt */}
         <section className="ce-panel ce-panel--prompt">
           <div className="ce-panel-header">
             <h2>Prompt</h2>
@@ -97,7 +99,6 @@ export function CreateExercises() {
             onChange={(e) => setPrompt((e.target as HTMLTextAreaElement).value)}
           />
 
-          {/* Zone de statut */}
           <div className="ce-status-row">
             {loading && (
               <Text className="ce-status ce-status--loading">
@@ -116,21 +117,23 @@ export function CreateExercises() {
             )}
           </div>
 
-          {/* Boutons */}
           <div className="ce-button-row">
-            <Button
-              color="dark"
-              label={loading ? "Génération en cours..." : "Générer l'exercice"}
-              disabled={loading || !prompt.trim() || generated}
-              onClick={handleGenerate}
-            />
-            {hasExercise && !loading && (
+            {!generated ? (
+              <Button
+                color="dark"
+                label={loading ? "Génération en cours..." : "Générer l'exercice"}
+                disabled={loading || !prompt.trim()}
+                onClick={handleGenerate}
+              />
+            ) : (
               <Button
                 color="light"
                 label="🔄 Régénérer avec ce prompt"
+                disabled={loading}
                 onClick={regenerateExercise}
               />
             )}
+
             {prompt && (
               <Button
                 color="light"
@@ -142,6 +145,7 @@ export function CreateExercises() {
               />
             )}
           </div>
+
         </section>
 
         

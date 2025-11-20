@@ -10,6 +10,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <quarkus.package.type>fast-jar</quarkus.package.type>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
     </properties>
@@ -173,14 +174,16 @@
             <artifactId>quarkus-maven-plugin</artifactId>
             <version>3.28.1</version>
             <extensions>true</extensions>
-            <configuration>
-                <enforceBuildGoal>false</enforceBuildGoal>
-                <jvmArgs>--enable-preview --enable-native-access=ALL-UNNAMED</jvmArgs>
-                <modules>
-                    <module>jdk.incubator.vector</module>
-                </modules>
-            </configuration>
+
+            <executions>
+                <execution>
+                    <goals>
+                        <goal>build</goal>
+                    </goals>
+                </execution>
+            </executions>
         </plugin>
+
 
 
 

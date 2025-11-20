@@ -1,4 +1,5 @@
 .idea/
+.idea/rabetrano_sidi.iml
 
 # Llama runtime + modèles locaux (NE PAS COMMIT)
 llama-runtime/

@@ -193,6 +193,7 @@ export function CreateExercises() {
                     defaultLanguage="java"
                     value={exercice.skeletonCode ?? ""}
                     options={{
+                      readOnly: true,
                       minimap: { enabled: false },
                       fontSize: 13,
                     }}
@@ -208,6 +209,7 @@ export function CreateExercises() {
                     defaultLanguage="java"
                     value={exercice.solutionExample ?? ""}
                     options={{
+                      readOnly: true,
                       minimap: { enabled: false },
                       fontSize: 13,
                     }}
@@ -222,6 +224,7 @@ export function CreateExercises() {
                   defaultLanguage="java"
                   value={exercice.testUnitary ?? ""}
                   options={{
+                    readOnly: true,
                     minimap: { enabled: false },
                     fontSize: 13,
                   }}

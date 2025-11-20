@@ -8,7 +8,7 @@ import type { Professor } from "../types/Professor";
 export function ExerciceList({
   professorId,
   difficulty,
-  mode = "student" // 👈 par défaut
+  mode = "student"
 }: {
   professorId?: number;
   difficulty?: string;

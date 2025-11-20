@@ -1,7 +1,7 @@
 import type { Student } from "../types/Student";
 
 
-export const API_URL = `${import.meta.env.VITE_API_URL}/students`;
+export const API_URL = `${import.meta.env.VITE_API_URL || ""}/students`;
 
 export async function getStudents(): Promise<Student[]> {
   const res = await fetch(`${API_URL}`);

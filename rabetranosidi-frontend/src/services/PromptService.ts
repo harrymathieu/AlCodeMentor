@@ -1,7 +1,7 @@
 import type { Exercice } from "../types/Exercice";
 import type { Prompt } from "../types/Prompt";
 
-export const API_URL = `${import.meta.env.VITE_API_URL}/prompts`;
+export const API_URL = `${import.meta.env.VITE_API_URL || ""}/prompts`;
 
 export async function addPrompt(text: string, professorid?: number): Promise<Prompt> {
   const res = await fetch(API_URL, {

@@ -1,6 +1,6 @@
 import type { Submission } from "../types/Submission";
 
-export const API_URL = `${import.meta.env.VITE_API_URL}/submissions`;
+export const API_URL = `${import.meta.env.VITE_API_URL || ""}/submissions`;
 
 export async function submitCode(studentId: number, exerciseId: number, code: string) {
   const response = await fetch(API_URL, {

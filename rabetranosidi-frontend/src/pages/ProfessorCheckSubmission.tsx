@@ -1,5 +1,5 @@
 import { Editor } from "@monaco-editor/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { Button, TextField } from "@react-ui-org/react-ui";
 import { addFeedbackToSubmission } from "../services/SubmissionService";
@@ -47,7 +47,7 @@ export function ProfessorCheckSubmission() {
             <TextField
               placeholder="Ajouter votre feedback ici"
               value={feedback}
-              onChange={(e: HTMLTextAreaElement) => setFeedback((e.target as HTMLTextAreaElement).value)}
+              onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setFeedback(e.target.value)}
               multiline
               rows={4}
               style={{ width: "100%" }}

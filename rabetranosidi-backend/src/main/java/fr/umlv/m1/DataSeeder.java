@@ -30,20 +30,20 @@ public class DataSeeder {
     @Transactional
     void onStart(@Observes StartupEvent ev) {
 
-        // ====== Ajout Professeurs ======
+        // Ajout Professeurs
         if (professorRepo.count() == 0) {
             professorRepo.persist(new Professor("Forax", "Rémi"));
             professorRepo.persist(new Professor("RABETRANO", "Mathieu"));
             professorRepo.persist(new Professor("SIDI", "Mouayad"));
         }
 
-        // ====== Ajout Étudiants ======
+        // Ajout Étudiants
         if (studentRepo.count() == 0) {
             studentRepo.persist(new Student("Doe", "John"));
             studentRepo.persist(new Student("Dupont", "Alice"));
         }
 
-        // ====== Ajout Exercices ======
+        // Ajout Exercices
         var prof = professorRepo.find("lastname", "Rémi").firstResult();
         if (prof == null) prof = professorRepo.findById(1L);
 
@@ -109,7 +109,7 @@ public class DataSeeder {
 
 
         if(submissionRepository.count() == 0){
-            // ====== Simulation de soumissions ======
+            // Simulation de soumissions
             simulateSubmissionsForStudent(1L);
         }
 
@@ -141,7 +141,7 @@ public class DataSeeder {
             boolean success = random.nextBoolean();
 
             String submittedCode = success
-                    ? exo.getSolutionExample() // soumission correcte
+                    ? exo.getSolutionExample()
                     : exo.getSkeletonCode().replace("// TODO", "// tentative échouée"); // version "ratée"
 
             var submission = new Submission();
@@ -150,7 +150,7 @@ public class DataSeeder {
             submission.setCodeSubmit(submittedCode);
             submissionRepository.persist(submission);
 
-            System.out.println("✅ Soumission ajoutée pour l'étudiant " + student.getLastname() +
+            System.out.println("Soumission ajoutée pour l'étudiant " + student.getLastname() +
                     " sur l'exo '" + exo.getTitle() + "' (" + (success ? "succès" : "échec") + ")");
         }
     }

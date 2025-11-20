@@ -11,6 +11,5 @@ public record CreateExerciseDTO(String title, String statement, String difficult
         Objects.requireNonNull(skeletonCode, "skeletonCode must not be null");
         Objects.requireNonNull(solutionExample, "solutionExample must not be null");
         Objects.requireNonNull(testUnitary, "testUnitary must not be null");
-        // pas besoin de vérifier professorId (type primitif long)
     }
 }

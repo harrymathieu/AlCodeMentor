@@ -31,7 +31,6 @@ export function SubmissionList(
         <div>
         <Table
             columns={[
-              { label: "ID", name: "id" },
             { label: "Titre de l'exercice", name: "exercise", format: (ex: any) => ex?.title ?? "-" },
             { label: "Statut", name: "status" },
             { label: "Note", name: "grade" },

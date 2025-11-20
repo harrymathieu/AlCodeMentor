@@ -10,7 +10,7 @@ import { getProfessor } from "../services/professorService";
 
 export function ProfessorPage() {
   const navigate = useNavigate();
-  const [active, setActive] = useState<"dashboard" | "exercises" | "create" | "submissions" | "students" | "analytics" | "settings">("dashboard");
+  const [active, setActive] = useState<"exercises" | "create" | "submissions" | "students">("exercises");
   const [showStudents, setShowStudents] = useState(false);
   const [queryStudents, setQueryStudents] = useState("");
   const [levelStudents, setLevelStudents] = useState<string | undefined>(undefined);
@@ -37,26 +37,13 @@ export function ProfessorPage() {
       <h1>Bienvenue dans l'espace professeur</h1>
 
       <Tabs>
-        <TabsItem label="Dashboard" onClick={() => setActive("dashboard")} />
         <TabsItem label="Mes exercices" onClick={() => setActive("exercises")} />
         <TabsItem label="Créer" onClick={() => setActive("create")} />
         <TabsItem label="Soumissions" onClick={() => setActive("submissions")} />
         <TabsItem label="Étudiants" onClick={() => setActive("students")} />
-        <TabsItem label="Analytique" onClick={() => setActive("analytics")} />
-        <TabsItem label="Paramètres" onClick={() => setActive("settings")} />
       </Tabs>
 
       <div style={{ marginTop: 16 }}>
-        {active === "dashboard" && (
-          <div>
-            {/* résumé rapide : cartes statistiques, tâches en attente */}
-            <div style={{ display: "flex", gap: 12 }}>
-              <div style={{ padding: 12, border: "1px solid #eee", borderRadius: 8 }}>Exercices publiés: <strong>12</strong></div>
-              <div style={{ padding: 12, border: "1px solid #eee", borderRadius: 8 }}>Soumissions à corriger: <strong>5</strong></div>
-              <div style={{ padding: 12, border: "1px solid #eee", borderRadius: 8 }}>Taux moyen: <strong>78%</strong></div>
-            </div>
-          </div>
-        )}
 
         {active === "exercises" && (
           <div>
@@ -75,7 +62,6 @@ export function ProfessorPage() {
                     level={difficulty}
                     setLevel={setDifficulty}
                   />
-                  {/* Liste filtrée */}
                   <ExerciceList
                     professorId={professor?.id}
                     difficulty={difficulty}
@@ -99,7 +85,6 @@ export function ProfessorPage() {
         {active === "submissions" && (
           <div>
             <h2>Soumissions</h2>
-            {/* TODO: SubmissionReview component pour exécuter tests et laisser feedback */}
             <p>Files des soumissions récentes — possibilité d'ouvrir une soumission pour corriger.</p>
           </div>
         )}
@@ -114,8 +99,6 @@ export function ProfessorPage() {
                 label={showStudents ? "Masquer la liste" : "Afficher les étudiants"}
                 onClick={() => setShowStudents(s => !s)}
               />
-              <Button color="light" label="Créer un étudiant" onClick={() => {/* TODO: ouvrir formulaire */}} />
-              <Button color="light" label="Importer CSV" onClick={() => {/* TODO: importer */}} />
             </div>
 
             {showStudents && (
@@ -129,27 +112,13 @@ export function ProfessorPage() {
                 />
 
                 <div style={{ marginTop: 12 }}>
-                  <StudentList filter={{ query: queryStudents, level: levelStudents }} />
+                  <StudentList />
                 </div>
               </>
             )}
           </div>
         )}
-
-        {active === "analytics" && (
-          <div>
-            <h2>Analytique</h2>
-            {/* TODO: graphiques, succès par exo / étudiant */}
-            <p>Courbes et tableaux de performance.</p>
-          </div>
-        )}
-
-        {active === "settings" && (
-          <div>
-            <h2>Paramètres</h2>
-            <p>Préférences du prof, configuration LLM, webhooks, etc.</p>
-          </div>
-        )}
+        
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { TextArea, Button, Text } from "@react-ui-org/react-ui";
 import { useState } from "react";
-import { addPrompt, getExercisePrompts, regenerate } from "../services/PromptService";
+import { addPrompt, regenerate } from "../services/PromptService";
 import { useNavigate, useParams } from "react-router-dom";
 import { Editor } from "@monaco-editor/react";
 import type { Exercice } from "../types/Exercice";
@@ -17,7 +17,7 @@ export function CreateExercises() {
   const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
   const navigator = useNavigate();
 
-  const { id } = useParams(); // id du prof dans l’URL 
+  const { id } = useParams(); 
 
   async function handleGenerate() {
     if (!prompt.trim()) return;
@@ -96,7 +96,7 @@ export function CreateExercises() {
             label="Décrivez l’exercice à générer"
             value={prompt}
             rows={10}
-            onChange={(e) => setPrompt((e.target as HTMLTextAreaElement).value)}
+            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setPrompt(e.target.value)}
           />
 
           <div className="ce-status-row">

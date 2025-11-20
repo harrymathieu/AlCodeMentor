@@ -1,4 +1,3 @@
-// src/pages/HomePage.tsx
 import { useEffect, useState } from "react";
 import { addStudent } from "../services/studentService";
 import { addProfessor } from "../services/professorService";
@@ -16,7 +15,6 @@ export function HomePage() {
   const [noneSelected, setNS] = useState(false);
   const navigate = useNavigate();
 
-  // active noneSelected quand les deux champs sont non vides
   useEffect(() => {
     setNS(firstname.trim() !== "" && lastname.trim() !== "");
   }, [firstname, lastname]);
@@ -25,12 +23,12 @@ export function HomePage() {
     if (!noneSelected) return;
     if (role === "student") {
       const newStudent: Omit<Student, "id"> = { firstname, lastname };
-      const created = await addStudent(newStudent); // doit renvoyer l'objet créé avec id
+      const created = await addStudent(newStudent); 
       localStorage.setItem("studentId", created.id.toString());
       navigate(`/students/${created.id}`);
     } else {
       const newProf: Omit<Professor, "id"> = { firstname, lastname };
-      const created = await addProfessor(newProf); // doit renvoyer l'objet créé avec id
+      const created = await addProfessor(newProf); 
       localStorage.setItem("professorId", created.id.toString());
       navigate(`/professors/${created.id}`);
     }
@@ -46,7 +44,7 @@ export function HomePage() {
       <SelectField
         label = "Rôle"
         value = {role}
-        onChange = {(e) => setRole(e.target.value as "student" | "professor")}
+        onChange = {(e: React.ChangeEvent<HTMLSelectElement>) => setRole(e.target.value as "student" | "professor")}
         options= {[
           {label: "Étudiant", value: "student"},
           {label: "Professeur", value: "professor"}
@@ -56,13 +54,13 @@ export function HomePage() {
       <TextField
         placeholder="Prénom"
         value={firstname}
-        onChange={e => setFirstname((e.target as HTMLInputElement).value)}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setFirstname(e.target.value)}
         required
       />
       <TextField
         placeholder="Nom"
         value={lastname}
-        onChange={e => setLastname((e.target as HTMLInputElement).value)}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setLastname(e.target.value)}
         required
       />
 

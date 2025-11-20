@@ -18,13 +18,13 @@ export function StudentToolbar({
       <TextField
         placeholder="Rechercher par nom ou prénom..."
         value={query}
-        onChange={e => setQuery((e.target as HTMLInputElement).value)}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setQuery(e.target.value)}
         style={{ minWidth: 320 }}
       />
       <SelectField
         placeholder="Niveau"
         value={level}
-        onChange={e => setLevel((e.target as HTMLSelectElement).value || undefined)}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLevel(e.target.value || undefined)}
         options={[
           { label: "Tous", value: "" },
           { label: "M1", value: "M1" },

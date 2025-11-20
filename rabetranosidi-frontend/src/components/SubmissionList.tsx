@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getSubmissionsByStudent } from "../services/SubmissionService";
 import { Table, Button } from "@react-ui-org/react-ui";
 import { useNavigate } from "react-router-dom";

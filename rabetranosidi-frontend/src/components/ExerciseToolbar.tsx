@@ -1,4 +1,4 @@
-import {SelectField, Button } from "@react-ui-org/react-ui";
+import {SelectField} from "@react-ui-org/react-ui";
 import { getProfessors } from "../services/professorService";
 import type { Professor } from "../types/Professor";
 import { useEffect, useState } from "react";
@@ -26,15 +26,14 @@ export function ExerciseToolbar({
         })();
     }, []);
 
-   //const filterexo = {professorid: professor?.id, level: level};
 
   return (
     <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 16, marginBottom: 12 }}>
         <SelectField
             placeholder="Professeur"
             value={professor}
-            onChange={(e) => {
-            const selectedId = Number((e.target as HTMLSelectElement).value);
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+            const selectedId = Number(e.target.value);
             const selectedProf = profOptions.find(p => p.value === selectedId);
             if (selectedProf) {
                 setProfessor({ id: selectedId, firstname: selectedProf.label.split(" ")[0], lastname: selectedProf.label.split(" ")[1] } as Professor);
@@ -46,7 +45,7 @@ export function ExerciseToolbar({
         <SelectField
             placeholder="Niveau"
             value={level}
-            onChange={e => setLevel((e.target as HTMLSelectElement).value || undefined)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLevel(e.target.value || undefined)}
             options={[
                 { label: "L1", value: "L1" },
                 { label: "L2", value: "L2" },

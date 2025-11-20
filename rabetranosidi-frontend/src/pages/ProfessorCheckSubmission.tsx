@@ -47,7 +47,7 @@ export function ProfessorCheckSubmission() {
             <TextField
               placeholder="Ajouter votre feedback ici"
               value={feedback}
-              onChange={e => setFeedback((e.target as HTMLInputElement).value)}
+              onChange={(e: HTMLTextAreaElement) => setFeedback((e.target as HTMLTextAreaElement).value)}
               multiline
               rows={4}
               style={{ width: "100%" }}

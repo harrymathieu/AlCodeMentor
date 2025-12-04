@@ -10,6 +10,7 @@ public class HelloRessource {
   @GET
   @Produces(MediaType.TEXT_PLAIN)
   public String hello() {
-    return "Bonjour depuis Quarkus";
+      //juste un test
+      return "Bonjour depuis Quarkus";
   }
 }

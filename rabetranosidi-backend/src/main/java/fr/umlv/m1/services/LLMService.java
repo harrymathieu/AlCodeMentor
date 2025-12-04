@@ -8,7 +8,7 @@ import io.quarkus.logging.Log;
 @ApplicationScoped
 public class LLMService {
 
-    private final ChatModel chatModel;
+    private final MyLocalLLama chatModel;
 
     public LLMService() {
         this.chatModel = new MyLocalLLama();   // utilisation locale
@@ -37,4 +37,16 @@ public class LLMService {
         }
         return t;
     }
+    // MODIFICATION 2 : Ajout de la méthode qui appelle la correction
+    public String refineExerciseJSON(String consigneInitiale, String ancienJSON, String feedback) {
+        Log.infof("LLM Correction demandée : %s", feedback);
+
+        // Appel de la méthode spécifique ajoutée dans MyLocalLLama
+        String resp = chatModel.chatWithFeedback(consigneInitiale, ancienJSON, feedback);
+
+        Log.infof("LLM (corrigé): %s", preview(resp));
+        return stripCodeFences(resp == null ? "" : resp.trim());
+    }
+
+
 }

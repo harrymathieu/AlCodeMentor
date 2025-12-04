@@ -204,6 +204,43 @@ public class PromptService {
         return prompt;
     }
 
+    /**
+     * NOUVELLE MÉTHODE : Applique une correction manuelle
+     */
+    public Prompt requestCorrection(long promptId, String feedbackInstruction) {
+        // 1. Récupération de l'existant
+        Prompt prompt = Prompt.findById(promptId);
+        if (prompt == null) {
+            throw new NotFoundException("Prompt introuvable");
+        }
+
+        String originalUserPrompt = prompt.getTextPrompt();
+        String previousBadJson = prompt.getResponseLLM();
+
+        final int maxAttempts = 3;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+
+            // 2. Appel au LLM avec l'historique complet
+            String newRawJson = llm.refineExerciseJSON(
+                    originalUserPrompt,
+                    previousBadJson,
+                    feedbackInstruction
+            );
+
+            // 3. Mise à jour de l'exercice (réutilisation de ta méthode updatePromptAndExercise)
+            Prompt result = updatePromptAndExercise(promptId, originalUserPrompt, newRawJson);
+
+            if (result != null) {
+                Log.info("Exercice corrigé avec succès.");
+                return result;
+            }
+            Log.warn("Echec parsing correction, nouvelle tentative...");
+        }
+
+        throw new WebApplicationException("Impossible de corriger (JSON invalide du LLM).", 502);
+    }
+
 
 
 }

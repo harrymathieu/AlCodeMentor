@@ -47,4 +47,18 @@ public class PromptResource {
     public Prompt regenerate(@PathParam("id") long id, PromptRegenerateRequest newPrompt) {
         return service.regenerate(id, newPrompt.textPrompt());
     }
+
+    @POST
+    @Path("/{id}/correction")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Prompt requestCorrection(@PathParam("id") Long id, CorrectionRequest request) {
+        // Vérification de sécurité simple
+        if (request == null || request.instruction() == null || request.instruction().isBlank()) {
+            throw new BadRequestException("L'instruction est vide");
+        }
+
+        // Appel au service
+        return service.requestCorrection(id, request.instruction());
+    }
 }

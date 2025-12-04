@@ -6,20 +6,7 @@ import de.kherud.llama.*;
 public class MyLocalLLama implements ChatModel {
 
     private final LlamaModel model;
-
-    public MyLocalLLama() {
-        LlamaModel.setLogger(null, (level, message) -> {});
-        ModelParameters params = new ModelParameters()
-                .setModel("llama-runtime/models/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf")
-                .setGpuLayers(0);
-
-        this.model = new LlamaModel(params);
-    }
-
-    @Override
-    public String chat(String userPrompt) {
-
-        String systemPrompt = """
+    private static final String systemPrompt = """
             Tu es un modèle spécialisé en génération de code Java 23.
             Tu dois produire **uniquement** un objet JSON strictement valide, sans aucun texte en dehors du JSON.
             
@@ -58,7 +45,7 @@ public class MyLocalLLama implements ChatModel {
                - Entièrement fonctionnel.
             
             6. **"testUnitary"**
-               - Doit contenir du **JUnit 5 valide** :
+               - Doit contenir du **JUnit 5 valide** et  les import nécéssaire:
                  - import org.junit.jupiter.api.*;
                  - Tests utilisant assertEquals, assertThrows, etc.
                  - Structure correcte : une classe publique + méthodes annotées @Test.
@@ -71,7 +58,24 @@ public class MyLocalLLama implements ChatModel {
             
             Génère maintenant l’objet JSON correspondant à l’instruction utilisateur suivante :
             """;
+    public MyLocalLLama() {
+        LlamaModel.setLogger(null, (level, message) -> {});
+        ModelParameters params = new ModelParameters()
+                .setModel("llama-runtime/models/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf")
+                .setGpuLayers(0);
 
+        this.model = new LlamaModel(params);
+    }
+    private String generate(String fullPrompt) {
+        InferenceParameters infer = new InferenceParameters(fullPrompt)
+                .setTemperature(0.2f)
+                .setTopK(40)
+                .setStopStrings("<|im_end|>");
+        return model.complete(infer);
+    }
+
+    @Override
+    public String chat(String userPrompt) {
         String prompt = """
             <|im_start|>system
             %s
@@ -82,14 +86,29 @@ public class MyLocalLLama implements ChatModel {
             <|im_start|>assistant
             """.formatted(systemPrompt, userPrompt);
 
+        return generate(prompt);
+    }
 
-        InferenceParameters infer = new InferenceParameters(prompt)
-                .setTemperature(0.2f)
-                .setTopK(40)
+    // --- NOUVELLE MÉTHODE ---
+    // Elle reconstruit l'historique : Consigne -> Mauvaise Réponse -> Ta Critique -> ...
+    public String chatWithFeedback(String originalPrompt, String previousResponse, String userFeedback) {
+        String prompt = """
+            <|im_start|>system
+            %s
+            <|im_end|>
+            <|im_start|>user
+            %s
+            <|im_end|>
+            <|im_start|>assistant
+            %s
+            <|im_end|>
+            <|im_start|>user
+            Correction nécessaire sur le JSON précédent : %s.
+            Renvoie le JSON complet corrigé.
+            <|im_end|>
+            <|im_start|>assistant
+            """.formatted(systemPrompt, originalPrompt, previousResponse, userFeedback);
 
-                .setStopStrings("<|im_end|>");
-
-
-        return model.complete(infer);
+        return generate(prompt);
     }
 }

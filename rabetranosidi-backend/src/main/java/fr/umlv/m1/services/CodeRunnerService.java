@@ -1,0 +1,147 @@
+package fr.umlv.m1.services;
+
+import fr.umlv.m1.dto.ExecutionResult;
+import jakarta.enterprise.context.ApplicationScoped;
+import org.junit.platform.launcher.*;
+import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
+import org.junit.platform.launcher.core.LauncherFactory;
+import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
+
+import javax.tools.*;
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
+
+@ApplicationScoped
+public class CodeRunnerService {
+
+    /**
+     * Compile et exécute la solution contre les tests.
+     * @param solutionCode Le code de la classe (ex: Calculator)
+     * @param testCode Le code du test (ex: CalculatorTest)
+     * @return Le résultat de l'exécution
+     */
+    public ExecutionResult compileAndTest(String solutionCode, String testCode) {
+        Path tempDir = null;
+        try {
+            // 1. Création d'un dossier temporaire unique pour cette exécution
+            tempDir = Files.createTempDirectory("java-runner-");
+
+            // 2. Extraction des noms de classes (Hypothèse: le code est bien formé)
+            String solutionClassName = extractClassName(solutionCode);
+            String testClassName = extractClassName(testCode);
+
+            if (solutionClassName == null || testClassName == null) {
+                return new ExecutionResult(false, "Impossible de trouver le nom de la classe public class X {...", false, List.of());
+            }
+
+            // 3. Écriture des fichiers .java sur le disque
+            // IMPORTANT : On retire les packages pour simplifier la compilation dynamique
+            writeJavaFile(tempDir, solutionClassName, removePackage(solutionCode));
+            writeJavaFile(tempDir, testClassName, removePackage(testCode));
+
+            // 4. Compilation
+            String compilationErrors = compile(tempDir);
+            if (!compilationErrors.isEmpty()) {
+                return new ExecutionResult(false, compilationErrors, false, List.of());
+            }
+
+            // 5. Exécution des Tests JUnit
+            return runJUnitTests(tempDir, testClassName);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ExecutionResult(false, "Erreur interne: " + e.getMessage(), false, List.of());
+        } finally {
+            // Nettoyage (optionnel mais recommandé)
+            // deleteDirectory(tempDir); 
+        }
+    }
+
+    private String compile(Path tempDir) throws IOException {
+        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+        DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
+        StandardJavaFileManager fileManager = compiler.getStandardFileManager(diagnostics, null, null);
+
+        // On récupère tous les fichiers .java du dossier temporaire
+        File[] javaFiles = tempDir.toFile().listFiles((d, name) -> name.endsWith(".java"));
+        Iterable<? extends JavaFileObject> compilationUnits = fileManager.getJavaFileObjectsFromFiles(Arrays.asList(javaFiles));
+
+        // CONSTRUCTION DU CLASSPATH
+        // C'est l'étape critique : le compilateur doit connaître JUnit et tes libs actuelles
+        String classpath = System.getProperty("java.class.path");
+        List<String> options = Arrays.asList("-classpath", classpath, "-d", tempDir.toString());
+
+        JavaCompiler.CompilationTask task = compiler.getTask(
+                null, fileManager, diagnostics, options, null, compilationUnits);
+
+        boolean success = task.call();
+        fileManager.close();
+
+        if (success) {
+            return "";
+        } else {
+            // On formate les erreurs pour qu'elles soient lisibles
+            return diagnostics.getDiagnostics().stream()
+                    .map(d -> "Line " + d.getLineNumber() + ": " + d.getMessage(Locale.ENGLISH))
+                    .collect(Collectors.joining("\n"));
+        }
+    }
+
+    private ExecutionResult runJUnitTests(Path tempDir, String testClassName) throws Exception {
+        // Création d'un ClassLoader qui pointe vers notre dossier temporaire + le classpath actuel
+        URL[] urls = { tempDir.toUri().toURL() };
+        try (URLClassLoader classLoader = new URLClassLoader(urls, Thread.currentThread().getContextClassLoader())) {
+            
+            // Chargement de la classe de Test compilée
+            Class<?> loadedTestClass = classLoader.loadClass(testClassName);
+
+            // Configuration du lanceur JUnit
+            LauncherDiscoveryRequest request = LauncherDiscoveryRequestBuilder.request()
+                    .selectors(selectClass(loadedTestClass))
+                    .build();
+
+            Launcher launcher = LauncherFactory.create();
+            SummaryGeneratingListener listener = new SummaryGeneratingListener();
+            launcher.registerTestExecutionListeners(listener);
+
+            // Lancement !
+            launcher.execute(request);
+
+            // Analyse des résultats
+            var summary = listener.getSummary();
+            boolean passed = summary.getTestsFailedCount() == 0 && summary.getTestsFoundCount() > 0;
+            
+            List<String> failures = summary.getFailures().stream()
+                    .map(f -> f.getTestIdentifier().getDisplayName() + ": " + f.getException().getMessage())
+                    .collect(Collectors.toList());
+
+            return new ExecutionResult(true, "Compilation OK", passed, failures);
+        }
+    }
+
+    // --- Utilitaires ---
+
+    private void writeJavaFile(Path dir, String className, String code) throws IOException {
+        Files.writeString(dir.resolve(className + ".java"), code);
+    }
+
+    private String extractClassName(String code) {
+        // Regex simple pour trouver "class MaClasse"
+        var matcher = java.util.regex.Pattern.compile("(class|interface|record)\\s+(\\w+)").matcher(code);
+        return matcher.find() ? matcher.group(2) : null;
+    }
+
+    private String removePackage(String code) {
+        // On retire la ligne "package xyz;" car on compile à la racine du dossier temp
+        return code.replaceAll("package\\s+.*;", "");
+    }
+}

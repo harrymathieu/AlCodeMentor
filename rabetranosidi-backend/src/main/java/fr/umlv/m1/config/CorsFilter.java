@@ -1,4 +1,4 @@
-package fr.umlv.m1;
+package fr.umlv.m1.config;
 // Définit le package de ton projet, ici dans le dossier config
 
 import jakarta.ws.rs.container.ContainerRequestContext;

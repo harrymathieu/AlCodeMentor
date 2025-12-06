@@ -1,6 +1,6 @@
 import { TextArea, Button, Text } from "@react-ui-org/react-ui";
 import { useState } from "react";
-import { addPrompt, regenerate } from "../services/PromptService";
+import { addPrompt, checkExercise, regenerate } from "../services/PromptService";
 import { useNavigate, useParams } from "react-router-dom";
 import { Editor } from "@monaco-editor/react";
 import type { Exercice } from "../types/Exercice";
@@ -27,13 +27,23 @@ export function CreateExercises() {
 
     try {
       const p = await addPrompt(prompt, id ? parseInt(id) : undefined);
+
       if (!p.exercise) {
       throw new Error("Le modèle a répondu sans générer d'exercice.");
-    }
+      }
 
-    setInitialPrompt(p);
-    setExercice(p.exercise);
-    setGenerated(true);
+      /* const feedback = await checkExercise(p.id);
+      var testFailures = feedback.testsFailures;
+      console.log("Test failed : " + testFailures);
+      console.log(feedback.compilationOutput);
+      if(!feedback.compiled){
+        throw new Error("Don't compiled");
+      } */
+
+      setInitialPrompt(p);
+      setExercice(p.exercise);
+      setGenerated(true);
+
     } catch (e) {
       console.error(e);
       setError("Erreur pendant la génération de l'exercice 😥");

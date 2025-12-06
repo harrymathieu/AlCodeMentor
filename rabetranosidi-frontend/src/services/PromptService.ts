@@ -1,3 +1,4 @@
+import type { ExecutionResult } from "../types/ExecutionResult";
 import type { Exercice } from "../types/Exercice";
 import type { Prompt } from "../types/Prompt";
 
@@ -24,6 +25,27 @@ export async function regenerate(id: number, newTextPrompt: string): Promise<Pro
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ textPrompt: newTextPrompt })
+  });
+  if (!res.ok) throw new Error("Erreur lors de la régénération du prompt");
+  return res.json();
+}
+
+export async function checkExercise(id: number):Promise<ExecutionResult> {
+  const res = await fetch(`${API_URL}/${id}/check`,{
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  }
+  );
+  if(!res.ok) throw new Error("Erreur sur la compilation des exercices générés");
+  return res.json();
+}
+
+
+export async function requestCorrection(id: number, feedbackInstruction: string) : Promise<Prompt> {
+  const res = await fetch(`${API_URL}/${id}/correction`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ feedbackInst: feedbackInstruction })
   });
   if (!res.ok) throw new Error("Erreur lors de la régénération du prompt");
   return res.json();

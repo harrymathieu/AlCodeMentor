@@ -23,6 +23,8 @@ import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass
 @ApplicationScoped
 public class CodeRunnerService {
 
+
+
     /**
      * Compile et exécute la solution contre les tests.
      * @param solutionCode Le code de la classe (ex: Calculator)
@@ -62,7 +64,24 @@ public class CodeRunnerService {
             return new ExecutionResult(false, "Erreur interne: " + e.getMessage(), false, List.of());
         } finally {
             // Nettoyage (optionnel mais recommandé)
-            // deleteDirectory(tempDir); 
+            deleteDirectory(tempDir);
+        }
+    }
+
+    // À ajouter dans CodeRunnerService.java
+
+
+    private void deleteDirectory(Path path) {
+        try {
+            if (Files.exists(path)) {
+                try (var walk = Files.walk(path)) {
+                    walk.sorted(Comparator.reverseOrder()) // On supprime d'abord les fichiers, puis le dossier
+                            .map(Path::toFile)
+                            .forEach(File::delete);
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Impossible de supprimer le dossier temporaire : " + e.getMessage());
         }
     }
 

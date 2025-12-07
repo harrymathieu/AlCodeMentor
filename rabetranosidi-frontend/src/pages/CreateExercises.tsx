@@ -1,12 +1,15 @@
 import { TextArea, Button, Text } from "@react-ui-org/react-ui";
 import { useState } from "react";
-import { addPrompt, checkExercise, regenerate } from "../services/PromptService";
+import { addPrompt, checkExercise, regenerate, requestCorrection } from "../services/PromptService";
 import { useNavigate, useParams } from "react-router-dom";
 import { Editor } from "@monaco-editor/react";
 import type { Exercice } from "../types/Exercice";
 import "../CSS/CreateExercises.css";
 import type { Prompt } from "../types/Prompt";
 import { validate } from "../services/ExerciseService";
+import type { ExecutionResult } from "../types/ExecutionResult";
+
+
 
 export function CreateExercises() {
   const [prompt, setPrompt] = useState("");
@@ -16,6 +19,8 @@ export function CreateExercises() {
   const [generated, setGenerated] = useState(false);
   const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
   const navigator = useNavigate();
+
+  const [checkResult, setCheckResult] = useState<ExecutionResult | null>(null);
 
   const { id } = useParams(); 
 
@@ -32,7 +37,7 @@ export function CreateExercises() {
       throw new Error("Le modèle a répondu sans générer d'exercice.");
       }
 
-      /* const feedback = await checkExercise(p.id);
+      /*feedback : ExecutionResult = await checkExercise(p.id);
       var testFailures = feedback.testsFailures;
       console.log("Test failed : " + testFailures);
       console.log(feedback.compilationOutput);
@@ -44,6 +49,14 @@ export function CreateExercises() {
       setExercice(p.exercise);
       setGenerated(true);
 
+      const feedback = await checkExercise(p.exercise.id); 
+      
+      // 3. On stocke le résultat (Bon ou Mauvais) dans le state
+      setCheckResult(feedback);
+
+      // On ne throw PLUS d'erreur ici. 
+      // Si feedback.compiled est false, l'UI l'affichera en rouge.
+
     } catch (e) {
       console.error(e);
       setError("Erreur pendant la génération de l'exercice 😥");
@@ -51,6 +64,42 @@ export function CreateExercises() {
       setLoading(false);
     }
   }
+
+
+async function handleAutoCorrection() {
+    if (!checkResult || !initialPrompt || !exercice) return;
+    
+    setLoading(true);
+    
+    // On construit le message d'erreur pour le LLM
+    let feedbackForLLM = "";
+    if (!checkResult.compiled) {
+        feedbackForLLM = `Le code ne compile pas. Erreurs :\n${checkResult.compilationOutput}`;
+    } else if (!checkResult.testsPassed) {
+        feedbackForLLM = `Le code compile mais les tests échouent :\n${checkResult.testsFailures.join("\n")}`;
+    }
+
+    try {
+        // On appelle le endpoint de correction (sur l'ID du Prompt cette fois)
+        const correctedPrompt = await requestCorrection(initialPrompt.id, feedbackForLLM);
+        
+        if (!correctedPrompt.exercise) throw new Error("Correction vide");
+
+        // Mise à jour de l'affichage avec le nouveau code
+        setInitialPrompt(correctedPrompt);
+        setExercice(correctedPrompt.exercise);
+        
+        // On relance une vérification automatique sur le nouveau code
+        const newFeedback = await checkExercise(correctedPrompt.exercise.id);
+        setCheckResult(newFeedback);
+        
+    } catch (e) {
+        console.error(e);
+        setError("L'auto-correction a échoué.");
+    } finally {
+        setLoading(false);
+    }
+}
 
   async function regenerateExercise() {
   if (!prompt.trim() || !initialPrompt) return;
@@ -240,6 +289,57 @@ export function CreateExercises() {
                   }}
                 />
               </div>
+
+              {/* --- Bloc de Feedback Technique --- */}
+              {checkResult && (
+                <div className={`ce-feedback-box ${checkResult.compiled && checkResult.testsPassed ? 'success' : 'failure'}`} 
+                    style={{ 
+                      padding: '15px', 
+                      marginTop: '20px', 
+                      borderRadius: '8px', 
+                      backgroundColor: checkResult.compiled && checkResult.testsPassed ? '#dcfce7' : '#fee2e2',
+                      border: `1px solid ${checkResult.compiled && checkResult.testsPassed ? '#86efac' : '#fca5a5'}`
+                    }}>
+                  
+                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: 'bold', color: checkResult.compiled && checkResult.testsPassed ? '#166534' : '#991b1b' }}>
+                    {checkResult.compiled && checkResult.testsPassed 
+                      ? "✅ Code Valide et Testé" 
+                      : "⚠️ Problème Détecté"}
+                  </h3>
+
+                  {/* Cas : Erreur de Compilation */}
+                  {!checkResult.compiled && (
+                    <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
+                      <strong>Le code ne compile pas :</strong>
+                      <pre style={{ whiteSpace: 'pre-wrap', marginTop: '5px' }}>{checkResult.compilationOutput}</pre>
+                    </div>
+                  )}
+
+                  {/* Cas : Compilation OK mais Tests KO */}
+                  {checkResult.compiled && !checkResult.testsPassed && (
+                    <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
+                      <strong>Les tests ont échoué :</strong>
+                      <ul style={{ paddingLeft: '20px', marginTop: '5px' }}>
+                        {checkResult.testsFailures.map((fail, i) => (
+                          <li key={i}>{fail}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Bouton de Correction (Visible seulement si erreur) */}
+                  {(!checkResult.compiled || !checkResult.testsPassed) && (
+                    <div style={{ marginTop: '15px' }}>
+                      <Button 
+                        color="warning" 
+                        label={loading ? "Correction en cours..." : "🪄 Demander à l'IA de corriger"}
+                        disabled={loading}
+                        onClick={handleAutoCorrection}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
              
               <div className="ce-save-row">

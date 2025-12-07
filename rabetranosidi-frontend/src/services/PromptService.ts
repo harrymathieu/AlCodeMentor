@@ -43,9 +43,9 @@ export async function checkExercise(id: number):Promise<ExecutionResult> {
 
 export async function requestCorrection(id: number, feedbackInstruction: string) : Promise<Prompt> {
   const res = await fetch(`${API_URL}/${id}/correction`, {
-    method: "PATCH",
+    method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ feedbackInst: feedbackInstruction })
+    body: JSON.stringify({ instruction: feedbackInstruction })
   });
   if (!res.ok) throw new Error("Erreur lors de la régénération du prompt");
   return res.json();

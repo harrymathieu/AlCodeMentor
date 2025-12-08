@@ -112,4 +112,22 @@ public class SubmissionService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+    // Methode sauvegarder avec un statut calculé (VALIDE/ECHEC)
+    @Transactional
+    public Submission createWithStatus(Long studentId, Long exerciseId, String codeSubmit, boolean success) {
+        Student student = studentRepository.findById(studentId);
+        Exercise exercise = exerciseRepository.findById(exerciseId);
+
+        var s = new Submission();
+        s.setStudent(student);
+        s.setExercise(exercise);
+        s.setCodeSubmit(codeSubmit);
+
+        // On définit le statut selon la réussite des tests
+        s.setStatus(success ? "VALIDE" : "ECHEC");
+
+        repository.persist(s);
+        return s;
+    }
 }

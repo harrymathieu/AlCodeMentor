@@ -175,3 +175,119 @@ Dans `EtudiantResource.java` (dossier rest), nous avons :
 - Quand on lance le backend (```bash mvn quarkus:dev```) et qu’on accède à `http://localhost:8080/etudiants`, on voit la liste des étudiants créés automatiquement.
 
 - Le frontend peut maintenant récupérer et afficher cette liste sans problème de CORS.
+
+
+# Résumé complet et pas-à-pas pour tester lE flux "De la création à la soumission" directement dans Swagger.
+
+## PHASE 1 : Le Professeur (Création de l'Exercice)
+
+Avant qu'un étudiant puisse travailler, il faut un exercice.
+1. Créer un Professeur (Si tu n'en as pas)
+```bash
+   Endpoint : POST /professors (ou via ton ProfessorResource si tu l'as créé, sinon injecte une donnée en base au démarrage).
+```
+   Action : Crée un prof pour avoir un ID (ex: 1).
+
+2. Générer l'Exercice via IA
+```
+   Endpoint : POST /prompts
+
+   JSON à envoyer :
+   JSON
+
+   {
+   "textPrompt": "Génère un exercice Java demandant de créer une classe MathUtils avec une méthode carrre(int n) qui retourne le carré.",
+   "professorId": 1
+   }
+```
+   Résultat : Le backend va mettre quelques secondes. Il te renverra un objet Prompt.
+
+   👀 Important : Note l'ID de l'exercice qui a été créé (souvent visible dans le JSON de réponse sous exercise -> id, disons 5).
+
+3. (Optionnel) Corriger l'Exercice si l'IA a raté
+
+   Si l'exercice généré contient des erreurs (imports manquants, etc.) :
+```
+   Endpoint : POST /prompts/{id}/correction (où {id} est l'ID du Prompt).
+
+   JSON :
+   JSON
+
+   { "instruction": "Tu as oublié les imports JUnit, ajoute-les." }
+```
+   Résultat : L'IA régénère et met à jour l'exercice 5.
+
+🧑‍🎓 PHASE 2 : L'Étudiant (Test & Soumission)
+
+Maintenant, tu changes de casquette. Tu es l'étudiant.
+4. Créer un Étudiant
+```
+   Endpoint : POST /students
+
+   JSON :
+   JSON
+
+   { "lastname": "Dupont", "firstname": "Jean" }
+```
+   Résultat : Tu récupères l'ID de l'étudiant (ex: 100).
+
+5. Tester le code "Au brouillon" (Sandbox)
+
+   L'étudiant tape son code dans l'éditeur et clique sur "Lancer". Ça ne sauvegarde rien.
+```
+   Endpoint : POST /students/execute
+
+   JSON (Essaie un code faux d'abord) :
+   JSON
+
+      {
+      "exerciseId": 5,
+      "studentCode": "public class MathUtils { public int carre(int n) { return 0; } }"
+      }
+
+Résultat attendu :
+JSON
+
+    {
+      "compiled": true,
+      "testsPassed": false,
+      "testFailures": ["expected: <25> but was: <0>"]
+    }
+```
+6. Soumettre le code (Officiel)
+
+   L'étudiant a corrigé son code et clique sur "Soumettre".
+```
+   Endpoint : POST /students/100/submit (ID étudiant dans l'URL).
+
+   JSON (Code juste) :
+   JSON
+
+      {
+      "exerciseId": 5,
+      "studentCode": "public class MathUtils { public int carre(int n) { return n * n; } }"
+      }
+
+   Résultat attendu :
+   JSON
+
+      {
+         "compiled": true,
+         "testsPassed": true,
+         "testFailures": []
+      }
+```
+ PHASE 3 : Vérification Finale
+
+Pour être sûr que tout s'est bien passé en base de données.
+7. Vérifier la soumission
+```
+   Endpoint : GET /submissions/students/100
+
+   Résultat : Tu devrais voir une liste contenant ta soumission avec :
+
+        status: "VALIDE" (si le test a réussi).
+
+        codeSubmit: Le code que tu as envoyé.
+```
+🎉 Félicitations ! Tu as testé tout le cycle de vie de ton application : Génération IA -> Compilation -> Test Unitaire -> Sauvegarde BDD.

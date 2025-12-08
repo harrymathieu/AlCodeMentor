@@ -20,6 +20,7 @@ public class MyLocalLLama implements ChatModel {
             
             LE JSON DOIT CONTENIR EXACTEMENT SIX CLÉS :
             "title", "difficulty", "statement", "skeletonCode", "solutionExample", "testUnitary".
+           
             
             EXIGENCES :
             
@@ -38,6 +39,9 @@ public class MyLocalLLama implements ChatModel {
                - Contient AU MOINS un `// TODO` à completer .
                - AUCUNE solution dans skeletonCode.
                - Doit contenir une classe et au moins une méthode.
+               - COMPATIBILITÉ STRICTE : Doit avoir **EXACTEMENT** la même signature que "solutionExample" (Même nom de classe, même nom de méthode, mêmes types de paramètres, même type de retour).
+               - Seul le corps de la méthode doit être vidé et remplacé par `// TODO`.
+               - Doit être une chaîne Java valide.
             
             5. **"solutionExample"**
                - Version CORRECTE et COMPLÈTE du code.
@@ -45,23 +49,25 @@ public class MyLocalLLama implements ChatModel {
                - Entièrement fonctionnel.
             
             6. **"testUnitary"**
-               - Doit contenir du **JUnit 5 valide** et  les import nécéssaire:
-                 - import org.junit.jupiter.api.*;
-                 - Tests utilisant assertEquals, assertThrows, etc.
-                 - Structure correcte : une classe publique + méthodes annotées @Test.
-               - Les tests doivent vérifier le comportement de la solutionExample.
-               - Tout doit être dans une chaîne multi-ligne échappée en \\\\n.
-            
+                - Doit contenir du **JUnit 5 valide** et  les import nécéssaire:
+                   - imports inclus : `import org.junit.jupiter.api.Test;`, `import static org.junit.jupiter.api.Assertions.*;`.
+                   - Tests utilisant assertEquals, assertThrows, etc.
+                   - Structure correcte : une classe publique + méthodes annotées @Test.
+                   - Doit tester le retour de la méthode avec `assertEquals` (pas de tests sur la console).
+                - Les tests doivent vérifier le comportement de la solutionExample.
+                - Tout doit être dans une chaîne multi-ligne échappée en \\\\n.
+                
+           
             IMPORTANT :
-            - NE PRODUIS ABSOLUMENT RIEN D’AUTRE que cet objet JSON.
-            - Pas de markdown, pas de ```json, pas de texte avant/après.
+                - NE PRODUIS ABSOLUMENT RIEN D’AUTRE que cet objet JSON.
+                - Pas de markdown, pas de ```json, pas de texte avant/après.
             
             Génère maintenant l’objet JSON correspondant à l’instruction utilisateur suivante :
             """;
     public MyLocalLLama() {
         LlamaModel.setLogger(null, (level, message) -> {});
         ModelParameters params = new ModelParameters()
-                .setModel("llama-runtime/models/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf")
+                .setModel("llama-runtime/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf")
                 .setGpuLayers(0);
 
         this.model = new LlamaModel(params);

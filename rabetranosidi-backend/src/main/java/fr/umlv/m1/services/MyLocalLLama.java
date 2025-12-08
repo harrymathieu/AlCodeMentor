@@ -42,6 +42,7 @@ public class MyLocalLLama implements ChatModel {
                - COMPATIBILITÉ STRICTE : Doit avoir **EXACTEMENT** la même signature que "solutionExample" (Même nom de classe, même nom de méthode, mêmes types de paramètres, même type de retour).
                - Seul le corps de la méthode doit être vidé et remplacé par `// TODO`.
                - Doit être une chaîne Java valide.
+               - PAS DE VOID : La méthode doit retourner une valeur testable.
             
             5. **"solutionExample"**
                - Version CORRECTE et COMPLÈTE du code.
@@ -56,7 +57,10 @@ public class MyLocalLLama implements ChatModel {
                    - Doit tester le retour de la méthode avec `assertEquals` (pas de tests sur la console).
                 - Les tests doivent vérifier le comportement de la solutionExample.
                 - Tout doit être dans une chaîne multi-ligne échappée en \\\\n.
-                
+                - PAS DE MAIN : Ne teste pas 'public static void main'.
+    
+             
+           
            
             IMPORTANT :
                 - NE PRODUIS ABSOLUMENT RIEN D’AUTRE que cet objet JSON.
@@ -68,7 +72,7 @@ public class MyLocalLLama implements ChatModel {
         LlamaModel.setLogger(null, (level, message) -> {});
         ModelParameters params = new ModelParameters()
                 .setModel("llama-runtime/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf")
-                .setGpuLayers(0);
+                .setGpuLayers(20);
 
         this.model = new LlamaModel(params);
     }

@@ -1,5 +1,5 @@
 import type { Student } from "../types/Student";
-
+import type { ExecutionResult } from "../types/ExecutionResult"; // Assure-toi de l'import
 
 export const API_URL = `${import.meta.env.VITE_API_URL || ""}/students`;
 
@@ -24,5 +24,41 @@ export async function getStudent(id: number): Promise<Student> {
   if (!res.ok) throw new Error("Erreur de chargement de l'étudiant");
   return res.json();
 }
+
+
+/**
+ * SANDBOX : Lancer le code pour voir si ça marche (sans sauvegarder)
+ * POST /students/execute
+ */
+export async function executeStudentCode(exerciseId: number, code: string): Promise<ExecutionResult> {
+  const res = await fetch(`${API_URL}/execute`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      exerciseId,
+      studentCode: code
+    })
+  });
+  if (!res.ok) throw new Error("Erreur lors de l'exécution du code");
+  return res.json();
+}
+
+/**
+ * OFFICIEL : Soumettre le code et enregistrer le résultat
+ * POST /students/{studentId}/submit
+ */
+export async function submitStudentCode(studentId: number, exerciseId: number, code: string): Promise<ExecutionResult> {
+  const res = await fetch(`${API_URL}/${studentId}/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      exerciseId,
+      studentCode: code
+    })
+  });
+  if (!res.ok) throw new Error("Erreur lors de la soumission");
+  return res.json();
+}
+
 
 

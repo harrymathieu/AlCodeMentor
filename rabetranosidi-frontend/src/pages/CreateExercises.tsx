@@ -13,6 +13,8 @@ import type { ExecutionResult } from "../types/ExecutionResult";
 
 export function CreateExercises() {
   const [prompt, setPrompt] = useState("");
+  // NOUVEAU STATE : L'instruction manuelle de correction
+  const [correctionInstruction, setCorrectionInstruction] = useState("");
   const [exercice, setExercice] = useState<Exercice | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,6 +25,38 @@ export function CreateExercises() {
   const [checkResult, setCheckResult] = useState<ExecutionResult | null>(null);
 
   const { id } = useParams(); 
+
+  async function handleManualCorrection() {
+    // Vérifications de sécurité
+    if (!initialPrompt || !correctionInstruction.trim()) return;
+    
+    setLoading(true);
+    setError(null);
+
+    try {
+      // 1. Appel au backend (exactement comme le Swagger)
+      const correctedPrompt = await requestCorrection(initialPrompt.id, correctionInstruction);
+
+      if (!correctedPrompt.exercise) {
+        throw new Error("L'IA n'a pas renvoyé d'exercice corrigé.");
+      }
+
+      // 2. Mise à jour de l'affichage avec le nouveau résultat
+      setInitialPrompt(correctedPrompt);
+      setExercice(correctedPrompt.exercise);
+      setCorrectionInstruction(""); // On vide le champ après l'envoi
+
+      // 3. On relance automatiquement le "Check" (Compilation/Test) sur le nouveau code
+      const newFeedback = await checkExercise(correctedPrompt.exercise.id);
+      setCheckResult(newFeedback);
+
+    } catch (e) {
+      console.error(e);
+      setError("Erreur lors de la correction manuelle.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleGenerate() {
     if (!prompt.trim()) return;
@@ -338,6 +372,38 @@ async function handleAutoCorrection() {
                       />
                     </div>
                   )}
+
+                  {/* --- NOUVEAU BLOC : ZONE DE CORRECTION MANUELLE --- */}
+                  <div style={{ 
+                    marginTop: "20px", 
+                    padding: "15px", 
+                    backgroundColor: "#f8fafc", 
+                    borderRadius: "8px", 
+                    border: "1px solid #e2e8f0" 
+                  }}>
+                    <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#475569" }}>
+                      🔧 Demander une modification / correction à l'IA
+                    </h3>
+                    
+                    <TextArea
+                      placeholder="Ex : Remplace la boucle for par un stream, ou corrige l'erreur de compilation..."
+                      value={correctionInstruction}
+                      rows={3}
+                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCorrectionInstruction(e.target.value)}
+                      disabled={loading}
+                    />
+                    
+                    <div style={{ marginTop: "10px", display: "flex", justifyContent: "flex-end" }}>
+                      <Button
+                        color="warning"
+                        label={loading ? "Correction en cours..." : "✨ Appliquer la correction"}
+                        disabled={loading || !correctionInstruction.trim()}
+                        onClick={handleManualCorrection}
+                      />
+                    </div>
+                  </div>
+
+                  {/* --- FIN DU NOUVEAU BLOC --- */}
                 </div>
               )}
 

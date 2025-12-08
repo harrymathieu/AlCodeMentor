@@ -62,3 +62,27 @@ export async function submitStudentCode(studentId: number, exerciseId: number, c
 
 
 
+// --- AJOUTE CETTE FONCTION À LA FIN DU FICHIER ---
+
+/**
+ * TUTEUR IA : Envoie le code cassé et l'erreur au backend pour correction
+ * POST /students/fix
+ */
+export async function askAiToFixCode(exerciseId: number, code: string, errorLog: string): Promise<string> {
+  const res = await fetch(`${API_URL}/fix`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      exerciseId,
+      studentCode: code,
+      errorLog
+    })
+  });
+  
+  if (!res.ok) {
+    throw new Error("L'IA n'a pas pu corriger le code (Erreur " + res.status + ")");
+  }
+
+  // Attention : on utilise .text() ici car le backend renvoie du texte brut (le code), pas du JSON
+  return res.text(); 
+}

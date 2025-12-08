@@ -5,7 +5,7 @@ import { getExerciceById } from "../services/ExerciseService";
 import Editor from "@monaco-editor/react";
 import { Button } from "@react-ui-org/react-ui";
 import { checkIfAlreadySubmitted } from "../services/SubmissionService";
-import { executeStudentCode, submitStudentCode} from "../services/studentService"; // <-- Import ajouté
+import { executeStudentCode, submitStudentCode, askAiToFixCode } from "../services/studentService"; // <-- Import ajouté
 import type { ExecutionResult } from "../types/ExecutionResult";
 
 export function SubmitPage({}) {

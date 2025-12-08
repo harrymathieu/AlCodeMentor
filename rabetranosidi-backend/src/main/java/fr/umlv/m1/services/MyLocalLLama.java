@@ -72,7 +72,7 @@ public class MyLocalLLama implements ChatModel {
         LlamaModel.setLogger(null, (level, message) -> {});
         ModelParameters params = new ModelParameters()
                 .setModel("llama-runtime/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf")
-                .setGpuLayers(20);
+                .setGpuLayers(0);
 
         this.model = new LlamaModel(params);
     }

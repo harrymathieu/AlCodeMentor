@@ -71,7 +71,7 @@ public class ExerciseService {
         }
 
         else {
-            return this.listAll();
+            return list;
         }
         return res;
     }

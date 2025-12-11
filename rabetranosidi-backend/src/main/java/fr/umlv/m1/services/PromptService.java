@@ -70,6 +70,7 @@ public class PromptService {
 
 
 
+    @Transactional
     public Prompt add(String textPrompt, long professorId) {
         final int maxAttempts = 3;
 
@@ -96,7 +97,7 @@ public class PromptService {
     }
 
 
-    @Transactional
+
     protected Prompt persistPrompt(String textPrompt, String raw, long professorId) {
 
         Professor prof = Professor.findById(professorId);
@@ -117,6 +118,8 @@ public class PromptService {
 
             prompt.setExercise(exo);
             prompt.persist();
+
+            //Prompt.flush();
 
             return prompt;
 

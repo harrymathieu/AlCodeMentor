@@ -53,15 +53,7 @@ public class StudentResource {
     public void delete(@PathParam("id") Long id){ service.delete(id); }
 
 
-    // -----------------------------------------------------------
-    // PARTIE 2 : NOUVELLES FONCTIONNALITÉS (Execute & Submit)
-    // -----------------------------------------------------------
 
-    /**
-     * Action "LANCER LE CODE" (Sandbox).
-     * URL : POST /students/execute
-     * L'étudiant teste son code sans sauvegarder.
-     */
     @POST
     @Path("/execute")
     public Response executeCode(StudentExecutionRequest request) {
@@ -85,12 +77,7 @@ public class StudentResource {
         return Response.ok(result).build();
     }
 
-    /**
-     * Action "SOUMETTRE".
-     * URL : POST /students/{id}/submit
-     * L'étudiant {id} soumet sa solution pour l'exercice donné.
-     * Le système valide et enregistre le résultat.
-     */
+
     @POST
     @Path("/{id}/submit")
     public Response submitCode(@PathParam("id") Long studentId, StudentExecutionRequest request) {

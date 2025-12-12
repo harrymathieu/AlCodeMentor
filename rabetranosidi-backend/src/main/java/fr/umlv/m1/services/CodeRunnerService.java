@@ -75,7 +75,7 @@ public class CodeRunnerService {
         try {
             if (Files.exists(path)) {
                 try (var walk = Files.walk(path)) {
-                    walk.sorted(Comparator.reverseOrder()) // On supprime d'abord les fichiers, puis le dossier
+                    walk.sorted(Comparator.reverseOrder())
                             .map(Path::toFile)
                             .forEach(File::delete);
                 }

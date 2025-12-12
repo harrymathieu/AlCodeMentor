@@ -99,8 +99,7 @@ public class MyLocalLLama implements ChatModel {
         return generate(prompt);
     }
 
-    // --- NOUVELLE MÉTHODE ---
-    // Elle reconstruit l'historique : Consigne -> Mauvaise Réponse -> Ta Critique -> ...
+
     public String chatWithFeedback(String originalPrompt, String previousResponse, String userFeedback) {
         String prompt = """
             <|im_start|>system
@@ -118,6 +117,33 @@ public class MyLocalLLama implements ChatModel {
             <|im_end|>
             <|im_start|>assistant
             """.formatted(systemPrompt, originalPrompt, previousResponse, userFeedback);
+
+        return generate(prompt);
+    }
+
+    public String chatWithFeedback2(String ignoredOriginalPrompt, String previousResponse, String userFeedback) {
+        // ON NE MET PLUS originalPrompt DANS LE SYSTÈME
+        // Le LLM doit se concentrer uniquement sur le JSON fourni.
+
+        String prompt = """
+        <|im_start|>system
+        Tu es un assistant expert en maintenance de code (Correction JSON).
+        
+        CONSIGNE DE CORRECTION :
+        Tu vas recevoir un JSON existant et une instruction de modification.
+        1. Tu dois renvoyer un JSON partiel valide contenant UNIQUEMENT les champs modifiés.
+        2. NE TOUCHE PAS aux champs qui ne sont pas concernés par le feedback.
+        3. EXEMPLE : Si on demande d'ajouter des tests, ne renvoie QUE {"testUnitary": "..."}.
+        <|im_end|>
+        <|im_start|>user
+        JSON Actuel : 
+        %s
+        
+        Instruction de modification : 
+        %s
+        <|im_end|>
+        <|im_start|>assistant
+        """.formatted(previousResponse, userFeedback);
 
         return generate(prompt);
     }

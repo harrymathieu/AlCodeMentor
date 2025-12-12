@@ -56,10 +56,10 @@ public class PromptResource {
         }
 
         // Appel au service
-        return service.requestCorrection(id, request.instruction());
+        return service.requestCorrection2(id, request.instruction());
     }
 
-    @Inject fr.umlv.m1.services.CodeRunnerService runnerService; // N'oublie pas l'inject
+    @Inject fr.umlv.m1.services.CodeRunnerService runnerService;
 
     @POST
     @Path("/{id}/check")

@@ -4,6 +4,7 @@ package fr.umlv.m1.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
 import fr.umlv.m1.model.Student;
@@ -231,7 +232,6 @@ public class PromptService {
                     feedbackInstruction
             );
 
-            // 3. Mise à jour de l'exercice (réutilisation de ta méthode updatePromptAndExercise)
             Prompt result = updatePromptAndExercise(promptId, originalUserPrompt, newRawJson);
 
             if (result != null) {
@@ -242,6 +242,132 @@ public class PromptService {
         }
 
         throw new WebApplicationException("Impossible de corriger (JSON invalide du LLM).", 502);
+    }
+
+    // Dans PromptService.java
+
+    public Prompt requestCorrection2(long promptId, String feedbackInstruction) {
+        // 1. Récupération de l'existant
+        Prompt prompt = Prompt.findById(promptId);
+        if (prompt == null) {
+            throw new NotFoundException("Prompt introuvable");
+        }
+
+        String originalUserPrompt = prompt.getTextPrompt();
+        // On garde l'historique brut pour le contexte du LLM
+        String previousJson = prompt.getResponseLLM();
+
+        final int maxAttempts = 3;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+
+            // 2. Appel au LLM (qui ne renvoie QUE les corrections grâce à ton nouveau prompt)
+            String newPartialJson = llm.refineExerciseJSON2(
+                    null,
+                    previousJson,
+                    feedbackInstruction
+            );
+
+            // 3. FUSION (Merge) au lieu de Remplacement
+            try {
+                // Nettoyage du JSON reçu du LLM
+                String cleanPartialJson = extractJsonObject(newPartialJson);
+                JsonNode partialNode = objectMapper.readTree(cleanPartialJson);
+
+                // A. Mise à jour de l'Entité Java (Exercise) - Ça c'était déjà bon
+                Exercise exo = prompt.getExercise();
+                if (exo == null) {
+                    throw new IllegalStateException("Impossible de corriger un exercice qui n'existe pas encore.");
+                }
+                mergeExerciseFromJson(exo, partialNode); // Ta méthode qui met à jour l'entité
+
+                // B. CORRECTION DU BUG ICI : Mise à jour du JSON stocké dans le Prompt
+                // On ne fait pas setResponseLLM(cleanPartialJson), on fusionne !
+                String updatedFullJson = mergeJsonString(prompt.getResponseLLM(), cleanPartialJson);
+
+                prompt.setResponseLLM(updatedFullJson); // <-- Maintenant on sauvegarde l'état COMPLET à jour
+
+                prompt.setExercise(exo);
+
+                // Persistance
+                exo.persist();
+                prompt.persist();
+
+                // FORCE L'ÉCRITURE SQL MAINTENANT
+                //Prompt.flush();
+                //Exercise.flush();
+
+                Log.info("Exercice corrigé et fusionné avec succès.");
+                return prompt;
+
+            } catch (Exception e) {
+                Log.warnf("Echec parsing correction (tentative %d/%d) : %s", attempt, maxAttempts, e.getMessage());
+                // On boucle pour ré-essayer
+            }
+        }
+
+        throw new WebApplicationException("Impossible de corriger (JSON invalide du LLM après 3 essais).", 502);
+    }
+
+    // Dans PromptService.java
+
+    private void mergeExerciseFromJson(Exercise exo, JsonNode n) {
+        // On vérifie si le champ existe DANS LE JSON REÇU avant de mettre à jour l'objet
+
+        // Le titre
+        if (n.has("title") && !n.get("title").asText().isBlank()) {
+            exo.setTitle(n.get("title").asText());
+        }
+
+        // L'énoncé
+        if (n.has("statement") && !n.get("statement").asText().isBlank()) {
+            exo.setStatement(n.get("statement").asText());
+        }
+
+        // La difficulté
+        if (n.has("difficulty") && !n.get("difficulty").asText().isBlank()) {
+            exo.setDifficulty(n.get("difficulty").asText());
+        }
+
+        // Le code (souvent c'est ça qu'on corrige)
+        if (n.has("skeletonCode") && !n.get("skeletonCode").asText().isBlank()) {
+            exo.setSkeletonCode(n.get("skeletonCode").asText());
+        }
+
+        if (n.has("solutionExample") && !n.get("solutionExample").asText().isBlank()) {
+            exo.setSolutionExample(n.get("solutionExample").asText());
+        }
+
+        if (n.has("testUnitary") && !n.get("testUnitary").asText().isBlank()) {
+            exo.settestUnitary(n.get("testUnitary").asText());
+        }
+    }
+
+    /**
+     * Fusionne les champs de updateNode dans mainNode.
+     * Ecrase les anciennes valeurs par les nouvelles.
+     */
+    private String mergeJsonString(String originalJson, String partialUpdateJson) {
+        try {
+            // On convertit les String en Arbres JSON (JsonNode)
+            ObjectNode mainNode = (ObjectNode) objectMapper.readTree(originalJson);
+            JsonNode updateNode = objectMapper.readTree(partialUpdateJson);
+
+            // On parcourt tous les champs du JSON partiel (updateNode)
+            updateNode.fields().forEachRemaining(entry -> {
+                // On met à jour le mainNode avec la nouvelle valeur
+                // entry.getKey() = "title", entry.getValue() = "Nouveau Titre"
+                mainNode.set(entry.getKey(), entry.getValue());
+            });
+
+            // On renvoie le JSON complet fusionné sous forme de String jolie
+            return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(mainNode);
+        } catch (Exception e) {
+            Log.error("Erreur lors du merge JSON : " + e.getMessage());
+            // En cas d'erreur, on renvoie le partiel pour ne pas tout casser,
+            // ou l'original selon la stratégie préférée.
+            return partialUpdateJson;
+        }
     }
 
 

@@ -246,6 +246,7 @@ public class PromptService {
 
     // Dans PromptService.java
 
+    @Transactional
     public Prompt requestCorrection2(long promptId, String feedbackInstruction) {
         // 1. Récupération de l'existant
         Prompt prompt = Prompt.findById(promptId);
@@ -290,12 +291,12 @@ public class PromptService {
                 prompt.setExercise(exo);
 
                 // Persistance
-                exo.persist();
-                prompt.persist();
+                //exo.persist();
+                //prompt.persist();
 
                 // FORCE L'ÉCRITURE SQL MAINTENANT
-                //Prompt.flush();
-                //Exercise.flush();
+                Prompt.flush();
+                Exercise.flush();
 
                 Log.info("Exercice corrigé et fusionné avec succès.");
                 return prompt;

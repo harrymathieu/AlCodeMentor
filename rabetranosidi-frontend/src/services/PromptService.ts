@@ -50,3 +50,10 @@ export async function requestCorrection(id: number, feedbackInstruction: string)
   if (!res.ok) throw new Error("Erreur lors de la régénération du prompt");
   return res.json();
 }
+
+export async function deletePrompt(id: number): Promise<void> {
+  const res = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("Erreur lors de la suppression du prompt");
+}

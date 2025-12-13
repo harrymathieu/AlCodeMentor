@@ -1,6 +1,6 @@
 import { TextArea, Button, Text } from "@react-ui-org/react-ui";
 import { useState } from "react";
-import { addPrompt, checkExercise, regenerate, requestCorrection } from "../services/PromptService";
+import { addPrompt, checkExercise, deletePrompt, regenerate, requestCorrection } from "../services/PromptService";
 import { useNavigate, useParams } from "react-router-dom";
 import { Editor } from "@monaco-editor/react";
 import type { Exercice } from "../types/Exercice";
@@ -13,7 +13,6 @@ import type { ExecutionResult } from "../types/ExecutionResult";
 
 export function CreateExercises() {
   const [prompt, setPrompt] = useState("");
-  // NOUVEAU STATE : L'instruction manuelle de correction
   const [correctionInstruction, setCorrectionInstruction] = useState("");
   const [exercice, setExercice] = useState<Exercice | null>(null);
   const [loading, setLoading] = useState(false);
@@ -71,25 +70,13 @@ export function CreateExercises() {
       throw new Error("Le modèle a répondu sans générer d'exercice.");
       }
 
-      /*feedback : ExecutionResult = await checkExercise(p.id);
-      var testFailures = feedback.testsFailures;
-      console.log("Test failed : " + testFailures);
-      console.log(feedback.compilationOutput);
-      if(!feedback.compiled){
-        throw new Error("Don't compiled");
-      } */
-
       setInitialPrompt(p);
       setExercice(p.exercise);
       setGenerated(true);
 
       const feedback = await checkExercise(p.exercise.id); 
       
-      // 3. On stocke le résultat (Bon ou Mauvais) dans le state
       setCheckResult(feedback);
-
-      // On ne throw PLUS d'erreur ici. 
-      // Si feedback.compiled est false, l'UI l'affichera en rouge.
 
     } catch (e) {
       console.error(e);
@@ -105,7 +92,6 @@ async function handleAutoCorrection() {
     
     setLoading(true);
     
-    // On construit le message d'erreur pour le LLM
     let feedbackForLLM = "";
     if (!checkResult.compiled) {
         feedbackForLLM = `Le code ne compile pas. Erreurs :\n${checkResult.compilationOutput}`;
@@ -234,6 +220,19 @@ async function handleAutoCorrection() {
                 onClick={() => {
                   setPrompt("");
                   setError(null);
+                }}
+              />
+            )}
+
+            {prompt && (
+              <Button
+                color="light"
+                label="Retour"
+                onClick={() => {
+                  setPrompt("");
+                  setError(null);
+                  deletePrompt(initialPrompt ? initialPrompt.id : 0).catch((err) => {console.error("Erreur lors de la suppression du prompt :", err);});
+                  navigator(-1);
                 }}
               />
             )}

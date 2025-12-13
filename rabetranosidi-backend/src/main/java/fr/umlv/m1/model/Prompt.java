@@ -22,7 +22,11 @@ public class Prompt extends PanacheEntity {
     @Schema(hidden = true)  private String modeleLLM = "local";
     @Schema(hidden = true)  private LocalDateTime dateGeneration = LocalDateTime.now();
 
-    @ManyToOne @Schema(hidden = true) private Exercise exercise;
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "exercise_id")
+    private Exercise exercise;
+
+
     @ManyToOne @Schema(hidden = true) private Professor professor;
 
     public Prompt() {}

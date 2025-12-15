@@ -48,5 +48,15 @@ public class LLMService {
         return stripCodeFences(resp == null ? "" : resp.trim());
     }
 
+    public String refineExerciseJSON2(String consigneInitiale, String ancienJSON, String feedback) {
+        Log.infof("LLM Correction demandée : %s", feedback);
+
+        // Appel de la méthode spécifique ajoutée dans MyLocalLLama
+        String resp = chatModel.chatWithFeedback2(consigneInitiale, ancienJSON, feedback);
+
+        Log.infof("LLM (corrigé): %s", preview(resp));
+        return stripCodeFences(resp == null ? "" : resp.trim());
+    }
+
 
 }

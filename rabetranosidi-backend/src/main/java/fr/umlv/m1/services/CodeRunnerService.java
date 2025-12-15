@@ -75,7 +75,7 @@ public class CodeRunnerService {
         try {
             if (Files.exists(path)) {
                 try (var walk = Files.walk(path)) {
-                    walk.sorted(Comparator.reverseOrder()) // On supprime d'abord les fichiers, puis le dossier
+                    walk.sorted(Comparator.reverseOrder())
                             .map(Path::toFile)
                             .forEach(File::delete);
                 }
@@ -108,9 +108,18 @@ public class CodeRunnerService {
         if (success) {
             return "";
         } else {
-            // On formate les erreurs pour qu'elles soient lisibles
+            // AMÉLIORATION : On précise le FICHIER source concerné
             return diagnostics.getDiagnostics().stream()
-                    .map(d -> "Line " + d.getLineNumber() + ": " + d.getMessage(Locale.ENGLISH))
+                    .map(d -> {
+                        String sourceName = (d.getSource() != null) ? d.getSource().getName() : "Unknown";
+                        // On nettoie le chemin pour ne garder que "MaClasse.java"
+                        sourceName = sourceName.substring(sourceName.lastIndexOf(File.separator) + 1);
+
+                        return String.format("[Erreur Compilation] Fichier: %s | Ligne: %d | Message: %s",
+                                sourceName,
+                                d.getLineNumber(),
+                                d.getMessage(Locale.ENGLISH));
+                    })
                     .collect(Collectors.joining("\n"));
         }
     }
@@ -138,9 +147,31 @@ public class CodeRunnerService {
             // Analyse des résultats
             var summary = listener.getSummary();
             boolean passed = summary.getTestsFailedCount() == 0 && summary.getTestsFoundCount() > 0;
-            
+
             List<String> failures = summary.getFailures().stream()
-                    .map(f -> f.getTestIdentifier().getDisplayName() + ": " + f.getException().getMessage())
+                    .map(failure -> {
+                        Throwable exception = failure.getException();
+                        String testName = failure.getTestIdentifier().getDisplayName();
+
+                        // 1. Récupérer un message même si getMessage() est null (ex: NullPointerException)
+                        String message = exception.getMessage();
+                        if (message == null || message.isBlank()) {
+                            message = exception.getClass().getSimpleName(); // Affiche "NullPointerException" au lieu de rien
+                        }
+
+                        // 2. Récupérer la ligne du crash dans le code de l'étudiant
+                        // On filtre la stacktrace pour trouver la première ligne qui ne vient pas de JUnit ou Java interne
+                        StackTraceElement relevantTrace = Arrays.stream(exception.getStackTrace())
+                                .filter(el -> el.getClassName().equals(testClassName) || !el.getClassName().startsWith("org.junit"))
+                                .findFirst()
+                                .orElse(null);
+
+                        String location = (relevantTrace != null)
+                                ? " (at line " + relevantTrace.getLineNumber() + " in " + relevantTrace.getMethodName() + ")"
+                                : "";
+
+                        return String.format("[Echec Test] %s : %s%s", testName, message, location);
+                    })
                     .collect(Collectors.toList());
 
             return new ExecutionResult(true, "Compilation OK", passed, failures);
@@ -149,8 +180,34 @@ public class CodeRunnerService {
 
     // --- Utilitaires ---
 
+
     private void writeJavaFile(Path dir, String className, String code) throws IOException {
-        Files.writeString(dir.resolve(className + ".java"), code);
+
+        StringBuilder newCode = new StringBuilder();
+
+        // 1. Gestion des imports java.util
+        // On l'ajoute si le joker '*' n'est pas présent, même s'il y a déjà des imports spécifiques.
+        if (!code.contains("import java.util.*;")) {
+            newCode.append("import java.util.*;\n");
+        }
+
+        // 2. Gestion des imports JUnit (uniquement pour les tests)
+        if (className.endsWith("Test")) {
+            // On vérifie s'il manque l'import principal ou les assertions statiques
+            if (!code.contains("org.junit.jupiter.api.Test") || !code.contains("org.junit.jupiter.api.Assertions")) {
+                newCode.append("import org.junit.jupiter.api.*;\n");
+                newCode.append("import static org.junit.jupiter.api.Assertions.*;\n");
+            }
+        }
+
+        // 3. On colle le code original en dessous
+        newCode.append(code);
+
+        // 4. (DEBUG) On loggue pour vérifier ce qu'on écrit vraiment sur le disque
+        String finalCode = newCode.toString();
+        // Log.info("Ecriture du fichier " + className + " :\n" + finalCode.substring(0, Math.min(finalCode.length(), 200)) + "...");
+
+        Files.writeString(dir.resolve(className + ".java"), finalCode);
     }
 
     private String extractClassName(String code) {

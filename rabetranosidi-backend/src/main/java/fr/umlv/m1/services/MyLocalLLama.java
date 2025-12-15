@@ -25,14 +25,14 @@ public class MyLocalLLama implements ChatModel {
             EXIGENCES :
             
             1. **"title"**
-               - Court, pertinent, en anglais.
+               - Court, pertinent, en Francais.
             
             2. **"difficulty"**
                - L1, L2, L3, M1 ou M2.
                - Le niveau doit correspondre à la complexité réelle de l'exercice.
             
             3. **"statement"**
-               - Description claire de l’objectif de l’exercice (en anglais).
+               - Description claire et simple de l’objectif de l’exercice (en Francais).
             
             4. **"skeletonCode"**
                - Code **Java 23 valide** EN CHAÎNE DE CARACTÈRES.
@@ -51,23 +51,20 @@ public class MyLocalLLama implements ChatModel {
             
             6. **"testUnitary"**
                 - Doit contenir du **JUnit 5 valide** et  les import nécéssaire:
-                   - imports inclus : `import org.junit.jupiter.api.Test;`, `import static org.junit.jupiter.api.Assertions.*;`.
                    - Tests utilisant assertEquals, assertThrows, etc.
                    - Structure correcte : une classe publique + méthodes annotées @Test.
                    - Doit tester le retour de la méthode avec `assertEquals` (pas de tests sur la console).
                 - Les tests doivent vérifier le comportement de la solutionExample.
                 - Tout doit être dans une chaîne multi-ligne échappée en \\\\n.
                 - PAS DE MAIN : Ne teste pas 'public static void main'.
-    
-             
-           
-           
+  
             IMPORTANT :
                 - NE PRODUIS ABSOLUMENT RIEN D’AUTRE que cet objet JSON.
                 - Pas de markdown, pas de ```json, pas de texte avant/après.
             
             Génère maintenant l’objet JSON correspondant à l’instruction utilisateur suivante :
             """;
+
     public MyLocalLLama() {
         LlamaModel.setLogger(null, (level, message) -> {});
         ModelParameters params = new ModelParameters()
@@ -99,8 +96,7 @@ public class MyLocalLLama implements ChatModel {
         return generate(prompt);
     }
 
-    // --- NOUVELLE MÉTHODE ---
-    // Elle reconstruit l'historique : Consigne -> Mauvaise Réponse -> Ta Critique -> ...
+
     public String chatWithFeedback(String originalPrompt, String previousResponse, String userFeedback) {
         String prompt = """
             <|im_start|>system
@@ -118,6 +114,47 @@ public class MyLocalLLama implements ChatModel {
             <|im_end|>
             <|im_start|>assistant
             """.formatted(systemPrompt, originalPrompt, previousResponse, userFeedback);
+
+        return generate(prompt);
+    }
+
+    public String chatWithFeedback2(String ignoredOriginalPrompt, String previousResponse, String userFeedback) {
+        String prompt = """
+    <|im_start|>system
+    Tu es un assistant technique API qui génère des "JSON Patches".
+    Ta tâche est de renvoyer UNIQUEMENT les champs qui doivent changer.
+
+    RÈGLE ABSOLUE :
+    - Si un champ n'est pas mentionné dans l'instruction de modification, IL NE DOIT PAS APPARAÎTRE dans la réponse.
+    - Ne renvoie JAMAIS le JSON complet.
+
+    EXEMPLE DE COMPORTEMENT ATTENDU :
+    
+    [INPUT JSON]
+    {
+      "title": "Vieux Titre",
+      "statement": "Vieux statement",
+      "skeletonCode": "class A { }"
+    }
+    
+    [INSTRUCTION]
+    "Change le titre pour 'Nouvel Exo' et corrige le skeleton."
+    
+    [OUTPUT ATTENDU]
+    {
+      "title": "Nouvel Exo",
+      "skeletonCode": "public class A { ... }"
+    }
+    <|im_end|>
+    <|im_start|>user
+    JSON Actuel : 
+    %s
+    
+    Instruction de modification : 
+    %s
+    <|im_end|>
+    <|im_start|>assistant
+    """.formatted(previousResponse, userFeedback);
 
         return generate(prompt);
     }

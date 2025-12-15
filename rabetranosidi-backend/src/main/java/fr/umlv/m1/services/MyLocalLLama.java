@@ -51,17 +51,13 @@ public class MyLocalLLama implements ChatModel {
             
             6. **"testUnitary"**
                 - Doit contenir du **JUnit 5 valide** et  les import nécéssaire:
-                   - imports inclus : `import org.junit.jupiter.api.Test;`, `import static org.junit.jupiter.api.Assertions.*;`.
                    - Tests utilisant assertEquals, assertThrows, etc.
                    - Structure correcte : une classe publique + méthodes annotées @Test.
                    - Doit tester le retour de la méthode avec `assertEquals` (pas de tests sur la console).
                 - Les tests doivent vérifier le comportement de la solutionExample.
                 - Tout doit être dans une chaîne multi-ligne échappée en \\\\n.
                 - PAS DE MAIN : Ne teste pas 'public static void main'.
-    
-             
-           
-           
+  
             IMPORTANT :
                 - NE PRODUIS ABSOLUMENT RIEN D’AUTRE que cet objet JSON.
                 - Pas de markdown, pas de ```json, pas de texte avant/après.

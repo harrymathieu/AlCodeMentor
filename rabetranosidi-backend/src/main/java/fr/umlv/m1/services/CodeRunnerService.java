@@ -180,24 +180,34 @@ public class CodeRunnerService {
 
     // --- Utilitaires ---
 
-    // Remplace ou modifie writeJavaFile
+
     private void writeJavaFile(Path dir, String className, String code) throws IOException {
-/*
-        // Si c'est le fichier de Test, on injecte les imports JUnit si manquants
-        if (className.endsWith("Test") && !code.contains("import org.junit.jupiter.api.Test")) {
-            code = "import org.junit.jupiter.api.*;\n" +
-                    "import static org.junit.jupiter.api.Assertions.*;\n" +
-                    code;
+
+        StringBuilder newCode = new StringBuilder();
+
+        // 1. Gestion des imports java.util
+        // On l'ajoute si le joker '*' n'est pas présent, même s'il y a déjà des imports spécifiques.
+        if (!code.contains("import java.util.*;")) {
+            newCode.append("import java.util.*;\n");
         }
 
-        // Si c'est n'importe quel fichier, on peut ajouter des utilitaires courants
-        if (!code.contains("import java.util")) {
-            code = "import java.util.*;\n" +
-                    "import java.util.stream.*;\n" +
-                    code;
-        }*/
+        // 2. Gestion des imports JUnit (uniquement pour les tests)
+        if (className.endsWith("Test")) {
+            // On vérifie s'il manque l'import principal ou les assertions statiques
+            if (!code.contains("org.junit.jupiter.api.Test") || !code.contains("org.junit.jupiter.api.Assertions")) {
+                newCode.append("import org.junit.jupiter.api.*;\n");
+                newCode.append("import static org.junit.jupiter.api.Assertions.*;\n");
+            }
+        }
 
-        Files.writeString(dir.resolve(className + ".java"), code);
+        // 3. On colle le code original en dessous
+        newCode.append(code);
+
+        // 4. (DEBUG) On loggue pour vérifier ce qu'on écrit vraiment sur le disque
+        String finalCode = newCode.toString();
+        // Log.info("Ecriture du fichier " + className + " :\n" + finalCode.substring(0, Math.min(finalCode.length(), 200)) + "...");
+
+        Files.writeString(dir.resolve(className + ".java"), finalCode);
     }
 
     private String extractClassName(String code) {

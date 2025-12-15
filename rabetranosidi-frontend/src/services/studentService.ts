@@ -43,10 +43,7 @@ export async function executeStudentCode(exerciseId: number, code: string): Prom
   return res.json();
 }
 
-/**
- * OFFICIEL : Soumettre le code et enregistrer le résultat
- * POST /students/{studentId}/submit
- */
+
 export async function submitStudentCode(studentId: number, exerciseId: number, code: string): Promise<ExecutionResult> {
   const res = await fetch(`${API_URL}/${studentId}/submit`, {
     method: "POST",
@@ -61,13 +58,6 @@ export async function submitStudentCode(studentId: number, exerciseId: number, c
 }
 
 
-
-// --- AJOUTE CETTE FONCTION À LA FIN DU FICHIER ---
-
-/**
- * TUTEUR IA : Envoie le code cassé et l'erreur au backend pour correction
- * POST /students/fix
- */
 export async function askAiToFixCode(exerciseId: number, code: string, errorLog: string): Promise<string> {
   const res = await fetch(`${API_URL}/fix`, {
     method: "POST",
@@ -83,6 +73,5 @@ export async function askAiToFixCode(exerciseId: number, code: string, errorLog:
     throw new Error("L'IA n'a pas pu corriger le code (Erreur " + res.status + ")");
   }
 
-  // Attention : on utilise .text() ici car le backend renvoie du texte brut (le code), pas du JSON
   return res.text(); 
 }

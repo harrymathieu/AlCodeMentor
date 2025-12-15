@@ -37,7 +37,7 @@ public class MyLocalLLama implements ChatModel {
             4. **"skeletonCode"**
                - Code **Java 23 valide** EN CHAÎNE DE CARACTÈRES.
                - Contient AU MOINS un `// TODO` à completer .
-               - AUCUNE solution dans skeletonCode.
+               - AUCUNE SOLUTION COMPLETE DANS  LE "skeletonCode".
                - Doit contenir une classe et au moins une méthode.
                - COMPATIBILITÉ STRICTE : Doit avoir **EXACTEMENT** la même signature que "solutionExample" (Même nom de classe, même nom de méthode, mêmes types de paramètres, même type de retour).
                - Seul le corps de la méthode doit être vidé et remplacé par `// TODO`.

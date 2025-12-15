@@ -36,5 +36,7 @@ public class StudentService {
     }
 
     @Transactional
-    public void delete(Long id){ repo.deleteById(id); }
+    public void delete(Long id){
+        repo.deleteById(id);
+    }
 }

@@ -17,14 +17,9 @@ import java.util.List;
 
 @ApplicationScoped
 public class SubmissionService {
-    @Inject
-    SubmissionRepository repository;
-
-    @Inject
-    StudentRepository studentRepository;
-
-    @Inject
-    ExerciseRepository exerciseRepository;
+    @Inject SubmissionRepository repository;
+    @Inject StudentRepository studentRepository;
+    @Inject ExerciseRepository exerciseRepository;
 
     public List<Submission> listAll(){ return repository.listAll(); }
 
@@ -33,11 +28,12 @@ public class SubmissionService {
     }
 
     public List<Submission> getByExercise(Long exerciseId) {
-        var res =new ArrayList<Submission>();
+        var res = new ArrayList<Submission>();
         var exo = exerciseRepository.findById(exerciseId);
         if(exo != null){
             for(var elem : repository.listAll()){
-                if(elem.getExercise().equals(exo)){
+                // Comparaison via ID recommandée
+                if(elem.getExercise().getId().equals(exo.getId())){
                     res.add(elem);
                 }
             }
@@ -47,21 +43,14 @@ public class SubmissionService {
     }
 
     public Submission findSubmission(Long studentId, Long exerciseId) {
-        var exo = exerciseRepository.findById(exerciseId);
-        if(exo == null) return null;
-        var list = this.getByStudent(studentId);
-        for (var elem : list){
-            if(elem.getExercise().equals(exo)){
-                return elem;
-            }
-        }
-        return null;
+        return repository.findSubmission(studentId, exerciseId);
     }
 
     public Submission getById(Long id){
         return repository.findById(id);
     }
 
+    @Transactional
     public boolean addFeedBack(Long subId, String feedback){
         Submission sub = repository.findById(subId);
         if(sub != null){
@@ -87,21 +76,19 @@ public class SubmissionService {
 
     @Transactional
     public Submission addFeedback(Long id, String feedback) {
-        Submission sub = Submission.findById(id);
+        Submission sub = repository.findById(id);
         if (sub == null) throw new WebApplicationException("Submission not found", 404);
         sub.setFeedback(feedback);
         return sub;
     }
 
-
     @Transactional
     public void deleteSubmissionsByExercise(Long exerciseId){
         var submissions = repository.listAll();
-        var exercise = exerciseRepository.findById(exerciseId);
         if(submissions != null){
             for(var sub : submissions){
-                if(sub.getExercise().equals(exercise)){
-                    this.delete(sub.id);
+                if(sub.getExercise().getId().equals(exerciseId)){
+                    repository.deleteById(sub.getId());
                 }
             }
         }
@@ -113,7 +100,6 @@ public class SubmissionService {
         repository.deleteById(id);
     }
 
-    // Methode sauvegarder avec un statut calculé (VALIDE/ECHEC)
     @Transactional
     public Submission createWithStatus(Long studentId, Long exerciseId, String codeSubmit, boolean success) {
         Student student = studentRepository.findById(studentId);
@@ -123,8 +109,6 @@ public class SubmissionService {
         s.setStudent(student);
         s.setExercise(exercise);
         s.setCodeSubmit(codeSubmit);
-
-        // On définit le statut selon la réussite des tests
         s.setStatus(success ? "VALIDE" : "ECHEC");
 
         repository.persist(s);

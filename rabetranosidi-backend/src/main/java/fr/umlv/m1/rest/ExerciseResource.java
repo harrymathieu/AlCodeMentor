@@ -27,7 +27,6 @@ public class ExerciseResource {
 
 
     @GET
-    @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public List<Exercise> getExercise(@BeanParam  ExerciseRequest request){
         return service.getExercises(request.professorId(), request.difficulty());
@@ -44,7 +43,6 @@ public class ExerciseResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
     public Exercise add(CreateExerciseDTO dto){
         return service.add(dto.title(), dto.statement(), dto.difficulty(), dto.skeletonCode(), dto.solutionExample(), dto.testUnitary(),dto.professorId() );
     }
@@ -57,14 +55,10 @@ public class ExerciseResource {
 
     @PATCH
     @Path("/{id}/validate")
-    @Transactional
+    // ❌ ON RETIRE : @Transactional et la logique métier
     public Exercise validate(@PathParam("id") Long id) {
-        Exercise exo = Exercise.findById(id);
-        if (exo == null) {
-            throw new NotFoundException("Exercise not found");
-        }
-        exo.setvalidated(true);
-        return exo;
+        // ✅ ON APPELLE LE SERVICE
+        return service.validate(id);
     }
 
 

@@ -1,28 +1,22 @@
 package fr.umlv.m1.services;
 
-
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
-import fr.umlv.m1.model.Student;
 import fr.umlv.m1.repository.ExerciseRepository;
+import fr.umlv.m1.repository.ProfessorRepository;
 import fr.umlv.m1.repository.PromptRepository;
-import fr.umlv.m1.repository.StudentRepository;
 import io.quarkus.logging.Log;
-import jakarta.inject.Inject;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import fr.umlv.m1.model.Exercise;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 
-
 import java.util.List;
-
-import static fr.umlv.m1.services.LLMService.*;
 
 @ApplicationScoped
 public class PromptService {
@@ -30,30 +24,48 @@ public class PromptService {
     @Inject LLMService llm;
     @Inject ObjectMapper objectMapper;
 
-    PromptRepository repo;
+    // Indispensable pour que @Transactional fonctionne lors des appels internes
+    @Inject PromptService self;
 
-
+    @Inject PromptRepository promptRepo;
+    @Inject ProfessorRepository professorRepo;
 
     public Exercise getExercise(long promptId){
-        Prompt p = Prompt.findById(promptId);
+        Prompt p = promptRepo.findById(promptId);
         return p != null ? p.getExercise() : null;
     }
 
-
     public List<Prompt> listAll() {
-    return Prompt.listAll();
+        return promptRepo.listAll();
     }
 
+    // --- CORRECTION DU PARSING JSON ---
     private static String extractJsonObject(String s) {
-        if (s == null) return "";
+        if (s == null || s.isBlank()) return "";
+
         String t = s.trim();
 
-        t = stripCodeFences(t);
+        // 1. On cherche d'abord un bloc de code Markdown ``` ... ```
+        int fenceStart = t.indexOf("```");
+        if (fenceStart != -1) {
+            int fenceEnd = t.lastIndexOf("```");
+            if (fenceEnd > fenceStart) {
+                // On garde l'intérieur
+                t = t.substring(fenceStart + 3, fenceEnd).trim();
+                // Si ça commence par "json", on l'enlève
+                if (t.toLowerCase().startsWith("json")) {
+                    t = t.substring(4).trim();
+                }
+            }
+        }
+
+        // 2. Ensuite, on cherche les accolades { ... } les plus larges
         int start = t.indexOf('{');
         int end   = t.lastIndexOf('}');
         if (start >= 0 && end > start) {
-          return t.substring(start, end + 1).trim();
+            return t.substring(start, end + 1).trim();
         }
+
         return t;
     }
 
@@ -69,39 +81,29 @@ public class PromptService {
         return exo;
     }
 
-
-
-
+    // Pas de @Transactional ici (LLM lent)
     public Prompt add(String textPrompt, long professorId) {
         final int maxAttempts = 3;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             String raw = llm.generateExerciseJSON(textPrompt);
 
-            Prompt p = persistPrompt(textPrompt, raw, professorId);
+            // Appel via 'self' pour activer la transaction
+            Prompt p = self.persistPrompt(textPrompt, raw, professorId);
             if (p != null) {
-                // On a réussi à parser le JSON et créer prompt + exo
                 return p;
             }
 
-            Log.warnf(
-                    "Tentative %d/%d de génération échouée (JSON invalide) pour le professeur %d",
-                    attempt, maxAttempts, professorId
-            );
+            Log.warnf("Tentative %d/%d de génération échouée (JSON invalide) pour le professeur %d", attempt, maxAttempts, professorId);
         }
 
-        throw new WebApplicationException(
-                "Impossible de générer un exercice valide. " +
-                        "Essayez de reformuler ou simplifier votre prompt.",
-                502
-        );
+        throw new WebApplicationException("Impossible de générer un exercice valide. Reformulez le prompt.", 502);
     }
 
-
-    @Transactional
-    protected Prompt persistPrompt(String textPrompt, String raw, long professorId) {
-
-        Professor prof = Professor.findById(professorId);
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public Prompt persistPrompt(String textPrompt, String raw, long professorId) {
+        // Utilisation du Repo injecté
+        Professor prof = professorRepo.findById(professorId);
         if (prof == null) {
             throw new WebApplicationException("Professor not found with id " + professorId, 404);
         }
@@ -115,67 +117,50 @@ public class PromptService {
             prompt.setResponseLLM(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(n));
 
             var exo = fillExerciseFromJson(new Exercise(), n, prof);
-            exo.persist();
 
             prompt.setExercise(exo);
-            prompt.persist();
-
-            //Prompt.flush();
+            promptRepo.persist(prompt); // Cascade gère l'exercice
 
             return prompt;
 
         } catch (Exception e) {
-            Log.error("Erreur JSON : " + e.getMessage());
-            Log.warn("Le JSON est invalide : ni exercice ni prompt n’ont été sauvés.");
+            Log.error("Erreur parsing JSON : " + e.getMessage());
+            // Log.debug("Raw content: " + raw); // Décommentez pour débugger
             return null;
         }
     }
 
-
-
-
     private static String asTextSafe(JsonNode n, String field){
-    JsonNode v = (n == null) ? null : n.get(field);
-    return v != null && !v.isNull() ? v.asText() : "";
-  }
-
-
-
+        JsonNode v = (n == null) ? null : n.get(field);
+        return v != null && !v.isNull() ? v.asText() : "";
+    }
 
     @Transactional
     public void delete(Long id) {
-    Prompt.deleteById(id);
+        promptRepo.deleteById(id);
     }
 
+    // Pas de @Transactional ici
     public Prompt regenerate(long promptId, String newTextPrompt) {
         final int maxAttempts = 3;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             String raw = llm.generateExerciseJSON(newTextPrompt);
 
-            Prompt result = updatePromptAndExercise(promptId, newTextPrompt, raw);
+            Prompt result = self.updatePromptAndExercise(promptId, newTextPrompt, raw);
             if (result != null) {
                 return result;
             }
 
-            Log.warnf(
-                    "Régénération %d/%d échouée (JSON invalide) pour le prompt %d",
-                    attempt, maxAttempts, promptId
-            );
+            Log.warnf("Régénération %d/%d échouée", attempt, maxAttempts);
         }
 
-        throw new WebApplicationException(
-                "Impossible de régénérer un exercice valide. " +
-                        "Essayez de reformuler ou de simplifier le prompt.",
-                502
-        );
+        throw new WebApplicationException("Impossible de régénérer un exercice valide.", 502);
     }
 
-
-    @Transactional
-    protected Prompt updatePromptAndExercise(long promptId, String textPrompt, String raw) {
-
-        Prompt prompt = Prompt.findById(promptId);
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public Prompt updatePromptAndExercise(long promptId, String textPrompt, String raw) {
+        Prompt prompt = promptRepo.findById(promptId);
         if (prompt == null) {
             throw new NotFoundException("Prompt not found");
         }
@@ -186,9 +171,7 @@ public class PromptService {
             String json = extractJsonObject(raw);
             JsonNode n = objectMapper.readTree(json);
 
-            prompt.setResponseLLM(
-                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(n)
-            );
+            prompt.setResponseLLM(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(n));
 
             Exercise exo = prompt.getExercise();
             if (exo == null) {
@@ -197,180 +180,116 @@ public class PromptService {
             }
 
             fillExerciseFromJson(exo, n, prompt.getProfessor());
-            exo.persist();
+            // Le flush JPA se fera en fin de transaction
 
         } catch (Exception e) {
             Log.error("Erreur JSON durant la régénération : " + e.getMessage());
             return null;
         }
 
-        prompt.persist();
         return prompt;
     }
 
-    /**
-     * NOUVELLE MÉTHODE : Applique une correction manuelle
-     */
     public Prompt requestCorrection(long promptId, String feedbackInstruction) {
-        // 1. Récupération de l'existant
-        Prompt prompt = Prompt.findById(promptId);
-        if (prompt == null) {
-            throw new NotFoundException("Prompt introuvable");
-        }
-
-        String originalUserPrompt = prompt.getTextPrompt();
-        String previousBadJson = prompt.getResponseLLM();
+        // Lecture hors transaction longue
+        PromptData data = self.getPromptData(promptId);
 
         final int maxAttempts = 3;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-
-            // 2. Appel au LLM avec l'historique complet
+            // Appel LLM
             String newRawJson = llm.refineExerciseJSON(
-                    originalUserPrompt,
-                    previousBadJson,
+                    data.textPrompt,
+                    data.previousJson,
                     feedbackInstruction
             );
 
-            Prompt result = updatePromptAndExercise(promptId, originalUserPrompt, newRawJson);
+            // Mise à jour BDD
+            Prompt result = self.updatePromptAndExercise(promptId, data.textPrompt, newRawJson);
 
             if (result != null) {
                 Log.info("Exercice corrigé avec succès.");
                 return result;
             }
-            Log.warn("Echec parsing correction, nouvelle tentative...");
         }
-
         throw new WebApplicationException("Impossible de corriger (JSON invalide du LLM).", 502);
     }
 
-    // Dans PromptService.java
-
-    @Transactional
     public Prompt requestCorrection2(long promptId, String feedbackInstruction) {
-        // 1. Récupération de l'existant
-        Prompt prompt = Prompt.findById(promptId);
-        if (prompt == null) {
-            throw new NotFoundException("Prompt introuvable");
-        }
-
-        String originalUserPrompt = prompt.getTextPrompt();
-        // On garde l'historique brut pour le contexte du LLM
-        String previousJson = prompt.getResponseLLM();
+        PromptData data = self.getPromptData(promptId);
 
         final int maxAttempts = 3;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-
-            // 2. Appel au LLM (qui ne renvoie QUE les corrections grâce à ton nouveau prompt)
             String newPartialJson = llm.refineExerciseJSON2(
                     null,
-                    previousJson,
+                    data.previousJson,
                     feedbackInstruction
             );
 
-            // 3. FUSION (Merge) au lieu de Remplacement
-            try {
-                // Nettoyage du JSON reçu du LLM
-                String cleanPartialJson = extractJsonObject(newPartialJson);
-                JsonNode partialNode = objectMapper.readTree(cleanPartialJson);
+            Prompt result = self.applyMergeCorrection(promptId, newPartialJson);
 
-                // A. Mise à jour de l'Entité Java (Exercise) - Ça c'était déjà bon
-                Exercise exo = prompt.getExercise();
-                if (exo == null) {
-                    throw new IllegalStateException("Impossible de corriger un exercice qui n'existe pas encore.");
-                }
-                mergeExerciseFromJson(exo, partialNode); // Ta méthode qui met à jour l'entité
-
-                // B. CORRECTION DU BUG ICI : Mise à jour du JSON stocké dans le Prompt
-                // On ne fait pas setResponseLLM(cleanPartialJson), on fusionne !
-                String updatedFullJson = mergeJsonString(prompt.getResponseLLM(), cleanPartialJson);
-
-                prompt.setResponseLLM(updatedFullJson); // <-- Maintenant on sauvegarde l'état COMPLET à jour
-
-                prompt.setExercise(exo);
-
-                // Persistance
-                //exo.persist();
-                //prompt.persist();
-
-                // FORCE L'ÉCRITURE SQL MAINTENANT
-                Prompt.flush();
-                Exercise.flush();
-
+            if (result != null) {
                 Log.info("Exercice corrigé et fusionné avec succès.");
-                return prompt;
-
-            } catch (Exception e) {
-                Log.warnf("Echec parsing correction (tentative %d/%d) : %s", attempt, maxAttempts, e.getMessage());
-                // On boucle pour ré-essayer
+                return result;
             }
         }
-
-        throw new WebApplicationException("Impossible de corriger (JSON invalide du LLM après 3 essais).", 502);
+        throw new WebApplicationException("Impossible de corriger après 3 essais.", 502);
     }
 
-    // Dans PromptService.java
+    // --- Helpers Transactionnels ---
+
+    public record PromptData(String textPrompt, String previousJson) {}
+
+    @Transactional
+    public PromptData getPromptData(long promptId) {
+        Prompt p = promptRepo.findById(promptId);
+        if (p == null) throw new NotFoundException("Prompt introuvable");
+        return new PromptData(p.getTextPrompt(), p.getResponseLLM());
+    }
+
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public Prompt applyMergeCorrection(long promptId, String newPartialJson) {
+        Prompt prompt = promptRepo.findById(promptId);
+        if (prompt == null) return null;
+
+        try {
+            String cleanPartialJson = extractJsonObject(newPartialJson);
+            JsonNode partialNode = objectMapper.readTree(cleanPartialJson);
+
+            Exercise exo = prompt.getExercise();
+            if (exo == null) return null;
+
+            mergeExerciseFromJson(exo, partialNode);
+
+            String updatedFullJson = mergeJsonString(prompt.getResponseLLM(), cleanPartialJson);
+            prompt.setResponseLLM(updatedFullJson);
+
+            return prompt;
+
+        } catch (Exception e) {
+            Log.warn("Echec parsing correction : " + e.getMessage());
+            return null;
+        }
+    }
 
     private void mergeExerciseFromJson(Exercise exo, JsonNode n) {
-        // On vérifie si le champ existe DANS LE JSON REÇU avant de mettre à jour l'objet
-
-        // Le titre
-        if (n.has("title") && !n.get("title").asText().isBlank()) {
-            exo.setTitle(n.get("title").asText());
-        }
-
-        // L'énoncé
-        if (n.has("statement") && !n.get("statement").asText().isBlank()) {
-            exo.setStatement(n.get("statement").asText());
-        }
-
-        // La difficulté
-        if (n.has("difficulty") && !n.get("difficulty").asText().isBlank()) {
-            exo.setDifficulty(n.get("difficulty").asText());
-        }
-
-        // Le code (souvent c'est ça qu'on corrige)
-        if (n.has("skeletonCode") && !n.get("skeletonCode").asText().isBlank()) {
-            exo.setSkeletonCode(n.get("skeletonCode").asText());
-        }
-
-        if (n.has("solutionExample") && !n.get("solutionExample").asText().isBlank()) {
-            exo.setSolutionExample(n.get("solutionExample").asText());
-        }
-
-        if (n.has("testUnitary") && !n.get("testUnitary").asText().isBlank()) {
-            exo.settestUnitary(n.get("testUnitary").asText());
-        }
+        if (n.has("title") && !n.get("title").asText().isBlank()) exo.setTitle(n.get("title").asText());
+        if (n.has("statement") && !n.get("statement").asText().isBlank()) exo.setStatement(n.get("statement").asText());
+        if (n.has("difficulty") && !n.get("difficulty").asText().isBlank()) exo.setDifficulty(n.get("difficulty").asText());
+        if (n.has("skeletonCode") && !n.get("skeletonCode").asText().isBlank()) exo.setSkeletonCode(n.get("skeletonCode").asText());
+        if (n.has("solutionExample") && !n.get("solutionExample").asText().isBlank()) exo.setSolutionExample(n.get("solutionExample").asText());
+        if (n.has("testUnitary") && !n.get("testUnitary").asText().isBlank()) exo.settestUnitary(n.get("testUnitary").asText());
     }
 
-    /**
-     * Fusionne les champs de updateNode dans mainNode.
-     * Ecrase les anciennes valeurs par les nouvelles.
-     */
     private String mergeJsonString(String originalJson, String partialUpdateJson) {
         try {
-            // On convertit les String en Arbres JSON (JsonNode)
             ObjectNode mainNode = (ObjectNode) objectMapper.readTree(originalJson);
             JsonNode updateNode = objectMapper.readTree(partialUpdateJson);
-
-            // On parcourt tous les champs du JSON partiel (updateNode)
-            updateNode.fields().forEachRemaining(entry -> {
-                // On met à jour le mainNode avec la nouvelle valeur
-                // entry.getKey() = "title", entry.getValue() = "Nouveau Titre"
-                mainNode.set(entry.getKey(), entry.getValue());
-            });
-
-            // On renvoie le JSON complet fusionné sous forme de String jolie
+            updateNode.fields().forEachRemaining(entry -> mainNode.set(entry.getKey(), entry.getValue()));
             return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(mainNode);
         } catch (Exception e) {
-            Log.error("Erreur lors du merge JSON : " + e.getMessage());
-            // En cas d'erreur, on renvoie le partiel pour ne pas tout casser,
-            // ou l'original selon la stratégie préférée.
             return partialUpdateJson;
         }
     }
-
-
-
 }

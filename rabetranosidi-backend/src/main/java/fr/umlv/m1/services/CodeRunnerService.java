@@ -182,7 +182,7 @@ public class CodeRunnerService {
 
     // Remplace ou modifie writeJavaFile
     private void writeJavaFile(Path dir, String className, String code) throws IOException {
-
+/*
         // Si c'est le fichier de Test, on injecte les imports JUnit si manquants
         if (className.endsWith("Test") && !code.contains("import org.junit.jupiter.api.Test")) {
             code = "import org.junit.jupiter.api.*;\n" +
@@ -195,7 +195,7 @@ public class CodeRunnerService {
             code = "import java.util.*;\n" +
                     "import java.util.stream.*;\n" +
                     code;
-        }
+        }*/
 
         Files.writeString(dir.resolve(className + ".java"), code);
     }

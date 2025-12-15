@@ -32,7 +32,7 @@ public class MyLocalLLama implements ChatModel {
                - Le niveau doit correspondre à la complexité réelle de l'exercice.
             
             3. **"statement"**
-               - Description claire de l’objectif de l’exercice (en Francais).
+               - Description claire et simple de l’objectif de l’exercice (en Francais).
             
             4. **"skeletonCode"**
                - Code **Java 23 valide** EN CHAÎNE DE CARACTÈRES.

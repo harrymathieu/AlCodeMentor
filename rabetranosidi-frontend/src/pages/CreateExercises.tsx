@@ -349,15 +349,16 @@ async function handleAutoCorrection() {
                   )}
 
                   {/* Cas : Compilation OK mais Tests KO */}
-                  {checkResult.compiled && !checkResult.testsPassed && (
-                    <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
-                      <strong>Les tests ont échoué :</strong>
-                      <ul style={{ paddingLeft: '20px', marginTop: '5px' }}>
-                        {checkResult.testsFailures.map((fail, i) => (
-                          <li key={i}>{fail}</li>
-                        ))}
-                      </ul>
-                    </div>
+                  {/* On ajoute checkResult && au début pour être sûr que l'objet existe */}
+                  {checkResult && checkResult.compiled && !checkResult.testsPassed && (
+                      <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
+                          <strong>Les tests ont échoué :</strong>
+                          <ul style={{ paddingLeft: '20px', marginTop: '5px' }}>
+                          {checkResult.testsFailures?.map((fail, i) => (
+                              <li key={i}>{fail}</li>
+                          ))}
+                          </ul>
+                      </div>
                   )}
 
                   {/* Bouton de Correction (Visible seulement si erreur) */}

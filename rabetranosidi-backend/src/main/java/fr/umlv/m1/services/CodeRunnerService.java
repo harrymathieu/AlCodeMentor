@@ -108,9 +108,18 @@ public class CodeRunnerService {
         if (success) {
             return "";
         } else {
-            // On formate les erreurs pour qu'elles soient lisibles
+            // AMÉLIORATION : On précise le FICHIER source concerné
             return diagnostics.getDiagnostics().stream()
-                    .map(d -> "Line " + d.getLineNumber() + ": " + d.getMessage(Locale.ENGLISH))
+                    .map(d -> {
+                        String sourceName = (d.getSource() != null) ? d.getSource().getName() : "Unknown";
+                        // On nettoie le chemin pour ne garder que "MaClasse.java"
+                        sourceName = sourceName.substring(sourceName.lastIndexOf(File.separator) + 1);
+
+                        return String.format("[Erreur Compilation] Fichier: %s | Ligne: %d | Message: %s",
+                                sourceName,
+                                d.getLineNumber(),
+                                d.getMessage(Locale.ENGLISH));
+                    })
                     .collect(Collectors.joining("\n"));
         }
     }
@@ -138,9 +147,31 @@ public class CodeRunnerService {
             // Analyse des résultats
             var summary = listener.getSummary();
             boolean passed = summary.getTestsFailedCount() == 0 && summary.getTestsFoundCount() > 0;
-            
+
             List<String> failures = summary.getFailures().stream()
-                    .map(f -> f.getTestIdentifier().getDisplayName() + ": " + f.getException().getMessage())
+                    .map(failure -> {
+                        Throwable exception = failure.getException();
+                        String testName = failure.getTestIdentifier().getDisplayName();
+
+                        // 1. Récupérer un message même si getMessage() est null (ex: NullPointerException)
+                        String message = exception.getMessage();
+                        if (message == null || message.isBlank()) {
+                            message = exception.getClass().getSimpleName(); // Affiche "NullPointerException" au lieu de rien
+                        }
+
+                        // 2. Récupérer la ligne du crash dans le code de l'étudiant
+                        // On filtre la stacktrace pour trouver la première ligne qui ne vient pas de JUnit ou Java interne
+                        StackTraceElement relevantTrace = Arrays.stream(exception.getStackTrace())
+                                .filter(el -> el.getClassName().equals(testClassName) || !el.getClassName().startsWith("org.junit"))
+                                .findFirst()
+                                .orElse(null);
+
+                        String location = (relevantTrace != null)
+                                ? " (at line " + relevantTrace.getLineNumber() + " in " + relevantTrace.getMethodName() + ")"
+                                : "";
+
+                        return String.format("[Echec Test] %s : %s%s", testName, message, location);
+                    })
                     .collect(Collectors.toList());
 
             return new ExecutionResult(true, "Compilation OK", passed, failures);
@@ -149,7 +180,23 @@ public class CodeRunnerService {
 
     // --- Utilitaires ---
 
+    // Remplace ou modifie writeJavaFile
     private void writeJavaFile(Path dir, String className, String code) throws IOException {
+
+        // Si c'est le fichier de Test, on injecte les imports JUnit si manquants
+        if (className.endsWith("Test") && !code.contains("import org.junit.jupiter.api.Test")) {
+            code = "import org.junit.jupiter.api.*;\n" +
+                    "import static org.junit.jupiter.api.Assertions.*;\n" +
+                    code;
+        }
+
+        // Si c'est n'importe quel fichier, on peut ajouter des utilitaires courants
+        if (!code.contains("import java.util")) {
+            code = "import java.util.*;\n" +
+                    "import java.util.stream.*;\n" +
+                    code;
+        }
+
         Files.writeString(dir.resolve(className + ".java"), code);
     }
 

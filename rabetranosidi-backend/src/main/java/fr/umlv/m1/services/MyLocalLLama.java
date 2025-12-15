@@ -56,9 +56,7 @@ public class MyLocalLLama implements ChatModel {
                 - **CIBLE DU TEST** : Les tests doivent appeler UNIQUEMENT la méthode séparée (ex: `assertEquals(10, MaClasse.maMethode(5, 5));`).
                 - NE JAMAIS tester la méthode `main`.
                 - Tout dans une chaîne multi-ligne échappée.
-                - **VERIFICATION MATHÉMATIQUE** : Avant d'écrire un assert, calcule mentalement le résultat.
-                - Évite les cas limites ambigus si l'énoncé est simple.
-                - Pour une somme, vérifie : (-1) + 1 = 0 (et pas -1 ou 1).
+            
     
             IMPORTANT :
                 - NE PRODUIS ABSOLUMENT RIEN D’AUTRE que cet objet JSON.

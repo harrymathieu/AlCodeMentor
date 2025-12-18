@@ -225,6 +225,20 @@
                     </configuration>
                 </execution>
 
+                <execution>
+                    <id>compile-gpu-lib</id>
+                    <phase>initialize</phase>
+                    <goals>
+                        <goal>exec</goal>
+                    </goals>
+                    <configuration>
+                        <executable>bash</executable>
+                        <arguments>
+                            <argument>../setup_gpu.sh</argument>
+                        </arguments>
+                    </configuration>
+                </execution>
+
             </executions>
         </plugin>
 

@@ -1,7 +1,13 @@
 package fr.umlv.m1.services;
 
+import de.kherud.llama.args.GpuSplitMode;
+import de.kherud.llama.args.LogFormat;
 import dev.langchain4j.model.chat.ChatModel;
 import de.kherud.llama.*;
+
+import java.io.File;
+import java.nio.file.Paths;
+import java.util.function.BiConsumer;
 
 public class MyLocalLLama implements ChatModel {
 
@@ -66,13 +72,63 @@ public class MyLocalLLama implements ChatModel {
             """;
 
     public MyLocalLLama() {
-        LlamaModel.setLogger(null, (level, message) -> {});
+        // ==================================================================================
+        // 1. FORCER LE CHARGEMENT DE TA LIBRAIRIE CUDA (libjllama.so)
+        // ==================================================================================
+        try {
+            // On cherche libjllama.so (avec le 'j' !)
+            // On vérifie deux endroits pour être sûr (racine vs backend)
+            File libFileBackend = new File("rabetranosidi-backend/native-libs/libjllama.so");
+            File libFileRoot = new File("native-libs/libjllama.so");
+
+            String pathToLoad = null;
+            if (libFileBackend.exists()) {
+                pathToLoad = libFileBackend.getAbsolutePath();
+            } else if (libFileRoot.exists()) {
+                pathToLoad = libFileRoot.getAbsolutePath();
+            }
+
+            if (pathToLoad != null) {
+                System.out.println("🚀 [GPU SETUP] Librairie native trouvée : " + pathToLoad);
+
+                // C'est LA ligne magique pour java-llama.cpp :
+                // On donne le DOSSIER parent à la librairie. Elle cherchera 'libjllama.so' dedans toute seule.
+                String folderPath = new File(pathToLoad).getParent();
+                System.setProperty("de.kherud.llama.lib.path", folderPath);
+
+                // On met à jour le path Java aussi par sécurité
+                System.setProperty("java.library.path", folderPath);
+            } else {
+                System.out.println("🐢 [CPU MODE] 'libjllama.so' introuvable. Utilisation du CPU par défaut.");
+            }
+        } catch (Exception e) {
+            System.err.println("⚠️ Erreur setup path : " + e.getMessage());
+        }
+
+        // ==================================================================================
+        // 2. LOGGER
+        // ==================================================================================
+        BiConsumer<LogLevel, String> loggerCallback = (level, message) -> {
+            // On filtre pour voir surtout les infos GPU/CUDA
+            if (level == LogLevel.WARN || level == LogLevel.ERROR || message.contains("CUDA") || message.contains("GPU")) {
+                System.out.println("LLAMA [" + level + "]: " + message);
+            }
+        };
+        LlamaModel.setLogger(LogFormat.TEXT, loggerCallback);
+
+        // ==================================================================================
+        // 3. PARAMÈTRES MODÈLE
+        // ==================================================================================
         ModelParameters params = new ModelParameters()
                 .setModel("llama-runtime/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf")
-                .setGpuLayers(0);
+                .setGpuLayers(20); // 43 couches = Tout le modèle Qwen 3B sur le GPU
 
         this.model = new LlamaModel(params);
     }
+
+
+
+
     private String generate(String fullPrompt) {
         InferenceParameters infer = new InferenceParameters(fullPrompt)
                 .setTemperature(0.2f)

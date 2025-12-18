@@ -5,3 +5,6 @@
 llama-runtime/
 llama-runtime/models/
 llama-runtime/bin/
+
+llama.cpp
+java-llama.cpp

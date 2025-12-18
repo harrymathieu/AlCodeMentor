@@ -8,3 +8,4 @@ llama-runtime/bin/
 
 llama.cpp
 java-llama.cpp
+temp_llama_build

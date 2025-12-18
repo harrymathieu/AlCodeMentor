@@ -3,7 +3,7 @@ package fr.umlv.m1.dto;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-class CreateExerciseDTOTest {
+class DTOTest {
 
     @Test
     void shouldCreateDTO_WhenAllFieldsAreValid() {
@@ -19,6 +19,14 @@ class CreateExerciseDTOTest {
         // On vérifie que le constructeur lance bien une exception si null
         assertThrows(NullPointerException.class, () -> {
             new CreateExerciseDTO(null, "Enoncé", "L1", "Code", "Sol", "Test", 1L);
+        });
+    }
+
+    @Test
+    void testPromptRequest_Validation() {
+        // Cas Invalide (Prompt null)
+        assertThrows(NullPointerException.class, () -> {
+            new PromptRequest(null, 1L);
         });
     }
 

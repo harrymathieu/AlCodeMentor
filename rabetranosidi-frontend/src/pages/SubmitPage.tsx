@@ -5,7 +5,7 @@ import { getExerciceById } from "../services/ExerciseService";
 import Editor from "@monaco-editor/react";
 import { Button } from "@react-ui-org/react-ui";
 import { checkIfAlreadySubmitted } from "../services/SubmissionService";
-import { executeStudentCode, submitStudentCode, askAiToFixCode } from "../services/studentService"; // <-- Import ajouté
+import { executeStudentCode, submitStudentCode, askAiToFixCode } from "../services/studentService";
 import type { ExecutionResult } from "../types/ExecutionResult";
 
 export function SubmitPage({}) {
@@ -20,7 +20,7 @@ export function SubmitPage({}) {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   // État pour le chargement de la correction IA
-  const [fixing, setFixing] = useState(false);
+  //const [fixing, setFixing] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -54,22 +54,8 @@ export function SubmitPage({}) {
     }
   };
 
-  // --- ACTION : CORRECTION IA (Nouveau) ---
-  const handleAiFix = async () => {
-    if (!id || !result) return;
-    setFixing(true);
-    
-    // Construction du log d'erreur pour l'IA
-    let errorMsg = "";
-    if (!result.compiled) {
-        errorMsg = result.compilationOutput;
-    } else {
-        // Protection ici aussi au cas où
-        errorMsg = (result.testsFailures || []).join("\n");
-    }
+  // --- ACTION : CORRECTION IA (Complété et Corrigé) ---
 
-   
-  };
 
   // --- ACTION : SOUMETTRE (Final) ---
   const handleSubmit = async () => {
@@ -97,7 +83,7 @@ export function SubmitPage({}) {
 
   if (!exercice) return <div style={{ padding: 20 }}>Chargement de l'exercice...</div>;
 
-  // Afficher le bouton IA si on a des erreurs
+  // Afficher le bouton IA si on a des erreurs (Compilation KO ou Tests KO)
   const showAiButton = result && (!result.compiled || !result.testsPassed);
 
   return (
@@ -138,26 +124,18 @@ export function SubmitPage({}) {
           <div style={{ flex: 1 }}></div>
 
           {/* Bouton IA (Visible seulement si erreur) */}
-          {showAiButton && (
-            <Button
-              label={fixing ? "Correction..." : "🪄 Demander correction IA"}
-              onClick={handleAiFix}
-              disabled={fixing || isSubmitted}
-              color="secondary"
-            />
-          )}
-
+          
           <Button
             label={loading ? "Exécution..." : "▶️ Tester mon code"}
             onClick={handleRun}
-            disabled={loading || isSubmitted || fixing} 
+            disabled={loading || isSubmitted } 
             color="warning" 
           />
 
           <Button
             label={isSubmitted ? "✅ Déjà Soumis" : "💾 Soumettre ma réponse"}
             onClick={handleSubmit}
-            disabled={loading || isSubmitted || fixing}
+            disabled={loading || isSubmitted }
             color="primary"
           />
         </div>
@@ -178,8 +156,16 @@ export function SubmitPage({}) {
             {/* CAS 1 : Erreur de Compilation */}
             {!result.compiled && (
               <div>
-                <strong>❌ Erreur de Compilation :</strong>
-                <pre style={{ background: "#2d2d2d", color: "#f87171", padding: 10, borderRadius: 5, overflowX: "auto" }}>
+                <strong style={{ display:'block', marginBottom: 5 }}>❌ Erreur de Compilation :</strong>
+                <pre style={{ 
+                    background: "#2d2d2d", 
+                    color: "#f87171", 
+                    padding: 15, 
+                    borderRadius: 5, 
+                    overflowX: "auto",
+                    fontFamily: "monospace",
+                    fontSize: "0.9rem"
+                }}>
                   {result.compilationOutput}
                 </pre>
               </div>
@@ -190,8 +176,8 @@ export function SubmitPage({}) {
               <div>
                 <strong style={{ color: "#b45309" }}>⚠️ Tests Échoués :</strong>
                 <ul style={{ listStyleType: "none", padding: 0, marginTop: 5 }}>
-                  {/* --- CORRECTION CRITIQUE ICI : (result.testsFailures || []) --- */}
-                  {(result.testsFailures || []).map((fail, idx) => (
+                  {/* Utilisation sécurisée de testFailures (attention à la typo s vs pas s dans votre backend) */}
+                  {(result.testFailures || []).map((fail, idx) => (
                     <li key={idx} style={{ 
                       background: "#fff", 
                       border: "1px solid #fecaca", 
@@ -205,15 +191,26 @@ export function SubmitPage({}) {
                     </li>
                   ))}
                 </ul>
-                {(!result.testsFailures || result.testsFailures.length === 0) && (
-                    <p style={{ fontStyle: "italic", color: "#666" }}>Aucun détail d'erreur retourné.</p>
+                
+                {/* Message spécial si aucun test n'est trouvé (Erreur fréquente chez les étudiants) */}
+                {(!result.testFailures || result.testFailures.length === 0) && (
+                    <div style={{ 
+                        marginTop: 10, 
+                        padding: 10, 
+                        backgroundColor: "#fff7ed", 
+                        borderLeft: "4px solid #f97316",
+                        color: "#9a3412"
+                    }}>
+                        <strong>Attention :</strong> Le code compile, mais aucun test n'a pu être exécuté.<br/>
+                        Vérifiez que vous avez bien respecté le nom de la classe et les signatures des méthodes demandées dans l'énoncé.
+                    </div>
                 )}
               </div>
             )}
             
              {/* CAS 3 : Compilation OK et Tests OK */}
              {result.compiled && result.testsPassed && (
-              <div style={{ color: "#047857" }}>
+              <div style={{ color: "#047857", fontWeight: "bold" }}>
                  Félicitations, votre code respecte toutes les consignes ! Vous pouvez le soumettre.
               </div>
             )}

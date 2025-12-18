@@ -96,7 +96,7 @@ async function handleAutoCorrection() {
     if (!checkResult.compiled) {
         feedbackForLLM = `Le code ne compile pas. Erreurs :\n${checkResult.compilationOutput}`;
     } else if (!checkResult.testsPassed) {
-        feedbackForLLM = `Le code compile mais les tests échouent :\n${checkResult.testsFailures.join("\n")}`;
+        feedbackForLLM = `Le code compile mais les tests échouent :\n${checkResult.testFailures.join("\n")}`;
     }
 
     try {
@@ -340,28 +340,48 @@ async function handleAutoCorrection() {
                       : "⚠️ Problème Détecté"}
                   </h3>
 
-                  {/* Cas : Erreur de Compilation */}
+                  {/* Cas 1 : Erreur de Compilation */}
                   {!checkResult.compiled && (
                     <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
-                      <strong>Le code ne compile pas :</strong>
-                      <pre style={{ whiteSpace: 'pre-wrap', marginTop: '5px' }}>{checkResult.compilationOutput}</pre>
+                      <strong>❌ Le code ne compile pas :</strong>
+                      <pre style={{ 
+                          whiteSpace: 'pre-wrap', 
+                          marginTop: '5px', 
+                          background: '#fff', 
+                          padding: '10px', 
+                          borderRadius: '4px',
+                          border: '1px solid #fecaca' 
+                      }}>
+                        {checkResult.compilationOutput}
+                      </pre>
                     </div>
                   )}
 
-                  {/* Cas : Compilation OK mais Tests KO */}
-                  {/* On ajoute checkResult && au début pour être sûr que l'objet existe */}
-                  {checkResult && checkResult.compiled && !checkResult.testsPassed && (
+                  {/* Cas 2 : Compilation OK mais Tests KO */}
+                  {checkResult.compiled && !checkResult.testsPassed && (
                       <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
-                          <strong>Les tests ont échoué :</strong>
+                          <strong>❌ Les tests ont échoué :</strong>
                           <ul style={{ paddingLeft: '20px', marginTop: '5px' }}>
-                          {checkResult.testsFailures?.map((fail, i) => (
-                              <li key={i}>{fail}</li>
-                          ))}
+                            {/* Affichage sécurisé des erreurs */}
+                            {(checkResult.testFailures || []).length > 0 ? (
+                                (checkResult.testFailures || []).map((fail, i) => (
+                                    <li key={i} style={{ marginBottom: '5px', borderBottom: '1px dashed #fca5a5', paddingBottom: '2px' }}>
+                                        {fail}
+                                    </li>
+                                ))
+                            ) : (
+                                /* Cas critique : Pas de détails d'erreur */
+                                <li style={{ fontStyle: "italic", color: "#7f1d1d", backgroundColor: "#fef2f2", padding: "5px" }}>
+                                    Aucun test n'a pu être exécuté.<br/>
+                                    👉 Vérifiez que le nom de la classe dans "Tests unitaires" correspond bien à la "Solution attendue".<br/>
+                                    👉 Vérifiez les imports (org.junit.jupiter.api...).
+                                </li>
+                            )}
                           </ul>
                       </div>
                   )}
 
-                  {/* Bouton de Correction (Visible seulement si erreur) */}
+                  {/* Bouton de Correction Automatique */}
                   {(!checkResult.compiled || !checkResult.testsPassed) && (
                     <div style={{ marginTop: '15px' }}>
                       <Button 
@@ -373,37 +393,27 @@ async function handleAutoCorrection() {
                     </div>
                   )}
 
-                  {/* --- NOUVEAU BLOC : ZONE DE CORRECTION MANUELLE --- */}
-                  <div style={{ 
-                    marginTop: "20px", 
-                    padding: "15px", 
-                    backgroundColor: "#f8fafc", 
-                    borderRadius: "8px", 
-                    border: "1px solid #e2e8f0" 
-                  }}>
+                  {/* Zone de Correction Manuelle (Déjà présente dans votre code, on la garde) */}
+                  <div style={{ marginTop: "20px", padding: "15px", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
                     <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#475569" }}>
-                      🔧 Demander une modification / correction à l'IA
+                      🔧 Demander une modification précise
                     </h3>
-                    
                     <TextArea
-                      placeholder="Ex : Remplace la boucle for par un stream, ou corrige l'erreur de compilation..."
+                      placeholder="Ex : Change le nom de la classe pour 'Calculator'..."
                       value={correctionInstruction}
-                      rows={3}
+                      rows={2}
                       onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCorrectionInstruction(e.target.value)}
                       disabled={loading}
                     />
-                    
                     <div style={{ marginTop: "10px", display: "flex", justifyContent: "flex-end" }}>
                       <Button
                         color="warning"
-                        label={loading ? "Correction en cours..." : "✨ Appliquer la correction"}
+                        label={loading ? "..." : "✨ Appliquer"}
                         disabled={loading || !correctionInstruction.trim()}
                         onClick={handleManualCorrection}
                       />
                     </div>
                   </div>
-
-                  {/* --- FIN DU NOUVEAU BLOC --- */}
                 </div>
               )}
 

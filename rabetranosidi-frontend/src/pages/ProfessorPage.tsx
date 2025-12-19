@@ -8,114 +8,133 @@ import type { Professor } from "../types/Professor";
 import { ExerciseToolbar } from "../components/ExerciseToolbar";
 import { getProfessor } from "../services/professorService";
 
+// Import du CSS
+import "../CSS/ProfessorPage.css"; 
+
 export function ProfessorPage() {
   const navigate = useNavigate();
+  
+  // États de navigation et données
   const [active, setActive] = useState<"exercises" | "create" | "submissions" | "students">("exercises");
-  const [showStudents, setShowStudents] = useState(false);
+  
+  // États de filtrage
   const [queryStudents, setQueryStudents] = useState("");
   const [levelStudents, setLevelStudents] = useState<string | undefined>(undefined);
-
-  const [professor, setProfessor] = useState<Professor | undefined>();
   const [difficulty, setDifficulty] = useState<string | undefined>();
-
+  
+  // Données Professeur
+  const [professor, setProfessor] = useState<Professor | undefined>();
   const { id: profId } = useParams();
-
   const professorId = localStorage.getItem("professorId");
 
   useEffect(() => {
     if (professorId) {
-      setActive("exercises");
+      // On charge les données du prof
       (async () => {
-        const loadedProfessor = await getProfessor(Number(profId));
-        setProfessor(loadedProfessor);
+        try {
+          // Sécurisation si l'ID n'est pas un nombre valide
+          if (profId && !isNaN(Number(profId))) {
+            const loadedProfessor = await getProfessor(Number(profId));
+            setProfessor(loadedProfessor);
+          }
+        } catch (e) {
+          console.error("Erreur chargement prof", e);
+        }
       })();
     }
-  }, [profId]);
+  }, [profId, professorId]);
 
   return (
-    <div className="p-4">
-      <h1>Bienvenue dans l'espace professeur</h1>
+    <div className="prof-page-container">
+      
+      {/* En-tête Global */}
+      <header className="prof-header">
+        <h1 className="prof-title">Espace Professeur</h1>
+        <p className="prof-subtitle">
+          {professor ? `Bonjour, ${professor.firstname} ${professor.lastname}` : "Chargement..."}
+        </p>
+      </header>
 
+      {/* Navigation par Onglets */}
       <Tabs>
-        <TabsItem label="Mes exercices" onClick={() => setActive("exercises")} />
-        <TabsItem label="Créer" onClick={() => setActive("create")} />
-        <TabsItem label="Soumissions" onClick={() => setActive("submissions")} />
-        <TabsItem label="Étudiants" onClick={() => setActive("students")} />
+        <TabsItem label="📚 Mes exercices" active={active === "exercises"} onClick={() => setActive("exercises")} />
+        <TabsItem label="➕ Créer" active={active === "create"} onClick={() => setActive("create")} />
+        <TabsItem label="📝 Soumissions" active={active === "submissions"} onClick={() => setActive("submissions")} />
+        <TabsItem label="🎓 Étudiants" active={active === "students"} onClick={() => setActive("students")} />
       </Tabs>
 
-      <div style={{ marginTop: 16 }}>
-
+      {/* Zone de Contenu Dynamique */}
+      <div className="prof-content-area">
+        
+        {/* === ONGLET EXERCICES === */}
         {active === "exercises" && (
-          <div>
-            {/* remplacer par ton <ExerciseList /> */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2>Mes exercices</h2>
-              
+          <div className="prof-card">
+            <div className="section-header">
+              <h2 className="section-title">Gestion des Exercices</h2>
+              <Button label="Nouvel Exercice" color="primary" onClick={() => navigate("create")} />
             </div>
-            <div style={{ marginTop: 12 }}>
-              
-              {professor && (
-                <>
+
+            {professor && (
+              <>
+                <div className="toolbar-wrapper">
                   <ExerciseToolbar
                     professor={professor}
                     setProfessor={setProfessor}
                     level={difficulty}
                     setLevel={setDifficulty}
                   />
-                  <ExerciceList
-                    professorId={professor?.id}
-                    difficulty={difficulty}
-                    mode="professor"
-                  />
-                </>
-              )}
-              
-              
-            </div>
+                </div>
+                <ExerciceList
+                  professorId={professor?.id}
+                  difficulty={difficulty}
+                  mode="professor"
+                />
+              </>
+            )}
           </div>
         )}
 
+        {/* === ONGLET CRÉER (Redirection ou Info) === */}
         {active === "create" && (
-          <div>
-            <h2>Créer un exercice</h2>
-            <Button color="dark" label="Nouveau" onClick={() => navigate("create")} />
+          <div className="prof-card empty-state-card">
+            <h2>Création de contenu</h2>
+            <p className="empty-text">
+              Utilisez notre assistant IA pour générer de nouveaux exercices rapidement.
+            </p>
+            <Button size="large" color="primary" label="Lancer l'éditeur d'exercice" onClick={() => navigate("create")} />
           </div>
         )}
 
+        {/* === ONGLET SOUMISSIONS === */}
         {active === "submissions" && (
-          <div>
-            <h2>Soumissions</h2>
-            <p>Files des soumissions récentes — possibilité d'ouvrir une soumission pour corriger.</p>
+          <div className="prof-card">
+            <div className="section-header">
+              <h2 className="section-title">Dernières soumissions</h2>
+            </div>
+            <p style={{ color: "#6b7280", fontStyle: "italic" }}>
+              [Tableau des soumissions à venir ici...]
+            </p>
           </div>
         )}
 
+        {/* === ONGLET ÉTUDIANTS === */}
         {active === "students" && (
-          <div>
-            <h2>Groupes / Étudiants</h2>
+          <div className="prof-card">
+            <div className="section-header">
+              <h2 className="section-title">Annuaire des Étudiants</h2>
+            </div>
 
-            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-              <Button
-                color="dark"
-                label={showStudents ? "Masquer la liste" : "Afficher les étudiants"}
-                onClick={() => setShowStudents(s => !s)}
+            <div className="toolbar-wrapper">
+              <StudentToolbar
+                query={queryStudents}
+                setQuery={setQueryStudents}
+                level={levelStudents}
+                setLevel={setLevelStudents}
+                onAdd={() => console.log("Ajouter étudiant")}
               />
             </div>
 
-            {showStudents && (
-              <>
-                <StudentToolbar
-                  query={queryStudents}
-                  setQuery={setQueryStudents}
-                  level={levelStudents}
-                  setLevel={setLevelStudents}
-                  onAdd={() => {/* TODO: action rapide d'ajout si besoin */}}
-                />
-
-                <div style={{ marginTop: 12 }}>
-                  <StudentList />
-                </div>
-              </>
-            )}
+            <StudentList />
           </div>
         )}
         

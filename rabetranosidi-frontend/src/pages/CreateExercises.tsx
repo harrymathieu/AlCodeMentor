@@ -4,90 +4,52 @@ import { addPrompt, checkExercise, deletePrompt, regenerate, requestCorrection }
 import { useNavigate, useParams } from "react-router-dom";
 import { Editor } from "@monaco-editor/react";
 import type { Exercice } from "../types/Exercice";
-import "../CSS/CreateExercises.css";
+import "../CSS/CreateExercises.css"; 
 import type { Prompt } from "../types/Prompt";
 import { validate } from "../services/ExerciseService";
 import type { ExecutionResult } from "../types/ExecutionResult";
 
-
-
 export function CreateExercises() {
   const [prompt, setPrompt] = useState("");
-  const [correctionInstruction, setCorrectionInstruction] = useState("");
   const [exercice, setExercice] = useState<Exercice | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generated, setGenerated] = useState(false);
   const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
-  const navigator = useNavigate();
-
+  
   const [checkResult, setCheckResult] = useState<ExecutionResult | null>(null);
-
   const [isSaving, setIsSaving] = useState(false);
+  
+  // --- États pour la Modification Ciblée (Modale / Magic Button) ---
+  const [editingSection, setEditingSection] = useState<string | null>(null);
+  const [modalInstruction, setModalInstruction] = useState("");
 
+  // --- État pour la Modification Générale (Petit Chat en bas) ---
+  const [manualInstruction, setManualInstruction] = useState("");
+
+  const [isCorrecting, setIsCorrecting] = useState(false); // Loader partagé pour les corrections
+
+  const navigator = useNavigate();
   const { id } = useParams(); 
 
-
-const handleSave = async () => {
+  // --- Gestion de la Sauvegarde ---
+  const handleSave = async () => {
     if (!exercice) return;
-
-    setIsSaving(true); // 1. On bloque le bouton (UX)
-
+    setIsSaving(true); 
     try {
-        // 2. On attend VRAIMENT la réponse du serveur
         await validate(exercice.id); 
-
-        // 3. Petit délai de sécurité (200ms)
-        // C'est l'astuce qui règle le problème d'affichage au retour.
-        // Ça laisse le temps à la base de données de finir son travail avant que
-        // la page d'accueil ne recharge la liste.
         await new Promise(resolve => setTimeout(resolve, 200));
-
         alert("Exercice enregistré avec succès !");
-        
-        // 4. Maintenant on redirige
         navigator(-1);
-
     } catch (error) {
         console.error(error);
         alert("Erreur lors de la validation.");
     } finally {
         setIsSaving(false);
     }
-};
+  };
 
-  async function handleManualCorrection() {
-    // Vérifications de sécurité
-    if (!initialPrompt || !correctionInstruction.trim()) return;
-    
-    setLoading(true);
-    setError(null);
-
-    try {
-      // 1. Appel au backend (exactement comme le Swagger)
-      const correctedPrompt = await requestCorrection(initialPrompt.id, correctionInstruction);
-
-      if (!correctedPrompt.exercise) {
-        throw new Error("L'IA n'a pas renvoyé d'exercice corrigé.");
-      }
-
-      // 2. Mise à jour de l'affichage avec le nouveau résultat
-      setInitialPrompt(correctedPrompt);
-      setExercice(correctedPrompt.exercise);
-      setCorrectionInstruction(""); // On vide le champ après l'envoi
-
-      // 3. On relance automatiquement le "Check" (Compilation/Test) sur le nouveau code
-      const newFeedback = await checkExercise(correctedPrompt.exercise.id);
-      setCheckResult(newFeedback);
-
-    } catch (e) {
-      console.error(e);
-      setError("Erreur lors de la correction manuelle.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+  // --- Gestion de la Génération Initiale ---
   async function handleGenerate() {
     if (!prompt.trim()) return;
     setLoading(true);
@@ -96,17 +58,13 @@ const handleSave = async () => {
 
     try {
       const p = await addPrompt(prompt, id ? parseInt(id) : undefined);
-
-      if (!p.exercise) {
-      throw new Error("Le modèle a répondu sans générer d'exercice.");
-      }
+      if (!p.exercise) throw new Error("Le modèle a répondu sans générer d'exercice.");
 
       setInitialPrompt(p);
       setExercice(p.exercise);
       setGenerated(true);
 
       const feedback = await checkExercise(p.exercise.id); 
-      
       setCheckResult(feedback);
 
     } catch (e) {
@@ -117,83 +75,151 @@ const handleSave = async () => {
     }
   }
 
+  // --- Gestion de la Régénération complète ---
+  async function regenerateExercise() {
+    if (!prompt.trim() || !initialPrompt) return;
+    setLoading(true);
+    setError(null);
+    try {
+        const p = await regenerate(initialPrompt.id, prompt);
+        if (!p.exercise) throw new Error("Erreur : le LLM n'a pas fourni d'exercice.");
+        setInitialPrompt(p);
+        setExercice(p.exercise);
+        const feedback = await checkExercise(p.exercise.id);
+        setCheckResult(feedback);
+    } catch (e) {
+        console.error(e);
+        setError("Erreur pendant la régénération.");
+    } finally {
+        setLoading(false);
+    }
+  }
 
+  // --- Cas 1 : Modification Ciblée (Via Modale / Magic Buttons) ---
+  async function handleTargetedCorrection() {
+    if (!initialPrompt || !modalInstruction.trim() || !exercice) return;
+    
+    let finalPrompt = modalInstruction;
+    
+    // On ajoute le contexte [FOCUS]
+    if (editingSection === "title") {
+        finalPrompt = `[FOCUS: TITRE] Modifie le titre : ${modalInstruction}`;
+    } else if (editingSection === "statement") {
+        finalPrompt = `[FOCUS: ÉNONCÉ] Réécris l'énoncé : ${modalInstruction}`;
+    } else if (editingSection === "skeleton") {
+        finalPrompt = `[FOCUS: CODE SQUELETTE] Modifie le code squelette : ${modalInstruction}`;
+    } else if (editingSection === "solution") {
+        finalPrompt = `[FOCUS: SOLUTION] Modifie la solution : ${modalInstruction}`;
+    } else if (editingSection === "tests") {
+        finalPrompt = `[FOCUS: TESTS] Modifie les tests unitaires : ${modalInstruction}`;
+    }
+
+    setIsCorrecting(true);
+    setEditingSection(null); // On ferme la modale
+    setModalInstruction(""); // On vide la modale
+
+    try {
+      const correctedPrompt = await requestCorrection(initialPrompt.id, finalPrompt);
+      if (!correctedPrompt.exercise) throw new Error("L'IA n'a pas renvoyé d'exercice corrigé.");
+      setInitialPrompt(correctedPrompt);
+      setExercice(correctedPrompt.exercise);
+      const newFeedback = await checkExercise(correctedPrompt.exercise.id);
+      setCheckResult(newFeedback);
+    } catch (e) {
+        console.error(e);
+        alert("Erreur lors de la correction ciblée.");
+    } finally {
+        setIsCorrecting(false);
+    }
+  }
+
+  // --- Cas 2 : Modification Générale (Petit Chat en bas) ---
+  async function handleManualCorrection() {
+    if (!initialPrompt || !manualInstruction.trim() || !exercice) return;
+    
+    setIsCorrecting(true);
+    // On garde l'instruction telle quelle, c'est une modif globale
+    const instruction = manualInstruction;
+    setManualInstruction(""); // On vide le champ général
+
+    try {
+      const correctedPrompt = await requestCorrection(initialPrompt.id, instruction);
+      if (!correctedPrompt.exercise) throw new Error("L'IA n'a pas renvoyé d'exercice corrigé.");
+      setInitialPrompt(correctedPrompt);
+      setExercice(correctedPrompt.exercise);
+      const newFeedback = await checkExercise(correctedPrompt.exercise.id);
+      setCheckResult(newFeedback);
+    } catch (e) {
+      console.error(e);
+      alert("Erreur lors de la correction manuelle.");
+    } finally {
+      setIsCorrecting(false);
+    }
+  }
+
+  // --- Cas 3 : Auto-Correction (Erreurs techniques) ---
   async function handleAutoCorrection() {
       if (!checkResult || !initialPrompt || !exercice) return;
-      
-      setLoading(true);
+      setIsCorrecting(true);
       
       let feedbackForLLM = "";
       if (!checkResult.compiled) {
-          feedbackForLLM = `Le code ne compile pas. Erreurs :\n${checkResult.compilationOutput}`;
+          feedbackForLLM = `[FOCUS: CORRECTION TECHNIQUE] Le code ne compile pas. Erreurs :\n${checkResult.compilationOutput}`;
       } else if (!checkResult.testsPassed) {
-          feedbackForLLM = `Le code compile mais les tests échouent :\n${checkResult.testFailures.join("\n")}`;
+          feedbackForLLM = `[FOCUS: CORRECTION TECHNIQUE] Le code compile mais les tests échouent. Erreurs :\n${checkResult.testFailures.join("\n")}`;
       }
 
       try {
-          // On appelle le endpoint de correction (sur l'ID du Prompt cette fois)
           const correctedPrompt = await requestCorrection(initialPrompt.id, feedbackForLLM);
-          
           if (!correctedPrompt.exercise) throw new Error("Correction vide");
-
-          // Mise à jour de l'affichage avec le nouveau code
           setInitialPrompt(correctedPrompt);
           setExercice(correctedPrompt.exercise);
-          
-          // On relance une vérification automatique sur le nouveau code
           const newFeedback = await checkExercise(correctedPrompt.exercise.id);
           setCheckResult(newFeedback);
-          
       } catch (e) {
           console.error(e);
-          setError("L'auto-correction a échoué.");
+          alert("L'auto-correction a échoué.");
       } finally {
-          setLoading(false);
+          setIsCorrecting(false);
       }
   }
 
-  async function regenerateExercise() {
-  if (!prompt.trim() || !initialPrompt) return;
-  setLoading(true);
-  setError(null);
-
-  try {
-    const p = await regenerate(initialPrompt.id, prompt);
-
-    if (!p.exercise) {
-      throw new Error("Erreur : le LLM n'a pas fourni d'exercice.");
-    }
-
-    setInitialPrompt(p);
-    setExercice(p.exercise);
-  } catch (e) {
-    console.error(e);
-    setError("Erreur pendant la régénération de l'exercice 😥");
-  } finally {
-    setLoading(false);
-  }
-}
+  // Composant Bouton Magique
+  const MagicButton = ({ section }: { section: string }) => (
+    <button 
+       className="magic-btn"
+       onClick={() => setEditingSection(section)}
+       title={`Modifier ${section} avec l'IA`}
+       disabled={isCorrecting}
+    >
+       🪄 Modifier
+    </button>
+  );
 
   const hasExercise = !!exercice;
 
   return (
     <div className="ce-page">
+      {/* --- Loader Global (Overlay) --- */}
+      {isCorrecting && (
+          <div className="global-loader-overlay">
+              <div className="spinner"></div>
+              <p>L'IA applique vos modifications...</p>
+          </div>
+      )}
+
       <header className="ce-hero">
         <div>
           <h1 className="ce-title">Studio d’exercices LLM</h1>
           <p className="ce-subtitle">
-            Écrivez un prompt, laissez le modèle générer un exercice, puis ajustez le titre,
-            l’énoncé et le code avant d’enregistrer.
+            Générez, testez et affinez vos exercices avec l'assistant IA.
           </p>
         </div>
-        {id && (
-          <div className="ce-prof-tag">
-            <span>Professeur n°{id}</span>
-          </div>
-        )}
+        {id && <div className="ce-prof-tag"><span>Professeur n°{id}</span></div>}
       </header>
 
       <main className="ce-layout">
+        {/* === GAUCHE : PROMPT === */}
         <section className="ce-panel ce-panel--prompt">
           <div className="ce-panel-header">
             <h2>Prompt</h2>
@@ -202,76 +228,33 @@ const handleSave = async () => {
 
           <TextArea
             size="large"
-            placeholder="Ex : Génère un exercice Java pour des L2 sur les boucles for et les tableaux…"
-            label="Décrivez l’exercice à générer"
+            placeholder="Ex : Génère un exercice Java sur les boucles..."
             value={prompt}
             rows={10}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setPrompt(e.target.value)}
           />
 
           <div className="ce-status-row">
-            {loading && (
-              <Text className="ce-status ce-status--loading">
-                ⏳ Le LLM réfléchit… (ça peut prendre quelques secondes)
-              </Text>
-            )}
-            {error && (
-              <Text className="ce-status ce-status--error">
-                {error}
-              </Text>
-            )}
-            {!loading && !error && hasExercise && (
-              <Text className="ce-status ce-status--ok">
-                Exercice généré, vous pouvez le modifier.
-              </Text>
-            )}
+            {loading && <Text className="ce-status ce-status--loading">⏳ Génération en cours...</Text>}
+            {error && <Text className="ce-status ce-status--error">{error}</Text>}
           </div>
 
           <div className="ce-button-row">
             {!generated ? (
-              <Button
-                color="dark"
-                label={loading ? "Génération en cours..." : "Générer l'exercice"}
-                disabled={loading || !prompt.trim()}
-                onClick={handleGenerate}
-              />
+              <Button color="dark" label={loading ? "..." : "Générer l'exercice"} disabled={loading || !prompt.trim()} onClick={handleGenerate} />
             ) : (
-              <Button
-                color="light"
-                label="🔄 Régénérer avec ce prompt"
-                disabled={loading}
-                onClick={regenerateExercise}
-              />
+              <Button color="light" label="🔄 Régénérer tout" disabled={loading} onClick={regenerateExercise} />
             )}
-
             {prompt && (
-              <Button
-                color="light"
-                label="Effacer le prompt"
-                onClick={() => {
-                  setPrompt("");
-                  setError(null);
-                }}
-              />
-            )}
-
-            {prompt && (
-              <Button
-                color="light"
-                label="Retour"
-                onClick={() => {
-                  setPrompt("");
-                  setError(null);
-                  deletePrompt(initialPrompt ? initialPrompt.id : 0).catch((err) => {console.error("Erreur lors de la suppression du prompt :", err);});
+              <Button color="light" label="Retour" onClick={() => {
+                  if(initialPrompt) deletePrompt(initialPrompt.id).catch(console.error);
                   navigator(-1);
-                }}
-              />
+              }} />
             )}
           </div>
-
         </section>
 
-        
+        {/* === DROITE : RESULTAT === */}
         <section className="ce-panel ce-panel--result">
           <div className="ce-panel-header">
             <h2>Exercice généré</h2>
@@ -280,153 +263,131 @@ const handleSave = async () => {
 
           {!hasExercise && !loading && (
             <div className="ce-empty-state">
-              <p className="ce-empty-title">Aucun exercice généré pour l’instant</p>
-              <p className="ce-empty-text">
-                Écrivez un prompt à gauche puis cliquez sur <strong>“Générer l'exercice”</strong>.
-                Le titre, l’énoncé, le squelette et une solution proposée apparaîtront ici.
-              </p>
+              <p className="ce-empty-text">L'exercice apparaîtra ici.</p>
             </div>
           )}
 
           {hasExercise && exercice && (
             <div className="ce-result">
+              
+              {/* Titre */}
               <div className="ce-field-block">
-                <label className="ce-label">Titre de l’exercice</label>
-                <TextArea
-                  value={exercice.title ?? ""}
-                  rows={2}
-                />
+                <div className="ce-label-row">
+                    <label className="ce-label">Titre</label>
+                    <MagicButton section="title" />
+                </div>
+                <TextArea value={exercice.title ?? ""} rows={1} readOnly />
               </div>
 
+              {/* Énoncé */}
               <div className="ce-field-block">
-                <label className="ce-label">Énoncé</label>
-                <TextArea
-                  value={exercice.statement ?? ""}
-                  rows={8}
-                />
+                <div className="ce-label-row">
+                    <label className="ce-label">Énoncé</label>
+                    <MagicButton section="statement" />
+                </div>
+                <TextArea value={exercice.statement ?? ""} rows={6} readOnly />
               </div>
 
+              {/* Code Grid */}
               <div className="ce-code-grid">
                 <div className="ce-code-block">
                   <div className="ce-code-header">
                     <span className="ce-label">Code squelette</span>
+                    <MagicButton section="skeleton" />
                   </div>
                   <Editor
-                    height="220px"
+                    height="250px"
                     defaultLanguage="java"
                     value={exercice.skeletonCode ?? ""}
-                    options={{
-                      readOnly: true,
-                      minimap: { enabled: false },
-                      fontSize: 13,
-                    }}
+                    options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
                   />
                 </div>
 
                 <div className="ce-code-block">
                   <div className="ce-code-header">
                     <span className="ce-label">Solution attendue</span>
+                    <MagicButton section="solution" />
                   </div>
                   <Editor
-                    height="220px"
+                    height="250px"
                     defaultLanguage="java"
                     value={exercice.solutionExample ?? ""}
-                    options={{
-                      readOnly: true,
-                      minimap: { enabled: false },
-                      fontSize: 13,
-                    }}
+                    options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
                   />
                 </div>
               </div>
 
+              {/* Tests */}
               <div className="ce-field-block">
-                <label className="ce-label">Tests unitaires</label>
+                <div className="ce-label-row">
+                    <label className="ce-label">Tests unitaires</label>
+                    <MagicButton section="tests" />
+                </div>
                 <Editor
-                  height="200px"
+                  height="250px"
                   defaultLanguage="java"
                   value={exercice.testUnitary ?? ""}
-                  options={{
-                    readOnly: true,
-                    minimap: { enabled: false },
-                    fontSize: 13,
-                  }}
+                  options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
                 />
               </div>
 
-             {/* --- Bloc de Feedback Technique --- */}
+              {/* --- FEEDBACK BOX --- */}
               {checkResult && (
                 <div className={`feedback-box ${checkResult.compiled && checkResult.testsPassed ? 'success' : 'failure'}`}>
-                  
                   <h3 className="feedback-title">
-                    {checkResult.compiled && checkResult.testsPassed 
-                      ? "✅ Code Valide et Testé" 
-                      : "⚠️ Problème Détecté"}
+                    {checkResult.compiled && checkResult.testsPassed ? "✅ Code Valide" : "⚠️ Problème Détecté"}
                   </h3>
 
-                  {/* Cas 1 : Erreur de Compilation */}
                   {!checkResult.compiled && (
                     <div className="error-section">
-                      <strong>❌ Le code ne compile pas :</strong>
-                      <pre className="compilation-output">
-                        {checkResult.compilationOutput}
-                      </pre>
+                      <strong>❌ Compilation :</strong>
+                      <pre className="compilation-output">{checkResult.compilationOutput}</pre>
                     </div>
                   )}
 
-                  {/* Cas 2 : Compilation OK mais Tests KO */}
                   {checkResult.compiled && !checkResult.testsPassed && (
                       <div className="error-section">
-                          <strong>❌ Les tests ont échoué :</strong>
+                          <strong>❌ Tests échoués :</strong>
                           <ul className="test-failure-list">
-                            {/* Affichage sécurisé des erreurs */}
-                            {(checkResult.testFailures || []).length > 0 ? (
-                                (checkResult.testFailures || []).map((fail, i) => (
-                                    <li key={i} className="test-failure-item">
-                                        {fail}
-                                    </li>
-                                ))
-                            ) : (
-                                /* Cas critique : Pas de détails d'erreur */
-                                <li className="critical-error-item">
-                                    Aucun test n'a pu être exécuté.<br/>
-                                    👉 Vérifiez que le nom de la classe dans "Tests unitaires" correspond bien à la "Solution attendue".<br/>
-                                    👉 Vérifiez les imports (org.junit.jupiter.api...).
-                                </li>
-                            )}
+                            {(checkResult.testFailures || []).map((fail, i) => (
+                                <li key={i} className="test-failure-item">{fail}</li>
+                            ))}
                           </ul>
                       </div>
                   )}
 
-                  {/* Bouton de Correction Automatique */}
                   {(!checkResult.compiled || !checkResult.testsPassed) && (
                     <div className="auto-correction-wrapper">
                       <Button 
                         color="warning" 
-                        label={loading ? "Correction en cours..." : "🪄 Demander à l'IA de corriger"}
-                        disabled={loading}
+                        label={isCorrecting ? "Correction..." : "🪄 Corriger automatiquement les erreurs"}
+                        disabled={isCorrecting}
                         onClick={handleAutoCorrection}
                       />
                     </div>
                   )}
 
-                  {/* Zone de Correction Manuelle */}
+                  {/* --- ZONE DE CORRECTION GÉNÉRALE (LE PETIT CHAT RESTAURÉ) --- */}
                   <div className="manual-correction-box">
                     <h3 className="manual-correction-title">
-                      🔧 Demander une modification précise
+                      🔧 Modification Générale
                     </h3>
+                    <p style={{ fontSize: "0.85rem", color: "#64748b", margin: "0 0 8px 0" }}>
+                        Utilisez cette zone pour des changements globaux (ex: "Traduis tout en anglais"). 
+                        Pour des changements précis, utilisez les boutons 🪄 ci-dessus.
+                    </p>
                     <TextArea
-                      placeholder="Ex : Change le nom de la classe pour 'Calculator'..."
-                      value={correctionInstruction}
+                      placeholder="Ex : Augmente la difficulté, change le thème..."
+                      value={manualInstruction}
                       rows={2}
-                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCorrectionInstruction(e.target.value)}
-                      disabled={loading}
+                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setManualInstruction(e.target.value)}
+                      disabled={isCorrecting}
                     />
                     <div className="manual-correction-actions">
                       <Button
                         color="warning"
-                        label={loading ? "..." : "✨ Appliquer"}
-                        disabled={loading || !correctionInstruction.trim()}
+                        label={isCorrecting ? "..." : "✨ Appliquer"}
+                        disabled={isCorrecting || !manualInstruction.trim()}
                         onClick={handleManualCorrection}
                       />
                     </div>
@@ -438,7 +399,7 @@ const handleSave = async () => {
                   <Button
                       color="primary"
                       label={isSaving ? "Enregistrement..." : "💾 Enregistrer cet exercice"}
-                      disabled={isSaving} 
+                      disabled={isSaving || isCorrecting} 
                       onClick={handleSave}
                   />
               </div>
@@ -446,6 +407,41 @@ const handleSave = async () => {
           )}
         </section>
       </main>
+
+      {/* --- MODALE DE MODIFICATION CIBLÉE (Overlay) --- */}
+      {editingSection && (
+          <div className="modal-overlay">
+              <div className="modal-content">
+                  <div className="modal-header">
+                    <h3>🪄 Modification : {editingSection.toUpperCase()}</h3>
+                    <button className="close-btn" onClick={() => setEditingSection(null)}>×</button>
+                  </div>
+                  
+                  <p className="modal-desc">
+                      Instruction spécifique pour <strong>{editingSection}</strong>.
+                  </p>
+                  
+                  <textarea 
+                      className="modal-textarea"
+                      autoFocus
+                      value={modalInstruction}
+                      onChange={(e) => setModalInstruction(e.target.value)}
+                      placeholder="Ex : Ajoute un cas limite, change le nom..."
+                      rows={4}
+                  />
+                  
+                  <div className="modal-actions">
+                      <Button label="Annuler" variant="ghost" onClick={() => setEditingSection(null)} />
+                      <Button 
+                        label="✨ Appliquer" 
+                        onClick={handleTargetedCorrection} 
+                        disabled={!modalInstruction.trim()}
+                      />
+                  </div>
+              </div>
+          </div>
+      )}
+
     </div>
   );
 }

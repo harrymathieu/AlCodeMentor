@@ -1,0 +1,91 @@
+/* Container global de la page : Fond gris clair pour faire ressortir les cartes */
+.prof-page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: #f8f9fa; /* Gris très léger */
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* En-tête de la page */
+.prof-header {
+  margin-bottom: 30px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 20px;
+}
+
+.prof-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.prof-subtitle {
+  color: #6b7280;
+  margin-top: 5px;
+  font-size: 1rem;
+}
+
+/* Zone de contenu principal (sous les onglets) */
+.prof-content-area {
+  margin-top: 25px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Style "Carte" pour les sections */
+.prof-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  border: 1px solid #e5e7eb;
+  padding: 25px;
+}
+
+/* En-têtes de section (H2 à l'intérieur des cartes) */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+/* Barre d'outils (Filtres, Recherche) */
+.toolbar-wrapper {
+  background-color: #f9fafb;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px dashed #d1d5db;
+}
+
+/* État vide ou appel à l'action */
+.empty-state-card {
+  text-align: center;
+  padding: 40px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px dashed #d1d5db;
+}
+
+.empty-text {
+  color: #6b7280;
+  margin-bottom: 20px;
+  font-size: 1.1rem;
+}
+
+/* Animation simple */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

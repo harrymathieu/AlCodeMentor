@@ -122,10 +122,8 @@ public class MyLocalLLama implements ChatModel {
         ModelParameters params = new ModelParameters()
                 .setModel("llama-runtime/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf")
                 .setCtxSize(2048)
-                .setGpuLayers(27) // 43 couches = Tout le modèle Qwen 3B sur le GPU
-                .setParallel(2)
+                .setGpuLayers(26) // 43 couches = Tout le modèle Qwen 3B sur le GPU
                 .setBatchSize(256);
-
         this.model = new LlamaModel(params);
     }
 

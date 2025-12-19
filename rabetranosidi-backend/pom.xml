@@ -226,55 +226,55 @@
                 </execution>
 
                 <execution>
-                    <id>compile-gpu-lib</id>
-                    <phase>initialize</phase>
-                    <goals>
-                        <goal>exec</goal>
-                    </goals>
-                    <configuration>
-                        <executable>bash</executable>
-                        <arguments>
-                            <argument>../setup_gpu.sh</argument>
-                        </arguments>
-                    </configuration>
-                </execution>
+                     <id>compile-gpu-lib</id>
+                     <phase>initialize</phase>
+                     <goals>
+                         <goal>exec</goal>
+                     </goals>
+                     <configuration>
+                         <executable>bash</executable>
+                         <arguments>
+                             <argument>./setup_gpu.sh</argument>
+                         </arguments>
+                     </configuration>
+                 </execution>
 
-            </executions>
-        </plugin>
+ </executions>
+</plugin>
 
-        <plugin>
-            <groupId>com.github.spotbugs</groupId>
-            <artifactId>spotbugs-maven-plugin</artifactId>
-            <version>4.8.6.6</version> <configuration>
-            <effort>Max</effort>
-            <threshold>Low</threshold>
-            <xmlOutput>true</xmlOutput>
-            <failOnError>true</failOnError>
-            <includeFilterFile>spotbugs-security-include.xml</includeFilterFile>
-            <excludeFilterFile>spotbugs-security-exclude.xml</excludeFilterFile>
-            <plugins>
-                <plugin>
-                    <groupId>com.h3xstream.findsecbugs</groupId>
-                    <artifactId>findsecbugs-plugin</artifactId>
-                    <version>1.12.0</version>
-                </plugin>
-            </plugins>
-        </configuration>
-            <executions>
-                <execution>
-                    <goals>
-                        <goal>check</goal>
-                    </goals>
-                </execution>
-            </executions>
-        </plugin>
-
-
+<plugin>
+ <groupId>com.github.spotbugs</groupId>
+ <artifactId>spotbugs-maven-plugin</artifactId>
+ <version>4.8.6.6</version> <configuration>
+ <effort>Max</effort>
+ <threshold>Low</threshold>
+ <xmlOutput>true</xmlOutput>
+ <failOnError>true</failOnError>
+ <includeFilterFile>spotbugs-security-include.xml</includeFilterFile>
+ <excludeFilterFile>spotbugs-security-exclude.xml</excludeFilterFile>
+ <plugins>
+     <plugin>
+         <groupId>com.h3xstream.findsecbugs</groupId>
+         <artifactId>findsecbugs-plugin</artifactId>
+         <version>1.12.0</version>
+     </plugin>
+ </plugins>
+</configuration>
+ <executions>
+     <execution>
+         <goals>
+             <goal>check</goal>
+         </goals>
+     </execution>
+ </executions>
+</plugin>
 
 
 
 
-    </plugins>
+
+
+</plugins>
 
 </build>
 

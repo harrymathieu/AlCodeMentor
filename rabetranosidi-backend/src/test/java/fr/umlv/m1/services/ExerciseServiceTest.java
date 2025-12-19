@@ -13,8 +13,16 @@ import static org.junit.jupiter.api.Assertions.*;
 @QuarkusTest
 class ExerciseServiceTest {
 
-    @Inject ExerciseService exerciseService;
-    @Inject ProfessorService professorService;
+    // Champs finaux
+    private final ExerciseService exerciseService;
+    private final ProfessorService professorService;
+
+    // ✅ Injection par constructeur (Consigne respectée)
+    @Inject
+    public ExerciseServiceTest(ExerciseService exerciseService, ProfessorService professorService) {
+        this.exerciseService = exerciseService;
+        this.professorService = professorService;
+    }
 
     @Test
     void testAddAndValidateExercise() {
@@ -30,11 +38,11 @@ class ExerciseServiceTest {
 
         assertNotNull(exo.getId());
 
-        // ✅ CORRECTION : Ton service valide automatiquement, donc on attend TRUE
+        // Vérification de la validation par défaut (TRUE dans votre logique actuelle)
         assertTrue(exo.getValidated(), "L'exercice est validé par défaut dans la logique actuelle");
 
-        // 3. Test de la méthode validate() (optionnel car déjà validé)
-        // Pour tester que la méthode validate() marche vraiment, on le passe d'abord à false manuellement
+        // 3. Test de la méthode validate()
+        // On force à false pour vérifier que la méthode validate() fait bien son travail
         exo.setvalidated(false);
         exerciseService.validate(exo.getId());
 

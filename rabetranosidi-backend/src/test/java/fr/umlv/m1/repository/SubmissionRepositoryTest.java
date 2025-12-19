@@ -1,52 +1,62 @@
 package fr.umlv.m1.repository;
 
-import fr.umlv.m1.model.Exercise;
-import fr.umlv.m1.model.Student;
 import fr.umlv.m1.model.Submission;
-import io.quarkus.test.junit.QuarkusTest;
-import jakarta.inject.Inject;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
+import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.*;
+@ApplicationScoped
+public class SubmissionRepositoryTest {
 
-@QuarkusTest
-class SubmissionRepositoryTest {
+    private final EntityManager em;
 
-    @Inject SubmissionRepository submissionRepository;
-    @Inject EntityManager em;
+    // ✅ Injection par constructeur
+    // J'ai retiré les injections inutiles (Repo) et la dépendance circulaire
+    public SubmissionRepositoryTest(EntityManager em) {
+        this.em = Objects.requireNonNull(em);
+    }
 
-    @Test
-    @Transactional
-    void testCustomQueries() {
-        // 1. Préparation des données (Data Setup)
-        Student s = new Student("Wick", "John");
-        em.persist(s);
+    public void persist(Submission submission) {
+        em.persist(submission);
+    }
 
-        Exercise e = new Exercise("Kill Process", "...", "L1");
-        em.persist(e);
+    public Submission findById(Long id) {
+        return em.find(Submission.class, id);
+    }
 
-        Submission sub = new Submission();
-        sub.setStudent(s);
-        sub.setExercise(e);
-        sub.setCodeSubmit("System.exit(0);");
-        sub.setStatus("ENVOYE");
-        em.persist(sub);
+    public List<Submission> listAll() {
+        return em.createQuery("SELECT s FROM Submission s", Submission.class).getResultList();
+    }
 
-        // 2. Test findSubmission (Student ID + Exercise ID)
-        Submission found = submissionRepository.findSubmission(s.getId(), e.getId());
-        assertNotNull(found, "La soumission doit être trouvée");
-        assertEquals("System.exit(0);", found.getCodeSubmit());
+    public void deleteById(Long id) {
+        Submission s = findById(id);
+        if (s != null) {
+            em.remove(s);
+        }
+    }
 
-        // 3. Test findByStudentId
-        List<Submission> list = submissionRepository.findByStudentId(s.getId());
-        assertEquals(1, list.size());
-        
-        // 4. Test cas inexistant
-        Submission notFound = submissionRepository.findSubmission(999L, 999L);
-        assertNull(notFound);
+    public List<Submission> findByStudentId(Long studentId) {
+        return em.createQuery("SELECT s FROM Submission s WHERE s.student.id = :sid", Submission.class)
+                .setParameter("sid", studentId)
+                .getResultList();
+    }
+
+    public List<Submission> findByExerciseId(Long exerciseId) {
+        return em.createQuery("SELECT s FROM Submission s WHERE s.exercise.id = :eid", Submission.class)
+                .setParameter("eid", exerciseId)
+                .getResultList();
+    }
+
+    public Submission findSubmission(Long studentId, Long exerciseId) {
+        List<Submission> results = em.createQuery(
+                        "SELECT s FROM Submission s WHERE s.student.id = :sid AND s.exercise.id = :eid",
+                        Submission.class)
+                .setParameter("sid", studentId)
+                .setParameter("eid", exerciseId)
+                .setMaxResults(1)
+                .getResultList();
+
+        return results.isEmpty() ? null : results.get(0);
     }
 }

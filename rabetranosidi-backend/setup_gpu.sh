@@ -3,12 +3,9 @@
 # ==========================================
 # CONFIGURATION (Basée sur le dossier backend)
 # ==========================================
-# On part du principe qu'on est DANS rabetranosidi-backend
 NATIVE_LIBS_DIR="native-libs"
 TARGET_FILE="$NATIVE_LIBS_DIR/libjllama.so"
-
-# On construit le dossier temporaire UN NIVEAU AU-DESSUS (../)
-# pour ne pas polluer le code source du backend
+SIGNATURE_FILE="$NATIVE_LIBS_DIR/.gpu_signature"
 BUILD_DIR="../temp_llama_build_gpu"
 
 # Couleurs
@@ -18,46 +15,67 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 echo -e "${YELLOW}=== SETUP GPU (Context: Backend) ===${NC}"
-echo -e "📂 Dossier actuel : $(pwd)"
 
 # ==========================================
-# 0. VÉRIFICATION D'EXISTENCE
-# ==========================================
-if [ -f "$TARGET_FILE" ]; then
-    echo -e "${GREEN}✅ Le fichier libjllama.so existe déjà.${NC}"
-    exit 0
-fi
-
-# ==========================================
-# 1. DÉTECTION GPU
+# 1. DÉTECTION DU GPU ACTUEL
 # ==========================================
 if ! command -v nvcc &> /dev/null; then
     echo -e "${YELLOW}⚠️  NVCC introuvable. Mode CPU uniquement.${NC}"
     exit 0
 fi
 
-echo -e "${GREEN}✅ CUDA détecté. On lance la compilation...${NC}"
+# On récupère le nom unique de la carte graphique (ex: "NVIDIA GeForce RTX 3050")
+CURRENT_GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -n 1)
+
+if [ -z "$CURRENT_GPU_NAME" ]; then
+    echo -e "${RED}⚠️  Impossible d'identifier le GPU via nvidia-smi. On force la compilation par sécurité.${NC}"
+    CURRENT_GPU_NAME="UNKNOWN_GPU"
+else
+    echo -e "🔍 GPU Détecté : ${GREEN}$CURRENT_GPU_NAME${NC}"
+fi
 
 # ==========================================
-# 2. NETTOYAGE
+# 2. VÉRIFICATION INTELLIGENTE
 # ==========================================
-# Nettoyage de l'ancien build s'il a planté
+NEED_COMPILE=true
+
+if [ -f "$TARGET_FILE" ] && [ -f "$SIGNATURE_FILE" ]; then
+    STORED_GPU_NAME=$(cat "$SIGNATURE_FILE")
+
+    if [ "$CURRENT_GPU_NAME" == "$STORED_GPU_NAME" ]; then
+        echo -e "${GREEN}✅ La librairie est déjà compilée pour ce GPU ($STORED_GPU_NAME).${NC}"
+        echo -e "🚀 Skip compilation."
+        exit 0
+    else
+        echo -e "${YELLOW}🔄 Changement de GPU détecté !${NC}"
+        echo -e "   Ancien : $STORED_GPU_NAME"
+        echo -e "   Actuel : $CURRENT_GPU_NAME"
+        echo -e "   ➡️  Recompilation nécessaire..."
+        NEED_COMPILE=true
+    fi
+elif [ -f "$TARGET_FILE" ]; then
+    echo -e "${YELLOW}⚠️  Fichier trouvé mais sans signature. On recompile par sécurité.${NC}"
+else
+    echo -e "✨ Première installation détectée."
+fi
+
+# ==========================================
+# 3. NETTOYAGE
+# ==========================================
 if [ -d "$BUILD_DIR" ]; then rm -rf "$BUILD_DIR"; fi
 mkdir -p "$NATIVE_LIBS_DIR"
-
-# Sauvegarde du chemin absolu du backend pour le retour
 PROJECT_ROOT=$(pwd)
 
 # ==========================================
-# 3. COMPILATION
+# 4. COMPILATION
 # ==========================================
 echo -e "📥 Clonage dans $BUILD_DIR..."
 git clone https://github.com/kherud/java-llama.cpp.git "$BUILD_DIR" -q
 
 cd "$BUILD_DIR" || exit
 
-echo -e "☕ Compilation Java (Pré-requis)..."
-mvn compile -DskipTests -q
+echo -e "☕ Compilation Java..."
+mvn compile -DskipTests -q > /dev/null
 
 echo -e "🛠️  Configuration CMake..."
 mkdir build && cd build
@@ -68,34 +86,31 @@ cmake --build . --config Release -j 4
 
 if [ $? -ne 0 ]; then
     echo -e "${RED}❌ Erreur de compilation.${NC}"
-    # On reste dans le dossier pour que tu puisses voir les logs si besoin
     exit 1
 fi
 
 # ==========================================
-# 4. RÉCUPÉRATION (Le fix du "find")
+# 5. RÉCUPÉRATION & SIGNATURE
 # ==========================================
 echo -e "📦 Recherche du fichier généré..."
-
-# IMPORTANT : On remonte du dossier 'build' vers la racine du clone
 cd ..
-
-# On cherche le fichier .so partout (build, src, resources...)
 LIB_FOUND=$(find . -name "libjllama.so" | head -n 1)
 
 if [ -z "$LIB_FOUND" ]; then
-    echo -e "${RED}❌ Fichier introuvable. Voici ce qu'on a généré :${NC}"
-    find . -name "*.so"
+    echo -e "${RED}❌ Fichier introuvable.${NC}"
     exit 1
 fi
 
-echo -e "🚚 Copie vers le projet..."
+echo -e "🚚 Installation..."
 cp "$LIB_FOUND" "$PROJECT_ROOT/$TARGET_FILE"
 
+# === LA TOUCHE MAGIQUE : ON SAUVEGARDE LE NOM DU GPU ===
+echo "$CURRENT_GPU_NAME" > "$PROJECT_ROOT/$SIGNATURE_FILE"
+
 # ==========================================
-# 5. MÉNAGE
+# 6. FIN
 # ==========================================
 cd "$PROJECT_ROOT"
 rm -rf "$BUILD_DIR"
 
-echo -e "${GREEN}✅ SUCCÈS ! Installation terminée dans $TARGET_FILE${NC}"
+echo -e "${GREEN}✅ SUCCÈS ! Optimisé pour : $CURRENT_GPU_NAME${NC}"

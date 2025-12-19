@@ -1,6 +1,6 @@
 import { Editor } from "@monaco-editor/react";
 import { deleteExerciseById, getExerciceById, getExerciseBySubmissionId } from "../services/ExerciseService";
-import { requestCorrection } from "../services/PromptService"; // Assurez-vous que l'import pointe vers le bon fichier
+import { requestCorrection } from "../services/PromptService";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { Exercice } from "../types/Exercice";
@@ -17,17 +17,19 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
   const { id, submissionId, studentId } = useParams();
   const navigator = useNavigate();
 
-  // États de données
+  // --- États de données ---
   const [exercice, setExercice] = useState<Exercice | null>(null);
   const [submissionResult, setSubmissionResult] = useState<Submission | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   
-  // États d'interface
+  // --- États d'interface ---
   const [activeTab, setActiveTab] = useState<"details" | "submissions">("details");
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  // États pour la modification par IA (Correction Manuelle)
+  // --- États pour la modification Ciblée par IA ---
+  // 'skeleton' | 'solution' | 'tests' | null
+  const [editingSection, setEditingSection] = useState<string | null>(null); 
   const [correctionInstruction, setCorrectionInstruction] = useState("");
   const [isCorrecting, setIsCorrecting] = useState(false);
 
@@ -69,21 +71,33 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
     };
   }, [mode, id, submissionId, studentId]);
 
-  // --- Gestionnaire de la correction par IA ---
-  const handleManualCorrection = async () => {
+  // --- Gestionnaire de la correction CIBLÉE ---
+  const handleTargetedCorrection = async () => {
     if (!exercice || !correctionInstruction.trim()) return;
 
+    // Construction du prompt intelligent
+    let finalPrompt = correctionInstruction;
+    
+    // On ajoute le contexte [FOCUS] pour guider l'IA
+    if (editingSection === "skeleton") {
+        finalPrompt = `[FOCUS: CODE SQUELETTE] Modifie principalement le code squelette selon cette instruction (adapte le reste uniquement si nécessaire pour la compilation) : ${correctionInstruction}`;
+    } else if (editingSection === "solution") {
+        finalPrompt = `[FOCUS: SOLUTION] Modifie principalement la solution selon cette instruction : ${correctionInstruction}`;
+    } else if (editingSection === "tests") {
+        finalPrompt = `[FOCUS: TESTS] Modifie principalement les tests unitaires selon cette instruction : ${correctionInstruction}`;
+    }
+
     setIsCorrecting(true);
+    // On ferme la modale immédiatement pour l'UX, le loader se gère globalement ou via un toast idéalement
+    // Ici on garde la modale ouverte ou on la ferme, au choix. Fermons-la et montrons un état de chargement.
+    const sectionName = editingSection; 
+    setEditingSection(null); 
+    setCorrectionInstruction("");
+
     try {
-      // On envoie l'ID et l'instruction au backend
-      const updatedPrompt = await requestCorrection(exercice.id, correctionInstruction);
-      
-      // On met à jour l'exercice affiché avec les nouvelles données reçues
-      // (On suppose que updatedPrompt renvoie un objet compatible avec Exercice ou Prompt)
+      const updatedPrompt = await requestCorrection(exercice.id, finalPrompt);
       setExercice((prev) => prev ? { ...prev, ...updatedPrompt } : null);
-      
-      setCorrectionInstruction("");
-      alert("✨ Exercice mis à jour avec succès par l'IA !");
+      alert(`✨ Section ${sectionName} mise à jour avec succès !`);
     } catch (error) {
       console.error(error);
       alert("Erreur lors de la modification de l'exercice.");
@@ -92,12 +106,32 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
     }
   };
 
+  // Petit composant pour le bouton magique
+  const MagicButton = ({ section }: { section: string }) => (
+    <button 
+       className="magic-btn"
+       onClick={() => setEditingSection(section)}
+       title={`Modifier ${section} avec l'IA`}
+    >
+       🪄 Modifier
+    </button>
+ );
+
   if (loading) return <div className="loading-container"><div className="spinner"></div> Chargement...</div>;
   if (err) return <div className="error-container">Erreur: {err}</div>;
   if (!exercice) return <div className="error-container">Aucun exercice trouvé.</div>;
 
   return (
     <div className="check-exercise-container">
+        
+      {/* --- Loader Global si correction en cours --- */}
+      {isCorrecting && (
+          <div className="global-loader-overlay">
+              <div className="spinner"></div>
+              <p>L'IA travaille sur vos modifications...</p>
+          </div>
+      )}
+
       {/* --- En-tête de navigation --- */}
       <div className="header-actions">
         <Button label="← Retour" variant="ghost" onClick={() => window.history.back()} />
@@ -135,52 +169,31 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
         {/* ================= ONGLET DÉTAILS ================= */}
         {activeTab === "details" && (
           <div className="details-layout">
+            
             {/* Bloc Titre et Énoncé */}
             <div className="exercise-card info-card">
-              <h1 className="exercise-title">{exercice.title}</h1>
+              <div className="card-header-actions">
+                  <h1 className="exercise-title">{exercice.title}</h1>
+                  {/* On peut aussi modifier l'énoncé si on veut */}
+                  {mode === "professor" && <button className="magic-btn" onClick={() => setEditingSection("statement")}>🪄 Modifier Énoncé</button>}
+              </div>
               <div className="exercise-statement">
                 <strong>Énoncé :</strong>
                 <p>{exercice.statement}</p>
               </div>
             </div>
 
-            {/* --- ZONE DE MODIFICATION PAR IA (Professor Only) --- */}
-            {mode === "professor" && (
-                <div className="ai-modification-box">
-                    <div className="ai-header">
-                        <h3>🔧 Modifier cet exercice via IA</h3>
-                        <span className="ai-badge">Mode Professeur</span>
-                    </div>
-                    <p className="ai-desc">Demandez à l'IA de réécrire l'énoncé, changer les tests ou corriger le code squelette.</p>
-                    
-                    <textarea
-                        className="ai-textarea"
-                        placeholder="Ex : Change le nom de la classe pour 'Calculator' et ajoute un test pour la division par zéro..."
-                        value={correctionInstruction}
-                        rows={3}
-                        disabled={isCorrecting}
-                        onChange={(e) => setCorrectionInstruction(e.target.value)}
-                    />
-                    
-                    <div className="ai-actions">
-                        <Button
-                            color="warning"
-                            label={isCorrecting ? "Génération en cours..." : "✨ Appliquer les changements"}
-                            disabled={isCorrecting || !correctionInstruction.trim()}
-                            onClick={handleManualCorrection}
-                        />
-                    </div>
-                </div>
-            )}
-
             {/* Grille des Éditeurs */}
             <div className={`editors-grid ${mode === "professor" ? "three-cols" : "one-col"}`}>
               
               {/* Code Squelette */}
               <div className="editor-card">
-                <h3>🧩 Code Squelette</h3>
+                <div className="card-header-actions">
+                    <h3>🧩 Code Squelette</h3>
+                    {mode === "professor" && <MagicButton section="skeleton" />}
+                </div>
                 <Editor
-                  height="300px"  // <--- CHANGEMENT ICI (était 300px)
+                  height="600px"
                   defaultLanguage="java"
                   value={exercice.skeletonCode}
                   options={{ readOnly: true, minimap: { enabled: false }, scrollBeyondLastLine: false }}
@@ -192,9 +205,12 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
               {mode === "professor" && (
                 <>
                   <div className="editor-card">
-                    <h3>✅ Solution Attendue</h3>
+                    <div className="card-header-actions">
+                        <h3>✅ Solution Attendue</h3>
+                        <MagicButton section="solution" />
+                    </div>
                     <Editor
-                      height="300px" // <--- CHANGEMENT ICI
+                      height="600px"
                       defaultLanguage="java"
                       value={exercice.solutionExample}
                       options={{ readOnly: true, minimap: { enabled: false }, scrollBeyondLastLine: false }}
@@ -202,9 +218,12 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                     />
                   </div>
                   <div className="editor-card">
-                    <h3>🧪 Tests Unitaires</h3>
+                    <div className="card-header-actions">
+                        <h3>🧪 Tests Unitaires</h3>
+                        <MagicButton section="tests" />
+                    </div>
                     <Editor
-                      height="300px" // <--- CHANGEMENT ICI
+                      height="600px"
                       defaultLanguage="java"
                       value={exercice.testUnitary}
                       options={{ readOnly: true, minimap: { enabled: false }, scrollBeyondLastLine: false }}
@@ -288,6 +307,42 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
           </div>
         )}
       </div>
+
+      {/* --- MODALE DE MODIFICATION (Overlay) --- */}
+      {editingSection && (
+          <div className="modal-overlay">
+              <div className="modal-content">
+                  <div className="modal-header">
+                    <h3>🪄 Modification IA : {editingSection.toUpperCase()}</h3>
+                    <button className="close-btn" onClick={() => setEditingSection(null)}>×</button>
+                  </div>
+                  
+                  <p className="modal-desc">
+                      Décrivez la modification souhaitée pour <strong>{editingSection}</strong>.<br/>
+                      L'IA s'assurera que le reste du code reste cohérent.
+                  </p>
+                  
+                  <textarea 
+                      className="modal-textarea"
+                      autoFocus
+                      value={correctionInstruction}
+                      onChange={(e) => setCorrectionInstruction(e.target.value)}
+                      placeholder="Ex : Ajoute un cas limite, change le nom de la variable..."
+                      rows={4}
+                  />
+                  
+                  <div className="modal-actions">
+                      <Button label="Annuler" variant="ghost" onClick={() => setEditingSection(null)} />
+                      <Button 
+                        label="✨ Générer les changements" 
+                        onClick={handleTargetedCorrection} 
+                        disabled={!correctionInstruction.trim()}
+                      />
+                  </div>
+              </div>
+          </div>
+      )}
+
     </div>
   );
 }

@@ -164,6 +164,8 @@
             <version>5.13.4</version>
         </dependency>
 
+
+
 </dependencies>
 
 <build>
@@ -178,6 +180,17 @@
             </configuration>
         </plugin>
 
+        <plugin>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <version>3.5.2</version>
+            <configuration>
+                <argLine>--add-opens java.base/java.lang=ALL-UNNAMED</argLine>
+                <systemPropertyVariables>
+                    <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                    <maven.home>${maven.home}</maven.home>
+                </systemPropertyVariables>
+            </configuration>
+        </plugin>
 
 
         <plugin>
@@ -228,6 +241,7 @@
                     </configuration>
                 </execution>
 
+
                 <execution>
                      <id>compile-gpu-lib</id>
                      <phase>initialize</phase>
@@ -242,7 +256,13 @@
                      </configuration>
                  </execution>
 
+
                 </executions>
+
+
+ </executions>
+</plugin>
+
 
 
             </plugin>

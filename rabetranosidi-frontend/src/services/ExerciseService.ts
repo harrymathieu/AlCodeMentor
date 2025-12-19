@@ -1,6 +1,6 @@
 import type { Exercice } from "../types/Exercice";
 
-export const API_URL = `${import.meta.env.VITE_API_URL || ""}/exercises`;
+export const API_URL = `${import.meta.env.VITE_API_URL || ""}/api/exercises`;
 
 
 export type ExerciseFilter = {

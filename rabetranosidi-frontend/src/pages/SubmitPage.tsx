@@ -5,7 +5,7 @@ import { getExerciceById } from "../services/ExerciseService";
 import Editor from "@monaco-editor/react";
 import { Button } from "@react-ui-org/react-ui";
 import { checkIfAlreadySubmitted } from "../services/SubmissionService";
-import { executeStudentCode, submitStudentCode, askAiToFixCode } from "../services/studentService";
+import { executeStudentCode, submitStudentCode } from "../services/studentService";
 import type { ExecutionResult } from "../types/ExecutionResult";
 
 export function SubmitPage({}) {
@@ -83,8 +83,7 @@ export function SubmitPage({}) {
 
   if (!exercice) return <div style={{ padding: 20 }}>Chargement de l'exercice...</div>;
 
-  // Afficher le bouton IA si on a des erreurs (Compilation KO ou Tests KO)
-  const showAiButton = result && (!result.compiled || !result.testsPassed);
+  
 
   return (
     <div style={{ padding: 20, maxWidth: "1200px", margin: "0 auto" }}>

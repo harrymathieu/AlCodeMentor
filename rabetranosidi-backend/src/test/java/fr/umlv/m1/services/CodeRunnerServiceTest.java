@@ -10,16 +10,25 @@ import static org.junit.jupiter.api.Assertions.*;
 @QuarkusTest
 class CodeRunnerServiceTest {
 
-    @Inject CodeRunnerService runnerService;
+    // Champ final
+    private final CodeRunnerService runnerService;
+
+    // ✅ Injection par constructeur (Consigne respectée)
+    @Inject
+    public CodeRunnerServiceTest(CodeRunnerService runnerService) {
+        this.runnerService = runnerService;
+    }
 
     @Test
     void testSimpleCompilationAndExecution() {
+        // Code source valide
         String code = """
             public class Calcul {
                 public int sum(int a, int b) { return a + b; }
             }
             """;
 
+        // Test unitaire valide
         String test = """
             import org.junit.jupiter.api.Test;
             import static org.junit.jupiter.api.Assertions.*;
@@ -34,19 +43,21 @@ class CodeRunnerServiceTest {
 
         ExecutionResult res = runnerService.compileAndTest(code, test);
 
+        // Assertions standards JUnit 5
         assertTrue(res.compiled(), "Le code devrait compiler\nErreurs: " + res.compilationOutput());
         assertTrue(res.testsPassed(), "Les tests devraient passer");
         assertEquals(0, res.testFailures().size());
     }
-    
+
     @Test
     void testCompilationError() {
         String code = "public class A { ERREUR SYNTAXE }";
         String test = "class ATest {}";
-        
+
         ExecutionResult res = runnerService.compileAndTest(code, test);
-        
-        assertFalse(res.compiled());
-        assertFalse(res.compilationOutput().isEmpty());
+
+        // On s'attend à ce que ça échoue
+        assertFalse(res.compiled(), "La compilation aurait dû échouer");
+        assertFalse(res.compilationOutput().isEmpty(), "Il doit y avoir des erreurs de compilation");
     }
 }

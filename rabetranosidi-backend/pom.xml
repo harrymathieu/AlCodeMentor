@@ -105,25 +105,25 @@
             <artifactId>jackson-annotations</artifactId>
             <version>2.20</version>
         </dependency>
-        
+
         <!-- JPA avec Hibernate -->
-	    <dependency>
-	        <groupId>io.quarkus</groupId>
-	        <artifactId>quarkus-rest-jackson</artifactId>
-	    </dependency>
-	
-	    <!-- JDBC DuckDB -->
-	    <dependency>
-	        <groupId>io.quarkus</groupId>
-	        <artifactId>quarkus-hibernate-orm</artifactId>
-	        <version>3.28.1</version>
-	    </dependency>
-	    
-	    <dependency>
-		    <groupId>org.duckdb</groupId>
-		    <artifactId>duckdb_jdbc</artifactId>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest-jackson</artifactId>
+        </dependency>
+
+        <!-- JDBC DuckDB -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm</artifactId>
+            <version>3.28.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.duckdb</groupId>
+            <artifactId>duckdb_jdbc</artifactId>
             <version>1.4.0.0</version>
-		</dependency>
+        </dependency>
 
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -164,56 +164,56 @@
             <version>5.13.4</version>
         </dependency>
 
-</dependencies>
+    </dependencies>
 
-<build>
+    <build>
 
-    <plugins>
-        <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-compiler-plugin</artifactId>
-            <version>3.14.0</version>
-            <configuration>
-                <release>25</release>
-            </configuration>
-        </plugin>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.0</version>
+                <configuration>
+                    <release>25</release>
+                </configuration>
+            </plugin>
 
 
 
-        <plugin>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-maven-plugin</artifactId>
-            <version>3.28.1</version>
-            <extensions>true</extensions>
+            <plugin>
+                <groupId>io.quarkus</groupId>
+                <artifactId>quarkus-maven-plugin</artifactId>
+                <version>3.28.1</version>
+                <extensions>true</extensions>
 
-            <executions>
-                <execution>
-                    <goals>
-                        <goal>build</goal>
-                    </goals>
-                </execution>
-            </executions>
-            <configuration>
-                <jvmArgs>--add-opens java.base/java.lang=ALL-UNNAMED</jvmArgs>
-            </configuration>
-        </plugin>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>build</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <jvmArgs>--add-opens java.base/java.lang=ALL-UNNAMED</jvmArgs>
+                </configuration>
+            </plugin>
 
-        <plugin>
-            <groupId>org.codehaus.mojo</groupId>
-            <artifactId>exec-maven-plugin</artifactId>
-            <version>3.6.1</version>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.1</version>
 
-            <executions>
-                <!--  Télécharger modèle -->
-                <execution>
-                    <id>download-model</id>
-                    <phase>generate-resources</phase>
-                    <goals><goal>exec</goal></goals>
-                    <configuration>
-                        <executable>bash</executable>
-                        <arguments>
-                            <argument>-c</argument>
-                            <argument><![CDATA[
+                <executions>
+                    <!--  Télécharger modèle -->
+                    <execution>
+                        <id>download-model</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>exec</goal></goals>
+                        <configuration>
+                            <executable>bash</executable>
+                            <arguments>
+                                <argument>-c</argument>
+                                <argument><![CDATA[
                                 mkdir -p ${project.basedir}/llama-runtime/models &&
                                 if [ ! -f ${project.basedir}/llama-runtime/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf ]; then
                                     echo "⬇ Téléchargement du modèle...";
@@ -224,23 +224,23 @@
                                     echo " Modèle déjà présent.";
                                 fi
                             ]]></argument>
-                        </arguments>
-                    </configuration>
-                </execution>
+                            </arguments>
+                        </configuration>
+                    </execution>
 
-                <execution>
-                     <id>compile-gpu-lib</id>
-                     <phase>initialize</phase>
-                     <goals>
-                         <goal>exec</goal>
-                     </goals>
-                     <configuration>
-                         <executable>bash</executable>
-                         <arguments>
-                             <argument>./setup_gpu.sh</argument>
-                         </arguments>
-                     </configuration>
-                 </execution>
+                    <execution>
+                        <id>compile-gpu-lib</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>bash</executable>
+                            <arguments>
+                                <argument>./setup_gpu.sh</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
 
                 </executions>
 
@@ -248,42 +248,53 @@
             </plugin>
 
             <plugin>
-             <groupId>com.github.spotbugs</groupId>
-             <artifactId>spotbugs-maven-plugin</artifactId>
-             <version>4.8.6.6</version> <configuration>
-             <effort>Max</effort>
-             <threshold>Low</threshold>
-             <xmlOutput>true</xmlOutput>
-             <failOnError>true</failOnError>
-             <includeFilterFile>spotbugs-security-include.xml</includeFilterFile>
-             <excludeFilterFile>spotbugs-security-exclude.xml</excludeFilterFile>
-             <plugins>
-                 <plugin>
-                     <groupId>com.h3xstream.findsecbugs</groupId>
-                     <artifactId>findsecbugs-plugin</artifactId>
-                     <version>1.12.0</version>
-                 </plugin>
-             </plugins>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.8.6.6</version> <configuration>
+                <effort>Max</effort>
+                <threshold>Low</threshold>
+                <xmlOutput>true</xmlOutput>
+                <failOnError>true</failOnError>
+                <includeFilterFile>spotbugs-security-include.xml</includeFilterFile>
+                <excludeFilterFile>spotbugs-security-exclude.xml</excludeFilterFile>
+                <plugins>
+                    <plugin>
+                        <groupId>com.h3xstream.findsecbugs</groupId>
+                        <artifactId>findsecbugs-plugin</artifactId>
+                        <version>1.12.0</version>
+                    </plugin>
+                </plugins>
             </configuration>
-             <executions>
-                 <execution>
-                     <goals>
-                         <goal>check</goal>
-                     </goals>
-                 </execution>
-             </executions>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <argLine>--add-opens java.base/java.lang=ALL-UNNAMED</argLine>
+                    <systemPropertyVariables>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <maven.home>${maven.home}</maven.home>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
 
 
 
 
 
+        </plugins>
 
-</plugins>
+    </build>
 
-</build>
-
-<!-- Filet de sécurité si ton settings.xml casse les miroirs (optionnel mais utile) -->
+    <!-- Filet de sécurité si ton settings.xml casse les miroirs (optionnel mais utile) -->
     <repositories>
         <repository>
             <id>central</id>

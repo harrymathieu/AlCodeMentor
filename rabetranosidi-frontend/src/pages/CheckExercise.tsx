@@ -277,7 +277,6 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                         { label: "Étudiant", name: "student", format: (s : Student | undefined) => s ? <strong>{s.firstname} {s.lastname}</strong> : <em>Inconnu</em> },
                         { label: "Date", name: "dateSubmission", format: (d: string) => new Date(d).toLocaleDateString() + " " + new Date(d).toLocaleTimeString() },
                         { label: "Statut", name: "status", format: (status: string) => <span className={`badge ${status?.toLowerCase()}`}>{status}</span> },
-                        { label: "Note", name: "grade", format: (g: any) => g !== null ? <strong>{g}/20</strong> : "-" },
                         {
                           label: "Action",
                           name: "id",

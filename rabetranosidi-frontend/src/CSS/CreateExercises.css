@@ -195,6 +195,113 @@
   margin-top: 4px;
 }
 
+/* --- Conteneur Principal du Feedback --- */
+.feedback-box {
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-style: solid;
+    transition: all 0.3s ease;
+}
+
+/* État Succès (Vert) */
+.feedback-box.success {
+    background-color: #dcfce7;
+    border-color: #86efac;
+}
+
+/* État Échec (Rouge) */
+.feedback-box.failure {
+    background-color: #fee2e2;
+    border-color: #fca5a5;
+}
+
+/* --- Titre du Feedback --- */
+.feedback-title {
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.feedback-box.success .feedback-title {
+    color: #166534;
+}
+
+.feedback-box.failure .feedback-title {
+    color: #991b1b;
+}
+
+/* --- Zones d'erreurs (Compilation & Tests) --- */
+.error-section {
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #b91c1c;
+}
+
+/* Bloc de code pour l'erreur de compilation */
+.compilation-output {
+    white-space: pre-wrap;
+    margin-top: 5px;
+    background: #fff;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #fecaca;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Liste des tests échoués */
+.test-failure-list {
+    padding-left: 20px;
+    margin-top: 5px;
+}
+
+.test-failure-item {
+    margin-bottom: 5px;
+    border-bottom: 1px dashed #fca5a5;
+    padding-bottom: 2px;
+}
+
+/* Cas critique (Aucun test lancé) */
+.critical-error-item {
+    font-style: italic;
+    color: #7f1d1d;
+    background-color: #fef2f2;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #fecaca;
+}
+
+/* --- Bouton Correction Auto --- */
+.auto-correction-wrapper {
+    margin-top: 15px;
+}
+
+/* --- Zone de Correction Manuelle --- */
+.manual-correction-box {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.manual-correction-title {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.manual-correction-actions {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .ce-layout {

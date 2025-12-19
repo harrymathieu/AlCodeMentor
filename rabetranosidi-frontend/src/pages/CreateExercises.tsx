@@ -23,7 +23,38 @@ export function CreateExercises() {
 
   const [checkResult, setCheckResult] = useState<ExecutionResult | null>(null);
 
+  const [isSaving, setIsSaving] = useState(false);
+
   const { id } = useParams(); 
+
+
+const handleSave = async () => {
+    if (!exercice) return;
+
+    setIsSaving(true); // 1. On bloque le bouton (UX)
+
+    try {
+        // 2. On attend VRAIMENT la réponse du serveur
+        await validate(exercice.id); 
+
+        // 3. Petit délai de sécurité (200ms)
+        // C'est l'astuce qui règle le problème d'affichage au retour.
+        // Ça laisse le temps à la base de données de finir son travail avant que
+        // la page d'accueil ne recharge la liste.
+        await new Promise(resolve => setTimeout(resolve, 200));
+
+        alert("Exercice enregistré avec succès !");
+        
+        // 4. Maintenant on redirige
+        navigator(-1);
+
+    } catch (error) {
+        console.error(error);
+        alert("Erreur lors de la validation.");
+    } finally {
+        setIsSaving(false);
+    }
+};
 
   async function handleManualCorrection() {
     // Vérifications de sécurité
@@ -87,39 +118,39 @@ export function CreateExercises() {
   }
 
 
-async function handleAutoCorrection() {
-    if (!checkResult || !initialPrompt || !exercice) return;
-    
-    setLoading(true);
-    
-    let feedbackForLLM = "";
-    if (!checkResult.compiled) {
-        feedbackForLLM = `Le code ne compile pas. Erreurs :\n${checkResult.compilationOutput}`;
-    } else if (!checkResult.testsPassed) {
-        feedbackForLLM = `Le code compile mais les tests échouent :\n${checkResult.testFailures.join("\n")}`;
-    }
+  async function handleAutoCorrection() {
+      if (!checkResult || !initialPrompt || !exercice) return;
+      
+      setLoading(true);
+      
+      let feedbackForLLM = "";
+      if (!checkResult.compiled) {
+          feedbackForLLM = `Le code ne compile pas. Erreurs :\n${checkResult.compilationOutput}`;
+      } else if (!checkResult.testsPassed) {
+          feedbackForLLM = `Le code compile mais les tests échouent :\n${checkResult.testFailures.join("\n")}`;
+      }
 
-    try {
-        // On appelle le endpoint de correction (sur l'ID du Prompt cette fois)
-        const correctedPrompt = await requestCorrection(initialPrompt.id, feedbackForLLM);
-        
-        if (!correctedPrompt.exercise) throw new Error("Correction vide");
+      try {
+          // On appelle le endpoint de correction (sur l'ID du Prompt cette fois)
+          const correctedPrompt = await requestCorrection(initialPrompt.id, feedbackForLLM);
+          
+          if (!correctedPrompt.exercise) throw new Error("Correction vide");
 
-        // Mise à jour de l'affichage avec le nouveau code
-        setInitialPrompt(correctedPrompt);
-        setExercice(correctedPrompt.exercise);
-        
-        // On relance une vérification automatique sur le nouveau code
-        const newFeedback = await checkExercise(correctedPrompt.exercise.id);
-        setCheckResult(newFeedback);
-        
-    } catch (e) {
-        console.error(e);
-        setError("L'auto-correction a échoué.");
-    } finally {
-        setLoading(false);
-    }
-}
+          // Mise à jour de l'affichage avec le nouveau code
+          setInitialPrompt(correctedPrompt);
+          setExercice(correctedPrompt.exercise);
+          
+          // On relance une vérification automatique sur le nouveau code
+          const newFeedback = await checkExercise(correctedPrompt.exercise.id);
+          setCheckResult(newFeedback);
+          
+      } catch (e) {
+          console.error(e);
+          setError("L'auto-correction a échoué.");
+      } finally {
+          setLoading(false);
+      }
+  }
 
   async function regenerateExercise() {
   if (!prompt.trim() || !initialPrompt) return;
@@ -323,18 +354,11 @@ async function handleAutoCorrection() {
                 />
               </div>
 
-              {/* --- Bloc de Feedback Technique --- */}
+             {/* --- Bloc de Feedback Technique --- */}
               {checkResult && (
-                <div className={`ce-feedback-box ${checkResult.compiled && checkResult.testsPassed ? 'success' : 'failure'}`} 
-                    style={{ 
-                      padding: '15px', 
-                      marginTop: '20px', 
-                      borderRadius: '8px', 
-                      backgroundColor: checkResult.compiled && checkResult.testsPassed ? '#dcfce7' : '#fee2e2',
-                      border: `1px solid ${checkResult.compiled && checkResult.testsPassed ? '#86efac' : '#fca5a5'}`
-                    }}>
+                <div className={`feedback-box ${checkResult.compiled && checkResult.testsPassed ? 'success' : 'failure'}`}>
                   
-                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: 'bold', color: checkResult.compiled && checkResult.testsPassed ? '#166534' : '#991b1b' }}>
+                  <h3 className="feedback-title">
                     {checkResult.compiled && checkResult.testsPassed 
                       ? "✅ Code Valide et Testé" 
                       : "⚠️ Problème Détecté"}
@@ -342,16 +366,9 @@ async function handleAutoCorrection() {
 
                   {/* Cas 1 : Erreur de Compilation */}
                   {!checkResult.compiled && (
-                    <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
+                    <div className="error-section">
                       <strong>❌ Le code ne compile pas :</strong>
-                      <pre style={{ 
-                          whiteSpace: 'pre-wrap', 
-                          marginTop: '5px', 
-                          background: '#fff', 
-                          padding: '10px', 
-                          borderRadius: '4px',
-                          border: '1px solid #fecaca' 
-                      }}>
+                      <pre className="compilation-output">
                         {checkResult.compilationOutput}
                       </pre>
                     </div>
@@ -359,19 +376,19 @@ async function handleAutoCorrection() {
 
                   {/* Cas 2 : Compilation OK mais Tests KO */}
                   {checkResult.compiled && !checkResult.testsPassed && (
-                      <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: '#b91c1c' }}>
+                      <div className="error-section">
                           <strong>❌ Les tests ont échoué :</strong>
-                          <ul style={{ paddingLeft: '20px', marginTop: '5px' }}>
+                          <ul className="test-failure-list">
                             {/* Affichage sécurisé des erreurs */}
                             {(checkResult.testFailures || []).length > 0 ? (
                                 (checkResult.testFailures || []).map((fail, i) => (
-                                    <li key={i} style={{ marginBottom: '5px', borderBottom: '1px dashed #fca5a5', paddingBottom: '2px' }}>
+                                    <li key={i} className="test-failure-item">
                                         {fail}
                                     </li>
                                 ))
                             ) : (
                                 /* Cas critique : Pas de détails d'erreur */
-                                <li style={{ fontStyle: "italic", color: "#7f1d1d", backgroundColor: "#fef2f2", padding: "5px" }}>
+                                <li className="critical-error-item">
                                     Aucun test n'a pu être exécuté.<br/>
                                     👉 Vérifiez que le nom de la classe dans "Tests unitaires" correspond bien à la "Solution attendue".<br/>
                                     👉 Vérifiez les imports (org.junit.jupiter.api...).
@@ -383,7 +400,7 @@ async function handleAutoCorrection() {
 
                   {/* Bouton de Correction Automatique */}
                   {(!checkResult.compiled || !checkResult.testsPassed) && (
-                    <div style={{ marginTop: '15px' }}>
+                    <div className="auto-correction-wrapper">
                       <Button 
                         color="warning" 
                         label={loading ? "Correction en cours..." : "🪄 Demander à l'IA de corriger"}
@@ -393,9 +410,9 @@ async function handleAutoCorrection() {
                     </div>
                   )}
 
-                  {/* Zone de Correction Manuelle (Déjà présente dans votre code, on la garde) */}
-                  <div style={{ marginTop: "20px", padding: "15px", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                    <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#475569" }}>
+                  {/* Zone de Correction Manuelle */}
+                  <div className="manual-correction-box">
+                    <h3 className="manual-correction-title">
                       🔧 Demander une modification précise
                     </h3>
                     <TextArea
@@ -405,7 +422,7 @@ async function handleAutoCorrection() {
                       onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCorrectionInstruction(e.target.value)}
                       disabled={loading}
                     />
-                    <div style={{ marginTop: "10px", display: "flex", justifyContent: "flex-end" }}>
+                    <div className="manual-correction-actions">
                       <Button
                         color="warning"
                         label={loading ? "..." : "✨ Appliquer"}
@@ -416,17 +433,14 @@ async function handleAutoCorrection() {
                   </div>
                 </div>
               )}
-
              
               <div className="ce-save-row">
-                <Button
-                  color="primary"
-                  label="💾 Enregistrer cet exercice"
-                  onClick={() => {
-                    validate(exercice.id).then(() => {alert("Exercice enregistré avec succès !");});
-                    navigator(-1);
-                  }}
-                />
+                  <Button
+                      color="primary"
+                      label={isSaving ? "Enregistrement..." : "💾 Enregistrer cet exercice"}
+                      disabled={isSaving} 
+                      onClick={handleSave}
+                  />
               </div>
             </div>
           )}

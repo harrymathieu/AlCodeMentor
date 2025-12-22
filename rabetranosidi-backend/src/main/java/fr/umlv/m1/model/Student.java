@@ -13,8 +13,8 @@ public class Student { // ❌ Plus de 'extends PanacheEntity'
     @SequenceGenerator(name = "student_seq", sequenceName = "student_seq", allocationSize = 1)
     public Long id; // ✅ Ajout manuel de l'ID
 
-    @Schema(example = "Doe")     private String lastname;
-    @Schema(example = "John")    private String firstname;
+    @Schema(examples = {"Doe"})     private String lastname;
+    @Schema(examples = {"John"})    private String firstname;
 
     public Student() {}
     public Student(String lastname, String firstname) {

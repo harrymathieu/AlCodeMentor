@@ -5,7 +5,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import java.util.List;
-import fr.umlv.m1.repository.ProfessorRepository;
 
 @ApplicationScoped
 public class SubmissionRepository {
@@ -59,6 +58,6 @@ public class SubmissionRepository {
                 .setMaxResults(1)
                 .getResultList();
 
-        return results.isEmpty() ? null : results.get(0);
+        return results.isEmpty() ? null : results.getFirst();
     }
 }

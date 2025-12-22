@@ -17,13 +17,13 @@ public class Prompt { // ❌ Plus de 'extends PanacheEntity'
 
     @Column(length = 5000, nullable = false)
     @JsonProperty("textPrompt")
-    @Schema(example = "Crée un exercice de Java sur les threads niveau M1")
+    @Schema(examples = {"Crée un exercice de Java sur les threads niveau M1"})
     private String textPrompt;
 
     @Column(length = 10000) @Schema(hidden = true)
     private String responseLLM;
 
-    @Schema(hidden = true)  private String modeleLLM = "local";
+    @Schema(hidden = true)  private String modelLLM = "local";
     @Schema(hidden = true)  private LocalDateTime dateGeneration = LocalDateTime.now();
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -49,10 +49,10 @@ public class Prompt { // ❌ Plus de 'extends PanacheEntity'
     public String getResponseLLM(){return responseLLM;}
     public void setResponseLLM(String v){this.responseLLM =v;}
 
-    public String getModeleLLM(){return modeleLLM;}
-    public void setModeleLLM(String v){
+    public String getModelLLM(){return modelLLM;}
+    public void setModelLLM(String v){
         Objects.requireNonNull(v);
-        this.modeleLLM=v;
+        this.modelLLM =v;
     }
 
     public LocalDateTime getDateGeneration(){return dateGeneration;}

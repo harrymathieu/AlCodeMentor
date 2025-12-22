@@ -15,9 +15,9 @@ public class Professor { // ❌ Plus de 'extends PanacheEntity'
     @SequenceGenerator(name = "professor_seq", sequenceName = "professor_seq", allocationSize = 1)
     public Long id; // ✅ Ajout manuel de l'ID
 
-    @Schema(example = "Forax")
+    @Schema(examples = {"Forax"})
     private String lastname;
-    @Schema(example = "Rémi")
+    @Schema(examples = {"Rémi"})
     private String firstname;
 
     @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, orphanRemoval = true)

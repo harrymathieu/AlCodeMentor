@@ -1,15 +1,11 @@
 package fr.umlv.m1.services;
 
-import de.kherud.llama.args.GpuSplitMode;
 import de.kherud.llama.args.LogFormat;
-import dev.langchain4j.model.chat.ChatModel;
 import de.kherud.llama.*;
-
 import java.io.File;
-import java.nio.file.Paths;
 import java.util.function.BiConsumer;
 
-public class MyLocalLLama implements ChatModel {
+public class MyLocalLLama{
 
     private final LlamaModel model;
     private static final String systemPrompt = """
@@ -21,7 +17,7 @@ public class MyLocalLLama implements ChatModel {
             - Le dernier caractère doit être '}'.
             - AUCUN texte, commentaire, markdown, ``` ou message hors JSON.
             - Toutes les valeurs de type texte doivent être entourées de guillemets doubles.
-            - Les guillemets internes doivent être échappés en \\\\\".
+            - Les guillemets internes doivent être échappés en \\\\".
             - Chaque saut de ligne doit être échappé en \\\\n.
             
             LE JSON DOIT CONTENIR EXACTEMENT SIX CLÉS :
@@ -139,7 +135,7 @@ public class MyLocalLLama implements ChatModel {
         return model.complete(infer);
     }
 
-    @Override
+
     public String chat(String userPrompt) {
         String prompt = """
             <|im_start|>system
@@ -155,64 +151,43 @@ public class MyLocalLLama implements ChatModel {
     }
 
 
-    public String chatWithFeedback(String originalPrompt, String previousResponse, String userFeedback) {
-        String prompt = """
-            <|im_start|>system
-            %s
-            <|im_end|>
-            <|im_start|>user
-            %s
-            <|im_end|>
-            <|im_start|>assistant
-            %s
-            <|im_end|>
-            <|im_start|>user
-            Correction nécessaire sur le JSON précédent : %s.
-            Renvoie le JSON complet corrigé.
-            <|im_end|>
-            <|im_start|>assistant
-            """.formatted(systemPrompt, originalPrompt, previousResponse, userFeedback);
-
-        return generate(prompt);
-    }
-
     public String chatWithFeedback2(String ignoredOriginalPrompt, String previousResponse, String userFeedback) {
         String prompt = """
-    <|im_start|>system
-    Tu es un assistant technique API qui génère des "JSON Patches".
-    Ta tâche est de renvoyer UNIQUEMENT les champs qui doivent changer.
-
-    RÈGLE ABSOLUE :
-    - Si un champ n'est pas mentionné dans l'instruction de modification, IL NE DOIT PAS APPARAÎTRE dans la réponse.
-    - Ne renvoie JAMAIS le JSON complet.
-
-    EXEMPLE DE COMPORTEMENT ATTENDU :
-    
-    [INPUT JSON]
-    {
-      "title": "Vieux Titre",
-      "statement": "Vieux statement",
-      "skeletonCode": "class A { }"
-    }
-    
-    [INSTRUCTION]
-    "Change le titre pour 'Nouvel Exo' et corrige le skeleton."
-    
-    [OUTPUT ATTENDU]
-    {
-      "title": "Nouvel Exo",
-      "skeletonCode": "public class A { ... }"
-    }
-    <|im_end|>
-    <|im_start|>user
-    JSON Actuel : 
-    %s
-    
-    Instruction de modification : 
-    %s
-    <|im_end|>
-    <|im_start|>assistant
-    """.formatted(previousResponse, userFeedback);
+            <|im_start|>system
+            Tu es un assistant technique API qui génère des "JSON Patches".
+            Ta tâche est de renvoyer UNIQUEMENT les champs qui doivent changer.
+        
+            RÈGLE ABSOLUE :
+            - Si un champ n'est pas mentionné dans l'instruction de modification, IL NE DOIT PAS APPARAÎTRE dans la réponse.
+            - Ne renvoie JAMAIS le JSON complet.
+        
+            EXEMPLE DE COMPORTEMENT ATTENDU :
+            
+            [INPUT JSON]
+            {
+              "title": "Vieux Titre",
+              "statement": "Vieux statement",
+              "skeletonCode": "class A { }"
+            }
+            
+            [INSTRUCTION]
+            "Change le titre pour 'Nouvel Exo' et corrige le skeleton."
+            
+            [OUTPUT ATTENDU]
+            {
+              "title": "Nouvel Exo",
+              "skeletonCode": "public class A { ... }"
+            }
+            <|im_end|>
+            <|im_start|>user
+            JSON Actuel :
+            %s
+            
+            Instruction de modification :
+            %s
+            <|im_end|>
+            <|im_start|>assistant
+            """.formatted(previousResponse, userFeedback);
 
         return generate(prompt);
     }

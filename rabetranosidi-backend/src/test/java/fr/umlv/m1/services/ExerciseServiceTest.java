@@ -43,7 +43,7 @@ class ExerciseServiceTest {
 
         // 3. Test de la méthode validate()
         // On force à false pour vérifier que la méthode validate() fait bien son travail
-        exo.setvalidated(false);
+        exo.setValidated(false);
         exerciseService.validate(exo.getId());
 
         // 4. Vérifier la persistance

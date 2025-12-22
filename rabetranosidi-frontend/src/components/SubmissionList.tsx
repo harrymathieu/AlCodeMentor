@@ -33,7 +33,6 @@ export function SubmissionList(
             columns={[
             { label: "Titre de l'exercice", name: "exercise", format: (ex: any) => ex?.title ?? "-" },
             { label: "Statut", name: "status" },
-            { label: "Note", name: "grade" },
             { label: "Soumis le", name: "dateSubmission", format: (d: string) => new Date(d).toLocaleString() },
             {
             label: "Actions",

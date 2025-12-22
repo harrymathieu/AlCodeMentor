@@ -1,6 +1,5 @@
 package fr.umlv.m1.services;
 
-import dev.langchain4j.model.chat.ChatModel;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import io.quarkus.logging.Log;
@@ -37,21 +36,11 @@ public class LLMService {
         }
         return t;
     }
-    // MODIFICATION 2 : Ajout de la méthode qui appelle la correction
-    public String refineExerciseJSON(String consigneInitiale, String ancienJSON, String feedback) {
-        Log.infof("LLM Correction demandée : %s", feedback);
 
-        // Appel de la méthode spécifique ajoutée dans MyLocalLLama
-        String resp = chatModel.chatWithFeedback(consigneInitiale, ancienJSON, feedback);
-
-        Log.infof("LLM (corrigé): %s", preview(resp));
-        return stripCodeFences(resp == null ? "" : resp.trim());
-    }
 
     public String refineExerciseJSON2(String consigneInitiale, String ancienJSON, String feedback) {
         Log.infof("LLM Correction demandée : %s", feedback);
 
-        // Appel de la méthode spécifique ajoutée dans MyLocalLLama
         String resp = chatModel.chatWithFeedback2(consigneInitiale, ancienJSON, feedback);
 
         Log.infof("LLM (corrigé): %s", preview(resp));

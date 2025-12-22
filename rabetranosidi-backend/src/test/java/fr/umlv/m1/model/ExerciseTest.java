@@ -33,7 +33,7 @@ public class ExerciseTest {
         // 1. Création
         Exercise exo = new Exercise("Les Threads", "Créer un thread...", "M1");
         exo.setSkeletonCode("class A {}");
-        exo.setvalidated(true);
+        exo.setValidated(true);
 
         // 2. Persistance
         em.persist(exo);

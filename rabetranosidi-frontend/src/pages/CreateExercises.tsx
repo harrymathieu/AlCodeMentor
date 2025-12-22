@@ -186,14 +186,18 @@ export function CreateExercises() {
 
   // Composant Bouton Magique
   const MagicButton = ({ section }: { section: string }) => (
-    <button 
-       className="magic-btn"
-       onClick={() => setEditingSection(section)}
-       title={`Modifier ${section} avec l'IA`}
-       disabled={isCorrecting}
-    >
-       🪄 Modifier
-    </button>
+    <Button
+        variant="ghost"       // Fond transparent, bordure subtile ou nulle
+        color="warning"       // Jaune/Orange pour le côté "Magique/IA"
+        size="small"          // Taille compacte pour aller dans les headers
+        label="🪄 Modifier"   // Texte avec l'emoji
+        onClick={() => setEditingSection(section)}
+        disabled={isCorrecting} // On désactive pendant le chargement
+        title={`Modifier ${section} avec l'IA`}
+        // Si tu veux garder un style spécifique (hover glow), tu peux garder className
+        // Mais c'est optionnel si le style par défaut te plaît.
+        className="magic-btn-ui" 
+    />
   );
 
   const hasExercise = !!exercice;

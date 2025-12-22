@@ -82,7 +82,7 @@ public class ExerciseService {
         exo.setSkeletonCode(skeletonCode);
         exo.setSolutionExample(solutionExample);
         exo.settestUnitary(testUnitary);
-        exo.setvalidated(true);
+        exo.setValidated(true);
         if(professorId != null){
             exo.setProfessor(professorRepository.findById(professorId));
         }
@@ -101,7 +101,7 @@ public class ExerciseService {
         if (exo == null) {
             throw new NotFoundException("Exercise not found");
         }
-        exo.setvalidated(true);
+        exo.setValidated(true);
         return exo;
     }
 }

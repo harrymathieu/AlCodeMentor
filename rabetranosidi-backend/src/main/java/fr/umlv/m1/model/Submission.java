@@ -17,7 +17,7 @@ public class Submission { // ❌ Plus de 'extends PanacheEntity'
     @ManyToOne private Exercise exercise;
 
     @Column(length = 10000) private String codeSubmit;
-    @Schema(example = "ENVOYE") private String status; // ENVOYE, REUSSI, ECHEC
+    @Schema(examples = {"ENVOYE"}) private String status; // ENVOYE, REUSSI, ECHEC
     private int grade;
     @Column(length = 5000) private String feedback;
     private LocalDateTime dateSubmission = LocalDateTime.now();

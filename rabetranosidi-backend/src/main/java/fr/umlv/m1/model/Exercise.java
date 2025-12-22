@@ -14,13 +14,13 @@ public class Exercise { // ❌ Plus de 'extends PanacheEntity'
     @SequenceGenerator(name = "exercise_seq", sequenceName = "exercise_seq", allocationSize = 1)
     public Long id; // ✅ Ajout manuel de l'ID
 
-    @Schema(example = "Les threads en Java")
+    @Schema(examples = {"Les threads en Java"})
     private String title;
 
     @Column(length = 5000)
     private String statement;
 
-    @Schema(example = "M1")
+    @Schema(examples = {"M1"})
     private String difficulty; // L1..M2
 
     @Column(length = 10000)
@@ -65,7 +65,7 @@ public class Exercise { // ❌ Plus de 'extends PanacheEntity'
     public void settestUnitary(String t) { this.testUnitary=t; }
 
     public boolean getValidated() { return validated; }
-    public void setvalidated(boolean validated) { this.validated = validated; }
+    public void setValidated(boolean validated) { this.validated = validated; }
 
     public String getSkeletonCode() { return skeletonCode; }
     public void setSkeletonCode(String v) { this.skeletonCode = v; }

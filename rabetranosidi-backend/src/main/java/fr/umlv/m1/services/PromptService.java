@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.model.Professor;
 import fr.umlv.m1.model.Prompt;
-import fr.umlv.m1.repository.ExerciseRepository;
 import fr.umlv.m1.repository.ProfessorRepository;
 import fr.umlv.m1.repository.PromptRepository;
 import io.quarkus.logging.Log;
@@ -77,7 +76,7 @@ public class PromptService {
         exo.setSkeletonCode(asTextSafe(n, "skeletonCode"));
         exo.setSolutionExample(asTextSafe(n, "solutionExample"));
         exo.settestUnitary(asTextSafe(n, "testUnitary"));
-        exo.setvalidated(false);
+        exo.setValidated(false);
         return exo;
     }
 
@@ -190,30 +189,6 @@ public class PromptService {
         return prompt;
     }
 
-    public Prompt requestCorrection(long promptId, String feedbackInstruction) {
-        // Lecture hors transaction longue
-        PromptData data = self.getPromptData(promptId);
-
-        final int maxAttempts = 3;
-
-        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            // Appel LLM
-            String newRawJson = llm.refineExerciseJSON(
-                    data.textPrompt,
-                    data.previousJson,
-                    feedbackInstruction
-            );
-
-            // Mise à jour BDD
-            Prompt result = self.updatePromptAndExercise(promptId, data.textPrompt, newRawJson);
-
-            if (result != null) {
-                Log.info("Exercice corrigé avec succès.");
-                return result;
-            }
-        }
-        throw new WebApplicationException("Impossible de corriger (JSON invalide du LLM).", 502);
-    }
 
     public Prompt requestCorrection2(long promptId, String feedbackInstruction) {
         PromptData data = self.getPromptData(promptId);
@@ -286,9 +261,19 @@ public class PromptService {
         try {
             ObjectNode mainNode = (ObjectNode) objectMapper.readTree(originalJson);
             JsonNode updateNode = objectMapper.readTree(partialUpdateJson);
-            updateNode.fields().forEachRemaining(entry -> mainNode.set(entry.getKey(), entry.getValue()));
+
+            // CORRECTION ICI :
+            // On vérifie que c'est bien un Objet JSON (pour éviter les crashs si c'est un Array)
+            if (updateNode.isObject()) {
+                // .properties() remplace .fields() et permet la boucle for-each moderne
+                for (var entry : updateNode.properties()) {
+                    mainNode.set(entry.getKey(), entry.getValue());
+                }
+            }
+
             return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(mainNode);
         } catch (Exception e) {
+            // En cas d'erreur, on renvoie le nouveau JSON tel quel (fail-safe)
             return partialUpdateJson;
         }
     }

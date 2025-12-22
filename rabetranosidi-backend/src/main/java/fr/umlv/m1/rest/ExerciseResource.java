@@ -5,7 +5,6 @@ import fr.umlv.m1.dto.ExerciseRequest;
 import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.services.ExerciseService;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
@@ -55,9 +54,7 @@ public class ExerciseResource {
 
     @PATCH
     @Path("/{id}/validate")
-    // ❌ ON RETIRE : @Transactional et la logique métier
     public Exercise validate(@PathParam("id") Long id) {
-        // ✅ ON APPELLE LE SERVICE
         return service.validate(id);
     }
 

@@ -4,13 +4,11 @@ import { requestCorrection } from "../services/PromptService";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { Exercice } from "../types/Exercice";
-import { Tabs, TabsItem } from "@react-ui-org/react-ui";
+import { Tabs, TabsItem, Table, Button } from "@react-ui-org/react-ui";
 import type { Submission } from "../types/Submission";
 import { getSubmission, getSubmissionsByExerciseId } from "../services/SubmissionService";
-import { Table, Button } from "@react-ui-org/react-ui";
 import type { Student } from "../types/Student";
 
-// On importe le CSS
 import "../CSS/CheckExercise.css";
 
 export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
@@ -108,14 +106,19 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
 
   // Petit composant pour le bouton magique
   const MagicButton = ({ section }: { section: string }) => (
-    <button 
-       className="magic-btn"
-       onClick={() => setEditingSection(section)}
-       title={`Modifier ${section} avec l'IA`}
-    >
-       🪄 Modifier
-    </button>
- );
+    <Button
+        variant="ghost"       // Fond transparent, bordure subtile ou nulle
+        color="warning"       // Jaune/Orange pour le côté "Magique/IA"
+        size="small"          // Taille compacte pour aller dans les headers
+        label="🪄 Modifier"   // Texte avec l'emoji
+        onClick={() => setEditingSection(section)}
+        disabled={isCorrecting} // On désactive pendant le chargement
+        title={`Modifier ${section} avec l'IA`}
+        // Si tu veux garder un style spécifique (hover glow), tu peux garder className
+        // Mais c'est optionnel si le style par défaut te plaît.
+        className="magic-btn-ui" 
+    />
+  );
 
   if (loading) return <div className="loading-container"><div className="spinner"></div> Chargement...</div>;
   if (err) return <div className="error-container">Erreur: {err}</div>;
@@ -251,7 +254,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                 
                 {submissionResult?.feedback && (
                     <div className="feedback-section">
-                        <h4>Feedback de l'IA :</h4>
+                        <h4>Feedback du Prof :</h4>
                         <p>{submissionResult.feedback}</p>
                     </div>
                 )}

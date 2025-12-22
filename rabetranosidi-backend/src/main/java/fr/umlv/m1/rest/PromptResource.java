@@ -18,7 +18,6 @@ public class PromptResource {
     @GET public List<Prompt> list(){ return service.listAll(); }
 
 
-    //@Transactional
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
@@ -65,12 +64,8 @@ public class PromptResource {
     @Path("/{id}/check")
     @Produces(MediaType.APPLICATION_JSON)
     public fr.umlv.m1.dto.ExecutionResult checkExercise(@PathParam("id") Long id) {
-        // 1. Récupérer l'exercice
         Exercise exo = service.getExercise(id);
         if (exo == null) throw new NotFoundException("Exercice non trouvé");
-
-        // 2. Lancer la compilation et les tests (Solution VS Test)
-        // On vérifie que la "solutionExample" fournie par le LLM passe bien les "testUnitary"
         return runnerService.compileAndTest(exo.getSolutionExample(), exo.getTestUnitary());
     }
 }

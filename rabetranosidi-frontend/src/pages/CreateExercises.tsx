@@ -27,7 +27,7 @@ export function CreateExercises() {
   // --- État pour la Modification Générale (Petit Chat en bas) ---
   const [manualInstruction, setManualInstruction] = useState("");
 
-  const [isCorrecting, setIsCorrecting] = useState(false); // Loader partagé pour les corrections
+  const [isCorrecting, setIsCorrecting] = useState(false); 
 
   const navigator = useNavigate();
   const { id } = useParams(); 
@@ -115,8 +115,8 @@ export function CreateExercises() {
     }
 
     setIsCorrecting(true);
-    setEditingSection(null); // On ferme la modale
-    setModalInstruction(""); // On vide la modale
+    setEditingSection(null); 
+    setModalInstruction(""); 
 
     try {
       const correctedPrompt = await requestCorrection(initialPrompt.id, finalPrompt);
@@ -138,9 +138,8 @@ export function CreateExercises() {
     if (!initialPrompt || !manualInstruction.trim() || !exercice) return;
     
     setIsCorrecting(true);
-    // On garde l'instruction telle quelle, c'est une modif globale
     const instruction = manualInstruction;
-    setManualInstruction(""); // On vide le champ général
+    setManualInstruction(""); 
 
     try {
       const correctedPrompt = await requestCorrection(initialPrompt.id, instruction);
@@ -187,15 +186,13 @@ export function CreateExercises() {
   // Composant Bouton Magique
   const MagicButton = ({ section }: { section: string }) => (
     <Button
-        variant="ghost"       // Fond transparent, bordure subtile ou nulle
-        color="warning"       // Jaune/Orange pour le côté "Magique/IA"
-        size="small"          // Taille compacte pour aller dans les headers
-        label="🪄 Modifier"   // Texte avec l'emoji
+        variant="ghost"       
+        color="warning"      
+        size="small"         
+        label="🪄 Modifier"   
         onClick={() => setEditingSection(section)}
-        disabled={isCorrecting} // On désactive pendant le chargement
+        disabled={isCorrecting} 
         title={`Modifier ${section} avec l'IA`}
-        // Si tu veux garder un style spécifique (hover glow), tu peux garder className
-        // Mais c'est optionnel si le style par défaut te plaît.
         className="magic-btn-ui" 
     />
   );
@@ -344,14 +341,14 @@ export function CreateExercises() {
 
                   {!checkResult.compiled && (
                     <div className="error-section">
-                      <strong>❌ Compilation :</strong>
+                      <strong> Compilation :</strong>
                       <pre className="compilation-output">{checkResult.compilationOutput}</pre>
                     </div>
                   )}
 
                   {checkResult.compiled && !checkResult.testsPassed && (
                       <div className="error-section">
-                          <strong>❌ Tests échoués :</strong>
+                          <strong> Tests échoués :</strong>
                           <ul className="test-failure-list">
                             {(checkResult.testFailures || []).map((fail, i) => (
                                 <li key={i} className="test-failure-item">{fail}</li>

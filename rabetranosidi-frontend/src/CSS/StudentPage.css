@@ -1,0 +1,63 @@
+/* StudentPage.css */
+
+.student-page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.student-header {
+  margin-bottom: 30px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.student-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.student-subtitle {
+  color: #6b7280;
+  margin-top: 5px;
+  font-size: 1rem;
+}
+
+/* Zone de contenu principale avec animation */
+.student-content-area {
+  margin-top: 25px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Style de carte pour encadrer le contenu des onglets */
+.student-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  border: 1px solid #e5e7eb;
+  padding: 30px;
+}
+
+/* Titres de section internes (ex: "Mes Soumissions") */
+.section-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+/* Animation douce */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

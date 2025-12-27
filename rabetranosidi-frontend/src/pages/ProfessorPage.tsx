@@ -8,7 +8,6 @@ import type { Professor } from "../types/Professor";
 import { ExerciseToolbar } from "../components/ExerciseToolbar";
 import { getProfessor } from "../services/professorService";
 
-// Import du CSS
 import "../CSS/ProfessorPage.css"; 
 
 export function ProfessorPage() {
@@ -29,10 +28,8 @@ export function ProfessorPage() {
 
   useEffect(() => {
     if (professorId) {
-      // On charge les données du prof
       (async () => {
         try {
-          // Sécurisation si l'ID n'est pas un nombre valide
           if (profId && !isNaN(Number(profId))) {
             const loadedProfessor = await getProfessor(Number(profId));
             setProfessor(loadedProfessor);
@@ -47,7 +44,6 @@ export function ProfessorPage() {
   return (
     <div className="prof-page-container">
       
-      {/* En-tête Global */}
       <header className="prof-header">
         <h1 className="prof-title">Espace Professeur</h1>
         <p className="prof-subtitle">
@@ -55,18 +51,14 @@ export function ProfessorPage() {
         </p>
       </header>
 
-      {/* Navigation par Onglets */}
       <Tabs>
         <TabsItem label="📚 Mes exercices" active={active === "exercises"} onClick={() => setActive("exercises")} />
         <TabsItem label="➕ Créer" active={active === "create"} onClick={() => setActive("create")} />
-        <TabsItem label="📝 Soumissions" active={active === "submissions"} onClick={() => setActive("submissions")} />
         <TabsItem label="🎓 Étudiants" active={active === "students"} onClick={() => setActive("students")} />
       </Tabs>
 
-      {/* Zone de Contenu Dynamique */}
       <div className="prof-content-area">
         
-        {/* === ONGLET EXERCICES === */}
         {active === "exercises" && (
           <div className="prof-card">
             <div className="section-header">
@@ -94,7 +86,6 @@ export function ProfessorPage() {
           </div>
         )}
 
-        {/* === ONGLET CRÉER (Redirection ou Info) === */}
         {active === "create" && (
           <div className="prof-card empty-state-card">
             <h2>Création de contenu</h2>
@@ -105,19 +96,8 @@ export function ProfessorPage() {
           </div>
         )}
 
-        {/* === ONGLET SOUMISSIONS === */}
-        {active === "submissions" && (
-          <div className="prof-card">
-            <div className="section-header">
-              <h2 className="section-title">Dernières soumissions</h2>
-            </div>
-            <p style={{ color: "#6b7280", fontStyle: "italic" }}>
-              [Tableau des soumissions à venir ici...]
-            </p>
-          </div>
-        )}
 
-        {/* === ONGLET ÉTUDIANTS === */}
+
         {active === "students" && (
           <div className="prof-card">
             <div className="section-header">

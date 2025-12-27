@@ -1,20 +1,19 @@
-/* Container global de la page : Fond gris clair pour faire ressortir les cartes */
 .prof-page-container {
   max-width: 1400px;
   margin: 0 auto;
   padding: 40px;
-  background-color: #f8f9fa; /* Gris très léger */
+  background-color: #f8f9fa;
   min-height: 100vh;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-/* En-tête de la page */
 .prof-header {
   margin-bottom: 30px;
   border-bottom: 1px solid #e5e7eb;
   padding-bottom: 20px;
 }
 
+/* Title */
 .prof-title {
   font-size: 2rem;
   font-weight: 700;
@@ -22,19 +21,20 @@
   margin: 0;
 }
 
+/* Subtitle */
 .prof-subtitle {
   color: #6b7280;
   margin-top: 5px;
   font-size: 1rem;
 }
 
-/* Zone de contenu principal (sous les onglets) */
+/* Content below tabs */
 .prof-content-area {
   margin-top: 25px;
   animation: fadeIn 0.3s ease-in-out;
 }
 
-/* Style "Carte" pour les sections */
+/* Card block */
 .prof-card {
   background-color: #ffffff;
   border-radius: 12px;
@@ -43,7 +43,7 @@
   padding: 25px;
 }
 
-/* En-têtes de section (H2 à l'intérieur des cartes) */
+/* Section header row */
 .section-header {
   display: flex;
   justify-content: space-between;
@@ -53,6 +53,7 @@
   border-bottom: 1px solid #f3f4f6;
 }
 
+/* Section title */
 .section-title {
   font-size: 1.25rem;
   font-weight: 600;
@@ -60,7 +61,7 @@
   margin: 0;
 }
 
-/* Barre d'outils (Filtres, Recherche) */
+/* Toolbar (filters/search) */
 .toolbar-wrapper {
   background-color: #f9fafb;
   padding: 15px;
@@ -69,7 +70,7 @@
   border: 1px dashed #d1d5db;
 }
 
-/* État vide ou appel à l'action */
+/* Empty state */
 .empty-state-card {
   text-align: center;
   padding: 40px;
@@ -84,7 +85,7 @@
   font-size: 1.1rem;
 }
 
-/* Animation simple */
+/* Fade-in animation */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }

@@ -4,7 +4,7 @@ export const API_URL = `${import.meta.env.VITE_API_URL || ""}/api/exercises`;
 
 
 export type ExerciseFilter = {
-  difficulty?: string;     // <-- nom aligné avec le back
+  difficulty?: string;     
   professorId?: number;
   signal?: AbortSignal;
 };

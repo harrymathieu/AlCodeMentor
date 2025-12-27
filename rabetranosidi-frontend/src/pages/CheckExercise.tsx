@@ -15,17 +15,17 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
   const { id, submissionId, studentId } = useParams();
   const navigator = useNavigate();
 
-  // --- États de données ---
+  // États de données
   const [exercice, setExercice] = useState<Exercice | null>(null);
   const [submissionResult, setSubmissionResult] = useState<Submission | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   
-  // --- États d'interface ---
+  // États d'interface
   const [activeTab, setActiveTab] = useState<"details" | "submissions">("details");
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  // --- États pour la modification Ciblée par IA ---
+  // États pour la modification Ciblée par IA
   // 'skeleton' | 'solution' | 'tests' | null
   const [editingSection, setEditingSection] = useState<string | null>(null); 
   const [correctionInstruction, setCorrectionInstruction] = useState("");
@@ -69,7 +69,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
     };
   }, [mode, id, submissionId, studentId]);
 
-  // --- Gestionnaire de la correction CIBLÉE ---
+  // États pour la correction CIBLÉE
   const handleTargetedCorrection = async () => {
     if (!exercice || !correctionInstruction.trim()) return;
 
@@ -86,8 +86,6 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
     }
 
     setIsCorrecting(true);
-    // On ferme la modale immédiatement pour l'UX, le loader se gère globalement ou via un toast idéalement
-    // Ici on garde la modale ouverte ou on la ferme, au choix. Fermons-la et montrons un état de chargement.
     const sectionName = editingSection; 
     setEditingSection(null); 
     setCorrectionInstruction("");
@@ -107,15 +105,13 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
   // Petit composant pour le bouton magique
   const MagicButton = ({ section }: { section: string }) => (
     <Button
-        variant="ghost"       // Fond transparent, bordure subtile ou nulle
-        color="warning"       // Jaune/Orange pour le côté "Magique/IA"
-        size="small"          // Taille compacte pour aller dans les headers
-        label="🪄 Modifier"   // Texte avec l'emoji
+        variant="ghost"       
+        color="warning"       
+        size="small"          
+        label="🪄 Modifier"   
         onClick={() => setEditingSection(section)}
-        disabled={isCorrecting} // On désactive pendant le chargement
+        disabled={isCorrecting} 
         title={`Modifier ${section} avec l'IA`}
-        // Si tu veux garder un style spécifique (hover glow), tu peux garder className
-        // Mais c'est optionnel si le style par défaut te plaît.
         className="magic-btn-ui" 
     />
   );
@@ -127,7 +123,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
   return (
     <div className="check-exercise-container">
         
-      {/* --- Loader Global si correction en cours --- */}
+      {/* Loader Global si correction en cours */}
       {isCorrecting && (
           <div className="global-loader-overlay">
               <div className="spinner"></div>
@@ -135,7 +131,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
           </div>
       )}
 
-      {/* --- En-tête de navigation --- */}
+      {/* En-tête de navigation */}
       <div className="header-actions">
         <Button label="← Retour" variant="ghost" onClick={() => window.history.back()} />
         {mode === "professor" && (
@@ -152,7 +148,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
         )}
       </div>
 
-      {/* --- Tabs --- */}
+      {/* Tabs */}
       <div className="tabs-wrapper">
         <Tabs>
           <TabsItem 
@@ -169,7 +165,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
       </div>
 
       <div className="tab-content">
-        {/* ================= ONGLET DÉTAILS ================= */}
+        {/*ONGLET DÉTAILS*/}
         {activeTab === "details" && (
           <div className="details-layout">
             
@@ -177,7 +173,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
             <div className="exercise-card info-card">
               <div className="card-header-actions">
                   <h1 className="exercise-title">{exercice.title}</h1>
-                  {/* On peut aussi modifier l'énoncé si on veut */}
+                  {/* Modification énoncé */}
                   {mode === "professor" && <button className="magic-btn" onClick={() => setEditingSection("statement")}>🪄 Modifier Énoncé</button>}
               </div>
               <div className="exercise-statement">
@@ -192,7 +188,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
               {/* Code Squelette */}
               <div className="editor-card">
                 <div className="card-header-actions">
-                    <h3>🧩 Code Squelette</h3>
+                    <h3> Code Squelette</h3>
                     {mode === "professor" && <MagicButton section="skeleton" />}
                 </div>
                 <Editor
@@ -209,7 +205,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                 <>
                   <div className="editor-card">
                     <div className="card-header-actions">
-                        <h3>✅ Solution Attendue</h3>
+                        <h3> Solution Attendue</h3>
                         <MagicButton section="solution" />
                     </div>
                     <Editor
@@ -222,7 +218,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
                   </div>
                   <div className="editor-card">
                     <div className="card-header-actions">
-                        <h3>🧪 Tests Unitaires</h3>
+                        <h3> Tests Unitaires</h3>
                         <MagicButton section="tests" />
                     </div>
                     <Editor
@@ -239,7 +235,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
           </div>
         )}
 
-        {/* ================= ONGLET SOUMISSIONS ================= */}
+        {/*ONGLET SOUMISSIONS*/}
         {activeTab === "submissions" && (
           <div className="submissions-layout">
             
@@ -310,7 +306,7 @@ export function CheckExercise({ mode }: { mode: "student" | "professor" }) {
         )}
       </div>
 
-      {/* --- MODALE DE MODIFICATION (Overlay) --- */}
+      {/* MODALE DE MODIFICATION (Overlay) */}
       {editingSection && (
           <div className="modal-overlay">
               <div className="modal-content">

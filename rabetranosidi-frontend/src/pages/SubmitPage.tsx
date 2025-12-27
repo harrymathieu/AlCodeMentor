@@ -19,8 +19,6 @@ export function SubmitPage({}) {
   const [loading, setLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  // État pour le chargement de la correction IA
-  //const [fixing, setFixing] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -175,7 +173,6 @@ export function SubmitPage({}) {
               <div>
                 <strong style={{ color: "#b45309" }}>⚠️ Tests Échoués :</strong>
                 <ul style={{ listStyleType: "none", padding: 0, marginTop: 5 }}>
-                  {/* Utilisation sécurisée de testFailures (attention à la typo s vs pas s dans votre backend) */}
                   {(result.testFailures || []).map((fail, idx) => (
                     <li key={idx} style={{ 
                       background: "#fff", 
@@ -191,7 +188,6 @@ export function SubmitPage({}) {
                   ))}
                 </ul>
                 
-                {/* Message spécial si aucun test n'est trouvé (Erreur fréquente chez les étudiants) */}
                 {(!result.testFailures || result.testFailures.length === 0) && (
                     <div style={{ 
                         marginTop: 10, 

@@ -139,11 +139,6 @@
 }
 
 .three-cols {
-    /* On passe de 350px à 500px min. 
-       Cela signifie que chaque éditeur fera au moins 500px de large.
-       Si l'écran n'est pas assez grand pour en mettre 3, ils passeront à la ligne.
-       C'est beaucoup plus lisible.
-    */
     grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
 }
 
@@ -152,7 +147,7 @@
 }
 
 .editor-card {
-    background: #1e1e1e; /* Fond foncé pour aller avec Monaco Dark Theme par défaut */
+    background: #1e1e1e; 
     border-radius: 8px;
     padding: 10px;
     overflow: hidden;
@@ -172,7 +167,6 @@
     overflow: hidden;
 }
 
-/* --- Soumissions & Badges --- */
 .status-bar {
     display: flex;
     align-items: center;
@@ -212,7 +206,6 @@
     overflow-x: auto;
 }
 
-/* ... Tes styles existants ... */
 
 /* Header des cartes code */
 .card-header-actions {
@@ -220,7 +213,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 0 5px 10px 5px;
-    border-bottom: 1px solid #333; /* Séparateur subtil */
+    border-bottom: 1px solid #333; 
     margin-bottom: 10px;
 }
 

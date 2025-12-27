@@ -6,12 +6,12 @@ import java.time.LocalDateTime;
 
 @Entity
 @Schema(description = "Submission d'un étudiant pour un exercice")
-public class Submission { // ❌ Plus de 'extends PanacheEntity'
+public class Submission {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "submission_seq")
     @SequenceGenerator(name = "submission_seq", sequenceName = "submission_seq", allocationSize = 1)
-    public Long id; // ✅ Ajout manuel de l'ID
+    public Long id;
 
     @ManyToOne private Student  student;
     @ManyToOne private Exercise exercise;

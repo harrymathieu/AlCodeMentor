@@ -14,7 +14,6 @@ public class SubmissionRepository {
     @Inject SubmissionRepository submissionRepository;
     @Inject ProfessorRepository professorRepository;
 
-    // --- Méthodes Standard (équivalents Panache) ---
 
     public void persist(Submission submission) {
         em.persist(submission);
@@ -35,7 +34,6 @@ public class SubmissionRepository {
         }
     }
 
-    // --- Vos Méthodes Personnalisées (Converties en JPQL) ---
 
     public List<Submission> findByStudentId(Long studentId) {
         return em.createQuery("SELECT s FROM Submission s WHERE s.student.id = :sid", Submission.class)

@@ -6,12 +6,12 @@ import java.util.Objects;
 
 @Entity
 @Schema(description = "Étudiant")
-public class Student { // ❌ Plus de 'extends PanacheEntity'
+public class Student {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "student_seq")
     @SequenceGenerator(name = "student_seq", sequenceName = "student_seq", allocationSize = 1)
-    public Long id; // ✅ Ajout manuel de l'ID
+    public Long id;
 
     @Schema(examples = {"Doe"})     private String lastname;
     @Schema(examples = {"John"})    private String firstname;

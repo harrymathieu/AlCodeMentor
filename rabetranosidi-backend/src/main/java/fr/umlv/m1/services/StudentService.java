@@ -8,8 +8,6 @@ import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Objects;
 
-import jakarta.enterprise.event.Observes;
-import io.quarkus.runtime.StartupEvent;
 
 @ApplicationScoped
 public class StudentService {

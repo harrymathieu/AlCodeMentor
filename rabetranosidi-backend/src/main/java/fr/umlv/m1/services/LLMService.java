@@ -10,7 +10,7 @@ public class LLMService {
     private final MyLocalLLama chatModel;
 
     public LLMService() {
-        this.chatModel = new MyLocalLLama();   // utilisation locale
+        this.chatModel = new MyLocalLLama();
     }
 
     public String generateExerciseJSON(String consigne) {

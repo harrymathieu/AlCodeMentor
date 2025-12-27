@@ -2,9 +2,11 @@ package fr.umlv.m1.services;
 
 import de.kherud.llama.args.LogFormat;
 import de.kherud.llama.*;
-import java.io.File;
-import java.util.function.BiConsumer;
+import jakarta.enterprise.context.ApplicationScoped;
 
+import java.io.File;
+
+@ApplicationScoped
 public class MyLocalLLama{
 
     private final LlamaModel model;
@@ -68,60 +70,39 @@ public class MyLocalLLama{
             """;
 
     public MyLocalLLama() {
-        // ==================================================================================
-        // 1. FORCER LE CHARGEMENT DE TA LIBRAIRIE CUDA (libjllama.so)
-        // ==================================================================================
-        try {
-            // On cherche libjllama.so (avec le 'j' !)
-            // On vérifie deux endroits pour être sûr (racine vs backend)
-            File libFileBackend = new File("rabetranosidi-backend/native-libs/libjllama.so");
-            File libFileRoot = new File("native-libs/libjllama.so");
+        setupNativeLibrary();
+        setupLogger();
 
-            String pathToLoad = null;
-            if (libFileBackend.exists()) {
-                pathToLoad = libFileBackend.getAbsolutePath();
-            } else if (libFileRoot.exists()) {
-                pathToLoad = libFileRoot.getAbsolutePath();
-            }
-
-            if (pathToLoad != null) {
-                System.out.println("🚀 [GPU SETUP] Librairie native trouvée : " + pathToLoad);
-
-                // C'est LA ligne magique pour java-llama.cpp :
-                // On donne le DOSSIER parent à la librairie. Elle cherchera 'libjllama.so' dedans toute seule.
-                String folderPath = new File(pathToLoad).getParent();
-                System.setProperty("de.kherud.llama.lib.path", folderPath);
-
-                // On met à jour le path Java aussi par sécurité
-                System.setProperty("java.library.path", folderPath);
-            } else {
-                System.out.println("🐢 [CPU MODE] 'libjllama.so' introuvable. Utilisation du CPU par défaut.");
-            }
-        } catch (Exception e) {
-            System.err.println("⚠️ Erreur setup path : " + e.getMessage());
-        }
-
-        // ==================================================================================
-        // 2. LOGGER
-        // ==================================================================================
-        BiConsumer<LogLevel, String> loggerCallback = (level, message) -> {
-            // On filtre pour voir surtout les infos GPU/CUDA
-            if (level == LogLevel.WARN || level == LogLevel.ERROR || message.contains("CUDA") || message.contains("GPU")) {
-                System.out.println("LLAMA [" + level + "]: " + message);
-            }
-        };
-        LlamaModel.setLogger(LogFormat.TEXT, loggerCallback);
-
-        // ==================================================================================
-        // 3. PARAMÈTRES MODÈLE
-        // ==================================================================================
         ModelParameters params = new ModelParameters()
                 .setModel("llama-runtime/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf")
                 .setCtxSize(2048)
-                .setGpuLayers(26) // 43 couches = Tout le modèle Qwen 3B sur le GPU
+                .setGpuLayers(26)
                 .setParallel(2)
                 .setBatchSize(256);
         this.model = new LlamaModel(params);
+    }
+
+    private void setupNativeLibrary() {
+        try {
+            File libBackend = new File("rabetranosidi-backend/native-libs/libjllama.so");
+            File libRoot = new File("native-libs/libjllama.so");
+            String path = libBackend.exists() ? libBackend.getAbsolutePath() :
+                    (libRoot.exists() ? libRoot.getAbsolutePath() : null);
+
+            if (path != null) {
+                String folder = new File(path).getParent();
+                System.setProperty("de.kherud.llama.lib.path", folder);
+                System.setProperty("java.library.path", folder);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void setupLogger() {
+        LlamaModel.setLogger(LogFormat.TEXT, (level, message) -> {
+            if (level == LogLevel.WARN || level == LogLevel.ERROR) {
+                System.out.println("LLAMA [" + level + "]: " + message);
+            }
+        });
     }
 
 

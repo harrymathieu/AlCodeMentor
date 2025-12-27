@@ -13,41 +13,42 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ExerciseResource {
+
     @Inject
     ExerciseService service;
 
-
     @GET
     @Path("/submissions/{submissionId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Exercise getBySubmission(@PathParam("submissionId") long submissionId){
+    public Exercise getBySubmission(@PathParam("submissionId") long submissionId) {
         return service.getExerciseBySubmission(submissionId);
     }
 
-
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public List<Exercise> getExercise(@BeanParam  ExerciseRequest request){
+    public List<Exercise> getExercise(@BeanParam ExerciseRequest request) {
         return service.getExercises(request.professorId(), request.difficulty());
     }
 
-
-    @Path("/{id}")
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public Exercise getExerciseById(@PathParam("id") Long id){
+    @Path("/{id}")
+    public Exercise getExerciseById(@PathParam("id") Long id) {
         return service.getByID(id);
     }
 
     @POST
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Exercise add(CreateExerciseDTO dto){
-        return service.add(dto.title(), dto.statement(), dto.difficulty(), dto.skeletonCode(), dto.solutionExample(), dto.testUnitary(),dto.professorId() );
+    public Exercise add(CreateExerciseDTO dto) {
+        return service.add(
+                dto.title(),
+                dto.statement(),
+                dto.difficulty(),
+                dto.skeletonCode(),
+                dto.solutionExample(),
+                dto.testUnitary(),
+                dto.professorId()
+        );
     }
 
-    @Path("/{id}")
     @DELETE
+    @Path("/{id}")
     public void deleteExerciseById(@PathParam("id") Long id) {
         service.deleteById(id);
     }
@@ -57,6 +58,4 @@ public class ExerciseResource {
     public Exercise validate(@PathParam("id") Long id) {
         return service.validate(id);
     }
-
-
 }

@@ -8,12 +8,12 @@ import java.util.Objects;
 
 @Entity
 @Schema(description = "Message (prompt) envoyé au LLM")
-public class Prompt { // ❌ Plus de 'extends PanacheEntity'
+public class Prompt {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "prompt_seq")
     @SequenceGenerator(name = "prompt_seq", sequenceName = "prompt_seq", allocationSize = 1)
-    public Long id; // ✅ Ajout manuel de l'ID
+    public Long id;
 
     @Column(length = 5000, nullable = false)
     @JsonProperty("textPrompt")

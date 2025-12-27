@@ -23,7 +23,6 @@ public class PromptService {
     @Inject LLMService llm;
     @Inject ObjectMapper objectMapper;
 
-    // Indispensable pour que @Transactional fonctionne lors des appels internes
     @Inject PromptService self;
 
     @Inject PromptRepository promptRepo;
@@ -44,21 +43,17 @@ public class PromptService {
 
         String t = s.trim();
 
-        // 1. On cherche d'abord un bloc de code Markdown ``` ... ```
         int fenceStart = t.indexOf("```");
         if (fenceStart != -1) {
             int fenceEnd = t.lastIndexOf("```");
             if (fenceEnd > fenceStart) {
-                // On garde l'intérieur
                 t = t.substring(fenceStart + 3, fenceEnd).trim();
-                // Si ça commence par "json", on l'enlève
                 if (t.toLowerCase().startsWith("json")) {
                     t = t.substring(4).trim();
                 }
             }
         }
 
-        // 2. Ensuite, on cherche les accolades { ... } les plus larges
         int start = t.indexOf('{');
         int end   = t.lastIndexOf('}');
         if (start >= 0 && end > start) {
@@ -87,7 +82,6 @@ public class PromptService {
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             String raw = llm.generateExerciseJSON(textPrompt);
 
-            // Appel via 'self' pour activer la transaction
             Prompt p = self.persistPrompt(textPrompt, raw, professorId);
             if (p != null) {
                 return p;
@@ -101,7 +95,6 @@ public class PromptService {
 
     @Transactional(Transactional.TxType.REQUIRES_NEW)
     public Prompt persistPrompt(String textPrompt, String raw, long professorId) {
-        // Utilisation du Repo injecté
         Professor prof = professorRepo.findById(professorId);
         if (prof == null) {
             throw new WebApplicationException("Professor not found with id " + professorId, 404);
@@ -118,13 +111,12 @@ public class PromptService {
             var exo = fillExerciseFromJson(new Exercise(), n, prof);
 
             prompt.setExercise(exo);
-            promptRepo.persist(prompt); // Cascade gère l'exercice
+            promptRepo.persist(prompt);
 
             return prompt;
 
         } catch (Exception e) {
             Log.error("Erreur parsing JSON : " + e.getMessage());
-            // Log.debug("Raw content: " + raw); // Décommentez pour débugger
             return null;
         }
     }
@@ -139,7 +131,6 @@ public class PromptService {
         promptRepo.deleteById(id);
     }
 
-    // Pas de @Transactional ici
     public Prompt regenerate(long promptId, String newTextPrompt) {
         final int maxAttempts = 3;
 
@@ -179,7 +170,6 @@ public class PromptService {
             }
 
             fillExerciseFromJson(exo, n, prompt.getProfessor());
-            // Le flush JPA se fera en fin de transaction
 
         } catch (Exception e) {
             Log.error("Erreur JSON durant la régénération : " + e.getMessage());
@@ -212,7 +202,6 @@ public class PromptService {
         throw new WebApplicationException("Impossible de corriger après 3 essais.", 502);
     }
 
-    // --- Helpers Transactionnels ---
 
     public record PromptData(String textPrompt, String previousJson) {}
 
@@ -262,10 +251,8 @@ public class PromptService {
             ObjectNode mainNode = (ObjectNode) objectMapper.readTree(originalJson);
             JsonNode updateNode = objectMapper.readTree(partialUpdateJson);
 
-            // CORRECTION ICI :
-            // On vérifie que c'est bien un Objet JSON (pour éviter les crashs si c'est un Array)
+
             if (updateNode.isObject()) {
-                // .properties() remplace .fields() et permet la boucle for-each moderne
                 for (var entry : updateNode.properties()) {
                     mainNode.set(entry.getKey(), entry.getValue());
                 }
@@ -273,7 +260,6 @@ public class PromptService {
 
             return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(mainNode);
         } catch (Exception e) {
-            // En cas d'erreur, on renvoie le nouveau JSON tel quel (fail-safe)
             return partialUpdateJson;
         }
     }

@@ -3,7 +3,6 @@ package fr.umlv.m1.dto;
 
 import jakarta.ws.rs.QueryParam;
 
-import java.util.Objects;
 
 public record ExerciseRequest(
         @QueryParam("professorId") Long professorId,

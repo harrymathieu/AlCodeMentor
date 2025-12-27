@@ -1,7 +1,9 @@
 package fr.umlv.m1.rest;
-import  fr.umlv.m1.dto.*;
+
+import fr.umlv.m1.dto.*;
 import fr.umlv.m1.model.Exercise;
 import fr.umlv.m1.model.Prompt;
+import fr.umlv.m1.services.CodeRunnerService;
 import fr.umlv.m1.services.PromptService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -13,59 +15,58 @@ import java.util.Objects;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class PromptResource {
-    @Inject PromptService service;
 
-    @GET public List<Prompt> list(){ return service.listAll(); }
+    @Inject
+    PromptService service;
 
+    @Inject
+    CodeRunnerService runnerService;
 
-    @POST
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Prompt add(PromptRequest prompt) {
-      Objects.requireNonNull(prompt);
-      return service.add(prompt.textPrompt(),prompt.professorId());
+    @GET
+    public List<Prompt> list() {
+        return service.listAll();
     }
 
-    @Path("{id}/exercise")
+    @POST
+    public Prompt add(PromptRequest prompt) {
+        Objects.requireNonNull(prompt);
+        return service.add(prompt.textPrompt(), prompt.professorId());
+    }
+
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public Exercise getExercise(@PathParam("id") Long promptId){
+    @Path("/{id}/exercise")
+    public Exercise getExercise(@PathParam("id") Long promptId) {
         return service.getExercise(promptId);
     }
 
-    @DELETE @Path("/{id}")
-    public void delete(@PathParam("id") Long id){ service.delete(id); }
+    @DELETE
+    @Path("/{id}")
+    public void delete(@PathParam("id") Long id) {
+        service.delete(id);
+    }
 
     @PATCH
     @Path("/{id}/regenerate")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
     public Prompt regenerate(@PathParam("id") long id, PromptRegenerateRequest newPrompt) {
         return service.regenerate(id, newPrompt.textPrompt());
     }
 
     @POST
     @Path("/{id}/correction")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
     public Prompt requestCorrection(@PathParam("id") Long id, CorrectionRequest request) {
-        // Vérification de sécurité simple
         if (request == null || request.instruction() == null || request.instruction().isBlank()) {
             throw new BadRequestException("L'instruction est vide");
         }
-
-        // Appel au service
         return service.requestCorrection2(id, request.instruction());
     }
 
-    @Inject fr.umlv.m1.services.CodeRunnerService runnerService;
-
     @POST
     @Path("/{id}/check")
-    @Produces(MediaType.APPLICATION_JSON)
-    public fr.umlv.m1.dto.ExecutionResult checkExercise(@PathParam("id") Long id) {
+    public ExecutionResult checkExercise(@PathParam("id") Long id) {
         Exercise exo = service.getExercise(id);
-        if (exo == null) throw new NotFoundException("Exercice non trouvé");
+        if (exo == null) {
+            throw new NotFoundException("Exercice non trouvé");
+        }
         return runnerService.compileAndTest(exo.getSolutionExample(), exo.getTestUnitary());
     }
 }

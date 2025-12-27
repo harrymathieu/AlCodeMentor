@@ -7,12 +7,12 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 @Entity
 @Schema(description = "Exercise")
-public class Exercise { // ❌ Plus de 'extends PanacheEntity'
+public class Exercise {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "exercise_seq")
     @SequenceGenerator(name = "exercise_seq", sequenceName = "exercise_seq", allocationSize = 1)
-    public Long id; // ✅ Ajout manuel de l'ID
+    public Long id;
 
     @Schema(examples = {"Les threads en Java"})
     private String title;

@@ -8,12 +8,12 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 @Entity
 @Schema(description = "Professeur")
-public class Professor { // ❌ Plus de 'extends PanacheEntity'
+public class Professor {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "professor_seq")
     @SequenceGenerator(name = "professor_seq", sequenceName = "professor_seq", allocationSize = 1)
-    public Long id; // ✅ Ajout manuel de l'ID
+    public Long id;
 
     @Schema(examples = {"Forax"})
     private String lastname;

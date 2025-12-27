@@ -31,7 +31,7 @@ public class CodeRunnerService {
             String testName = extractClassName(testCode);
 
             if (solutionName == null || testName == null) {
-                return new ExecutionResult(false, "Nom de classe introuvable (public class X...)", false, List.of());
+                return new ExecutionResult(false, "Classe introuvable", false, List.of());
             }
 
             prepareFiles(tempDir, solutionName, solutionCode, testName, testCode);
@@ -43,14 +43,13 @@ public class CodeRunnerService {
 
             return runJUnitTests(tempDir, testName);
         } catch (Exception e) {
-            e.printStackTrace(); // Gardé car présent dans ta version originale
+            e.printStackTrace();
             return new ExecutionResult(false, "Erreur interne: " + e.getMessage(), false, List.of());
         } finally {
             deleteDirectory(tempDir);
         }
     }
 
-    // Extraction pour alléger la méthode principale
     private void prepareFiles(Path dir, String solName, String solCode, String testName, String testCode) throws IOException {
         writeJavaFile(dir, solName, removePackage(solCode));
         writeJavaFile(dir, testName, removePackage(testCode));
@@ -62,11 +61,13 @@ public class CodeRunnerService {
         StandardJavaFileManager fileManager = compiler.getStandardFileManager(diagnostics, null, null);
 
         File[] javaFiles = tempDir.toFile().listFiles((d, name) -> name.endsWith(".java"));
-        if (javaFiles == null) return "Aucun fichier à compiler.";
+        if (javaFiles == null) return "Aucun fichier.";
 
         Iterable<? extends JavaFileObject> units = fileManager.getJavaFileObjectsFromFiles(Arrays.asList(javaFiles));
-        // Ta logique de classpath originale
-        List<String> options = Arrays.asList("-classpath", System.getProperty("java.class.path"), "-d", tempDir.toString());
+
+        // --- CORRECTION ROBUSTE ---
+        String cp = buildClasspath();
+        List<String> options = Arrays.asList("-classpath", cp, "-d", tempDir.toString());
 
         boolean success = compiler.getTask(null, fileManager, diagnostics, options, null, units).call();
         fileManager.close();
@@ -74,42 +75,65 @@ public class CodeRunnerService {
         return success ? "" : formatCompilationErrors(diagnostics);
     }
 
-    // Extraction pour alléger la méthode compile
+    // Cette méthode cherche les JARs partout où ils pourraient se cacher
+    private String buildClasspath() {
+        Set<String> cp = new HashSet<>();
+        // 1. Base (pour Dev Mode)
+        cp.add(System.getProperty("java.class.path"));
+
+        // 2. Recherche du dossier 'lib/main' (pour Prod / Fast-Jar)
+        // On teste plusieurs chemins possibles selon d'où tu lances la commande
+        List<String> potentialPaths = List.of(
+                "lib/main",                     // Si tu es DANS target/quarkus-app
+                "target/quarkus-app/lib/main",  // Si tu es à la RACINE du projet
+                "../lib/main"                   // Cas rare
+        );
+
+        boolean libsFound = false;
+        for (String path : potentialPaths) {
+            File libDir = new File(path);
+            if (libDir.exists() && libDir.isDirectory()) {
+                File[] jars = libDir.listFiles((dir, name) -> name.endsWith(".jar"));
+                if (jars != null && jars.length > 0) {
+                    for (File jar : jars) cp.add(jar.getAbsolutePath());
+                    libsFound = true;
+                    // System.out.println("✅ Bibliothèques trouvées dans : " + libDir.getAbsolutePath());
+                    break; // On a trouvé, on arrête de chercher
+                }
+            }
+        }
+
+        if (!libsFound) {
+            System.err.println("⚠️ ATTENTION : Impossible de trouver le dossier lib/main pour JUnit ! La compilation risque d'échouer.");
+        }
+
+        return String.join(File.pathSeparator, cp);
+    }
+
     private String formatCompilationErrors(DiagnosticCollector<JavaFileObject> diagnostics) {
         return diagnostics.getDiagnostics().stream()
                 .map(d -> {
-                    String sourceName = (d.getSource() != null) ? d.getSource().getName() : "Unknown";
-                    sourceName = sourceName.substring(sourceName.lastIndexOf(File.separator) + 1);
-                    return String.format("[Erreur Compilation] Fichier: %s | Ligne: %d | Message: %s",
-                            sourceName, d.getLineNumber(), d.getMessage(Locale.ENGLISH));
+                    String srcName = (d.getSource() != null) ? d.getSource().getName() : "Unknown";
+                    srcName = srcName.substring(srcName.lastIndexOf(File.separator) + 1);
+                    return String.format("[Erreur] %s | Ligne %d: %s", srcName, d.getLineNumber(), d.getMessage(Locale.ENGLISH));
                 })
                 .collect(Collectors.joining("\n"));
     }
 
     private ExecutionResult runJUnitTests(Path tempDir, String testClassName) throws Exception {
         URL[] urls = { tempDir.toUri().toURL() };
-        // Ta logique originale de ClassLoader
         try (URLClassLoader classLoader = new URLClassLoader(urls, Thread.currentThread().getContextClassLoader())) {
             Class<?> loadedTestClass = classLoader.loadClass(testClassName);
-
-            // Exécution déléguée
-            SummaryGeneratingListener listener = executeTestLauncher(loadedTestClass);
-
+            SummaryGeneratingListener listener = executeTests(loadedTestClass);
             var summary = listener.getSummary();
             boolean passed = summary.getTestsFailedCount() == 0 && summary.getTestsFoundCount() > 0;
-
-            // Extraction des erreurs déléguée
-            List<String> failures = extractFailures(summary, testClassName);
-
-            return new ExecutionResult(true, "Compilation OK", passed, failures);
+            return new ExecutionResult(true, "Compilation OK", passed, extractFailures(summary, testClassName));
         }
     }
 
-    // Extraction de la partie purement JUnit Platform
-    private SummaryGeneratingListener executeTestLauncher(Class<?> testClass) {
+    private SummaryGeneratingListener executeTests(Class<?> testClass) {
         LauncherDiscoveryRequest request = LauncherDiscoveryRequestBuilder.request()
-                .selectors(selectClass(testClass))
-                .build();
+                .selectors(selectClass(testClass)).build();
         Launcher launcher = LauncherFactory.create();
         SummaryGeneratingListener listener = new SummaryGeneratingListener();
         launcher.registerTestExecutionListeners(listener);
@@ -117,24 +141,16 @@ public class CodeRunnerService {
         return listener;
     }
 
-    // Extraction du parsing d'erreurs complexe
     private List<String> extractFailures(TestExecutionSummary summary, String testClassName) {
         return summary.getFailures().stream()
                 .map(failure -> {
-                    Throwable exception = failure.getException();
-                    String testName = failure.getTestIdentifier().getDisplayName();
-                    String message = exception.getMessage();
-                    if (message == null || message.isBlank()) message = exception.getClass().getSimpleName();
-
-                    StackTraceElement relevantTrace = Arrays.stream(exception.getStackTrace())
-                            .filter(el -> el.getClassName().equals(testClassName) || !el.getClassName().startsWith("org.junit"))
-                            .findFirst().orElse(null);
-
-                    String location = (relevantTrace != null)
-                            ? " (at line " + relevantTrace.getLineNumber() + " in " + relevantTrace.getMethodName() + ")" : "";
-                    return String.format("[Echec Test] %s : %s%s", testName, message, location);
-                })
-                .collect(Collectors.toList());
+                    Throwable ex = failure.getException();
+                    String msg = (ex.getMessage() != null && !ex.getMessage().isBlank()) ? ex.getMessage() : ex.getClass().getSimpleName();
+                    StackTraceElement trace = Arrays.stream(ex.getStackTrace())
+                            .filter(el -> el.getClassName().equals(testClassName)).findFirst().orElse(null);
+                    String loc = (trace != null) ? " (Ligne " + trace.getLineNumber() + ")" : "";
+                    return String.format("[Echec] %s : %s%s", failure.getTestIdentifier().getDisplayName(), msg, loc);
+                }).collect(Collectors.toList());
     }
 
     private void deleteDirectory(Path path) {
@@ -144,19 +160,17 @@ public class CodeRunnerService {
                     walk.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
                 }
             }
-        } catch (IOException e) {
-            System.err.println("Impossible de supprimer le dossier temporaire : " + e.getMessage());
-        }
+        } catch (IOException ignored) {}
     }
 
     private void writeJavaFile(Path dir, String className, String code) throws IOException {
-        StringBuilder newCode = new StringBuilder();
-        if (!code.contains("import java.util.*;")) newCode.append("import java.util.*;\n");
-        if (className.endsWith("Test") && (!code.contains("org.junit.jupiter.api.Test") || !code.contains("org.junit.jupiter.api.Assertions"))) {
-            newCode.append("import org.junit.jupiter.api.*;\nimport static org.junit.jupiter.api.Assertions.*;\n");
+        StringBuilder sb = new StringBuilder();
+        if (!code.contains("import java.util.*;")) sb.append("import java.util.*;\n");
+        if (className.endsWith("Test") && !code.contains("org.junit.jupiter.api.Test")) {
+            sb.append("import org.junit.jupiter.api.*;\nimport static org.junit.jupiter.api.Assertions.*;\n");
         }
-        newCode.append(code);
-        Files.writeString(dir.resolve(className + ".java"), newCode.toString());
+        sb.append(code);
+        Files.writeString(dir.resolve(className + ".java"), sb.toString());
     }
 
     private String extractClassName(String code) {

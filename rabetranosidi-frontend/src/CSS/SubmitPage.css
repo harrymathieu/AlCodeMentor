@@ -1,0 +1,147 @@
+/* src/pages/SubmitPage.css */
+
+.submit-page-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* --- Header --- */
+.submit-header {
+  margin-bottom: 20px;
+}
+
+.statement-box {
+  background-color: #f5f5f5;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 4px solid #3b82f6;
+  margin-top: 10px;
+}
+
+.statement-text {
+  white-space: pre-wrap;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+
+/* --- Layout Principal --- */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+/* --- Zone Éditeur --- */
+.editor-wrapper {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.editor-header {
+  background: #eee;
+  padding: 8px 12px;
+  border-bottom: 1px solid #ddd;
+  font-weight: bold;
+  color: #333;
+}
+
+/* --- Barre d'actions --- */
+.actions-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* --- Zone de Résultat --- */
+.result-box {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 8px;
+  border-width: 1px;
+  border-style: solid;
+}
+
+.result-box.success {
+  background-color: #ecfdf5;
+  border-color: #10b981;
+}
+
+.result-box.failure {
+  background-color: #fef2f2;
+  border-color: #ef4444;
+}
+
+.result-title {
+  margin: 0 0 10px 0;
+  font-size: 1.1rem;
+}
+
+.result-title.success {
+  color: #047857;
+}
+
+.result-title.failure {
+  color: #b91c1c;
+}
+
+/* Erreurs de compilation */
+.compilation-error-block strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #b91c1c;
+}
+
+.compilation-output {
+  background: #2d2d2d;
+  color: #f87171;
+  padding: 15px;
+  border-radius: 5px;
+  overflow-x: auto;
+  font-family: monospace;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+/* Tests échoués */
+.test-failures-title {
+  color: #b45309;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.test-failures-list {
+  list-style-type: none;
+  padding: 0;
+  margin-top: 5px;
+}
+
+.test-failure-item {
+  background: #fff;
+  border: 1px solid #fecaca;
+  padding: 8px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  color: #991b1b;
+  font-family: monospace;
+}
+
+/* Warning générique (pas de tests exécutés) */
+.warning-box {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #fff7ed;
+  border-left: 4px solid #f97316;
+  color: #9a3412;
+}
+
+.success-message {
+  color: #047857;
+  font-weight: bold;
+}

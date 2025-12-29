@@ -65,7 +65,6 @@ public class CodeRunnerService {
 
         Iterable<? extends JavaFileObject> units = fileManager.getJavaFileObjectsFromFiles(Arrays.asList(javaFiles));
 
-        // --- CORRECTION ROBUSTE ---
         String cp = buildClasspath();
         List<String> options = Arrays.asList("-classpath", cp, "-d", tempDir.toString());
 
@@ -75,39 +74,39 @@ public class CodeRunnerService {
         return success ? "" : formatCompilationErrors(diagnostics);
     }
 
-    // Cette méthode cherche les JARs partout où ils pourraient se cacher
     private String buildClasspath() {
-        Set<String> cp = new HashSet<>();
-        // 1. Base (pour Dev Mode)
-        cp.add(System.getProperty("java.class.path"));
+        Set<String> classpath = new HashSet<>();
+        classpath.add(System.getProperty("java.class.path"));
 
-        // 2. Recherche du dossier 'lib/main' (pour Prod / Fast-Jar)
-        // On teste plusieurs chemins possibles selon d'où tu lances la commande
-        List<String> potentialPaths = List.of(
-                "lib/main",                     // Si tu es DANS target/quarkus-app
-                "target/quarkus-app/lib/main",  // Si tu es à la RACINE du projet
-                "../lib/main"                   // Cas rare
-        );
+        // Liste des chemins potentiels vers les libs Quarkus
+        List<String> searchPaths = List.of("target/quarkus-app/lib/main", "lib/main");
 
-        boolean libsFound = false;
-        for (String path : potentialPaths) {
-            File libDir = new File(path);
-            if (libDir.exists() && libDir.isDirectory()) {
-                File[] jars = libDir.listFiles((dir, name) -> name.endsWith(".jar"));
-                if (jars != null && jars.length > 0) {
-                    for (File jar : jars) cp.add(jar.getAbsolutePath());
-                    libsFound = true;
-                    // System.out.println("✅ Bibliothèques trouvées dans : " + libDir.getAbsolutePath());
-                    break; // On a trouvé, on arrête de chercher
-                }
+        for (String path : searchPaths) {
+            if (scanDirectoryForJars(classpath, new File(path))) {
+                break;
             }
         }
 
-        if (!libsFound) {
-            System.err.println("⚠️ ATTENTION : Impossible de trouver le dossier lib/main pour JUnit ! La compilation risque d'échouer.");
+        if (classpath.size() == 1) {
+            System.err.println("Warning: Dossier lib/main introuvable pour JUnit.");
+        }
+        return String.join(File.pathSeparator, classpath);
+    }
+
+    private boolean scanDirectoryForJars(Set<String> classpath, File directory) {
+        if (!directory.exists() || !directory.isDirectory()) {
+            return false;
         }
 
-        return String.join(File.pathSeparator, cp);
+        File[] jars = directory.listFiles((dir, name) -> name.endsWith(".jar"));
+        if (jars == null || jars.length == 0) {
+            return false;
+        }
+
+        for (File jar : jars) {
+            classpath.add(jar.getAbsolutePath());
+        }
+        return true;
     }
 
     private String formatCompilationErrors(DiagnosticCollector<JavaFileObject> diagnostics) {

@@ -15,9 +15,12 @@ import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class SubmissionService {
-    @Inject private SubmissionRepository repository;
-    @Inject private StudentRepository studentRepository;
-    @Inject private ExerciseRepository exerciseRepository;
+    @Inject
+    SubmissionRepository repository;
+    @Inject
+    StudentRepository studentRepository;
+    @Inject
+    ExerciseRepository exerciseRepository;
 
     public List<Submission> listAll() { return repository.listAll(); }
     public List<Submission> getByStudent(Long id) { return repository.findByStudentId(id); }

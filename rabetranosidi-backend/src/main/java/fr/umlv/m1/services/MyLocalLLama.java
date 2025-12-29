@@ -90,9 +90,12 @@ public class MyLocalLLama{
                     (libRoot.exists() ? libRoot.getAbsolutePath() : null);
 
             if (path != null) {
+                System.out.println("[GPU SETUP] Librairie native trouvée : " + path);
                 String folder = new File(path).getParent();
                 System.setProperty("de.kherud.llama.lib.path", folder);
                 System.setProperty("java.library.path", folder);
+            } else {
+                System.out.println("[CPU MODE] 'libjllama.so' introuvable. Utilisation du CPU par défaut.");
             }
         } catch (Exception ignored) {}
     }

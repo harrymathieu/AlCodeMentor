@@ -8,6 +8,8 @@ import { checkIfAlreadySubmitted } from "../services/SubmissionService";
 import { executeStudentCode, submitStudentCode } from "../services/studentService";
 import type { ExecutionResult } from "../types/ExecutionResult";
 
+import "../CSS/SubmitPage.css";
+
 export function SubmitPage({}) {
   const navigate = useNavigate();
   const { studentId, id } = useParams();
@@ -18,7 +20,6 @@ export function SubmitPage({}) {
   const [result, setResult] = useState<ExecutionResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-
 
   useEffect(() => {
     const fetchData = async () => {
@@ -52,9 +53,6 @@ export function SubmitPage({}) {
     }
   };
 
-  // --- ACTION : CORRECTION IA (Complété et Corrigé) ---
-
-
   // --- ACTION : SOUMETTRE (Final) ---
   const handleSubmit = async () => {
     if (!id || !studentId) return;
@@ -79,25 +77,26 @@ export function SubmitPage({}) {
     }
   };
 
-  if (!exercice) return <div style={{ padding: 20 }}>Chargement de l'exercice...</div>;
+  if (!exercice) return <div className="submit-page-container">Chargement de l'exercice...</div>;
 
-  
+  // Helper pour déterminer la classe de résultat
+  const isResultSuccess = result?.compiled && result?.testsPassed;
 
   return (
-    <div style={{ padding: 20, maxWidth: "1200px", margin: "0 auto" }}>
-      <header style={{ marginBottom: 20 }}>
+    <div className="submit-page-container">
+      <header className="submit-header">
         <h1>{exercice.title}</h1>
-        <div style={{ backgroundColor: "#f5f5f5", padding: "15px", borderRadius: "8px", borderLeft: "4px solid #3b82f6" }}>
+        <div className="statement-box">
           <strong>Énoncé :</strong>
-          <p style={{ whiteSpace: "pre-wrap", marginTop: 5 }}>{exercice.statement}</p>
+          <p className="statement-text">{exercice.statement}</p>
         </div>
       </header>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "20px" }}>
+      <div className="main-grid">
         
         {/* ZONE EDITEUR */}
-        <div style={{ border: "1px solid #ddd", borderRadius: "8px", overflow: "hidden" }}>
-          <div style={{ background: "#eee", padding: "8px 12px", borderBottom: "1px solid #ddd", fontWeight: "bold" }}>
+        <div className="editor-wrapper">
+          <div className="editor-header">
             Votre Code Java
           </div>
           <Editor
@@ -111,17 +110,15 @@ export function SubmitPage({}) {
         </div>
 
         {/* BARRE D'ACTIONS */}
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <div className="actions-bar">
           <Button
             label="Retour"
             onClick={() => navigate(`/students/${studentId}`)}
             variant="outlined"
           />
           
-          <div style={{ flex: 1 }}></div>
+          <div className="spacer"></div>
 
-          {/* Bouton IA (Visible seulement si erreur) */}
-          
           <Button
             label={loading ? "Exécution..." : "▶️ Tester mon code"}
             onClick={handleRun}
@@ -139,30 +136,16 @@ export function SubmitPage({}) {
 
         {/* ZONE DE RÉSULTAT (CONSOLE) */}
         {result && (
-          <div style={{ 
-            marginTop: 20,
-            padding: 15, 
-            borderRadius: 8, 
-            background: result.compiled && result.testsPassed ? "#ecfdf5" : "#fef2f2",
-            border: `1px solid ${result.compiled && result.testsPassed ? "#10b981" : "#ef4444"}`
-          }}>
-            <h3 style={{ margin: "0 0 10px 0", color: result.compiled && result.testsPassed ? "#047857" : "#b91c1c" }}>
-              {result.compiled && result.testsPassed ? "Succès : Tous les tests sont passés !" : "Résultat de l'exécution :"}
+          <div className={`result-box ${isResultSuccess ? 'success' : 'failure'}`}>
+            <h3 className={`result-title ${isResultSuccess ? 'success' : 'failure'}`}>
+              {isResultSuccess ? "Succès : Tous les tests sont passés !" : "Résultat de l'exécution :"}
             </h3>
 
             {/* CAS 1 : Erreur de Compilation */}
             {!result.compiled && (
-              <div>
-                <strong style={{ display:'block', marginBottom: 5 }}>❌ Erreur de Compilation :</strong>
-                <pre style={{ 
-                    background: "#2d2d2d", 
-                    color: "#f87171", 
-                    padding: 15, 
-                    borderRadius: 5, 
-                    overflowX: "auto",
-                    fontFamily: "monospace",
-                    fontSize: "0.9rem"
-                }}>
+              <div className="compilation-error-block">
+                <strong>❌ Erreur de Compilation :</strong>
+                <pre className="compilation-output">
                   {result.compilationOutput}
                 </pre>
               </div>
@@ -171,31 +154,17 @@ export function SubmitPage({}) {
             {/* CAS 2 : Compilation OK mais Tests KO */}
             {result.compiled && !result.testsPassed && (
               <div>
-                <strong style={{ color: "#b45309" }}>⚠️ Tests Échoués :</strong>
-                <ul style={{ listStyleType: "none", padding: 0, marginTop: 5 }}>
+                <strong className="test-failures-title">⚠️ Tests Échoués :</strong>
+                <ul className="test-failures-list">
                   {(result.testFailures || []).map((fail, idx) => (
-                    <li key={idx} style={{ 
-                      background: "#fff", 
-                      border: "1px solid #fecaca", 
-                      padding: "8px", 
-                      marginBottom: "4px", 
-                      borderRadius: "4px",
-                      color: "#991b1b",
-                      fontFamily: "monospace"
-                    }}>
+                    <li key={idx} className="test-failure-item">
                       {fail}
                     </li>
                   ))}
                 </ul>
                 
                 {(!result.testFailures || result.testFailures.length === 0) && (
-                    <div style={{ 
-                        marginTop: 10, 
-                        padding: 10, 
-                        backgroundColor: "#fff7ed", 
-                        borderLeft: "4px solid #f97316",
-                        color: "#9a3412"
-                    }}>
+                    <div className="warning-box">
                         <strong>Attention :</strong> Le code compile, mais aucun test n'a pu être exécuté.<br/>
                         Vérifiez que vous avez bien respecté le nom de la classe et les signatures des méthodes demandées dans l'énoncé.
                     </div>
@@ -204,8 +173,8 @@ export function SubmitPage({}) {
             )}
             
              {/* CAS 3 : Compilation OK et Tests OK */}
-             {result.compiled && result.testsPassed && (
-              <div style={{ color: "#047857", fontWeight: "bold" }}>
+             {isResultSuccess && (
+              <div className="success-message">
                  Félicitations, votre code respecte toutes les consignes ! Vous pouvez le soumettre.
               </div>
             )}

@@ -15,9 +15,12 @@ import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class ExerciseService {
-    @Inject private ExerciseRepository repo;
-    @Inject private SubmissionRepository submissionRepository;
-    @Inject private ProfessorRepository professorRepository;
+    @Inject
+    ExerciseRepository repo;
+    @Inject
+    SubmissionRepository submissionRepository;
+    @Inject
+    ProfessorRepository professorRepository;
 
     public Exercise getExerciseBySubmission(Long submissionId) {
         if (submissionRepository == null) return null;
